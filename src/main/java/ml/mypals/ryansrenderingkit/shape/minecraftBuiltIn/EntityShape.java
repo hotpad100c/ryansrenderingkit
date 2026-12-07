@@ -1,44 +1,22 @@
 package ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
+import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.EmptyMesh;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
-import ml.mypals.ryansrenderingkit.utils.Helpers;
 import net.minecraft.client.Minecraft;
-//? if >=1.21.9 {
-import net.minecraft.client.renderer.SubmitNodeStorage;
-//?} else {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-*///?}
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-//? < 1.21.6 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+
 import java.awt.*;
 import java.util.function.Consumer;
-//? if >=1.21.9 {
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-//?if < 26.1{
-/*import net.minecraft.client.renderer.state.CameraRenderState;
-*///?}else{
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-//?}
-//?}
-//?if<=1.20.4{
-/*import static ml.mypals.ryansrenderingkit.utils.Helpers.convertToMojangIfNeeded;
-*///?}
-import static ml.mypals.ryansrenderingkit.RyansRenderingKit.isEndOfWorldTick;
 
 public class EntityShape extends Shape implements EmptyMesh {
 
     public Entity entity;
-    private final PoseStack poseStack = new PoseStack();
     public int light;
+    private long lastTickedGameTime = Long.MIN_VALUE;
 
     public EntityShape(
             Consumer<DefaultTransformer> transform,
@@ -77,65 +55,19 @@ public class EntityShape extends Shape implements EmptyMesh {
 
     }
 
+    // Entities that live in the level are already ticked by it; ticking them here too would double their speed.
+    private void tickOncePerGameTick(Minecraft mc) {
+        if (mc.level == null || mc.level.getEntity(entity.getId()) == entity) return;
+        long gameTime = mc.level.getGameTime();
+        if (gameTime == lastTickedGameTime) return;
+        lastTickedGameTime = gameTime;
+        entity.tick();
+    }
+
     @Override
     protected void drawInternal(VertexBuilder builder) {
-        Minecraft mc = Minecraft.getInstance();
-
-        EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
-        //? if <1.21.9 {
-        /*MultiBufferSource multiBufferSource = mc.renderBuffers().bufferSource();
-        *///?}
-        if(isEndOfWorldTick() && entity != mc.player){
-            entity.tick();
-        }
-        //? <1.21.6 {
-        /*RenderSystem.setShaderColor((float) this.baseColor.getRed() / 255,
-                (float) this.baseColor.getGreen() / 255,
-                (float) this.baseColor.getBlue() / 255,
-                (float) this.baseColor.getAlpha() / 255);
-        *///?}
-        poseStack.pushPose();
-        //? > 1.20.4 {
-            //? if <26.3 {
-            /*poseStack.rotate(builder.getPositionMatrix());
-            *///?} else {
-            poseStack.mulPose(builder.getPositionMatrix());
-            //?}
-        //?} else {
-        /*poseStack.mulPoseMatrix(convertToMojangIfNeeded(builder.getPositionMatrix()));
-        *///?}
-        //? if <1.21.9 {
-        /*dispatcher.render(entity, 0, 0, 0,
-                //? <= 1.20.4 {
-                /^entity.getPose().ordinal(),
-                ^///?} else if <=1.21.1 {
-                /^entity.getPose().id(),
-                ^///?}
-                transformer.getTickDelta(),
-                poseStack, multiBufferSource, light);
-        *///?} else {
-        EntityRenderState entityRenderState = dispatcher.extractEntity(entity, transformer.getTickDelta());
-        //? if <26.2 {
-        /*SubmitNodeCollector submitNodeCollector = mc.gameRenderer.getSubmitNodeStorage();
-        *///?} else {
-        SubmitNodeStorage submitNodeCollector = new SubmitNodeStorage();
-        //?}
-        //?if<26.1{
-        /*CameraRenderState cameraRenderState = mc.gameRenderer.getLevelRenderState().cameraRenderState;
-        *///?} else if <26.2 {
-        /*CameraRenderState cameraRenderState = mc.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
-        *///?} else {
-        CameraRenderState cameraRenderState = mc.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
-        //?}
-        dispatcher.submit(entityRenderState,cameraRenderState,0,0,0,poseStack,submitNodeCollector);
-        //? if >=26.2 {
-        Helpers.renderFeatures(mc, submitNodeCollector);
-        //?}
-        //?}
-        poseStack.popPose();
-        //? <1.21.6 {
-        /*RenderSystem.setShaderColor(1, 1, 1, 1);
-         *///?}
+        tickOncePerGameTick(Minecraft.getInstance());
+        Era.BACKEND.entityRenderer().draw(this, builder);
     }
 
     @Override

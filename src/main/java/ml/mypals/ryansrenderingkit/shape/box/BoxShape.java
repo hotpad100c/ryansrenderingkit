@@ -102,12 +102,14 @@ public class BoxShape extends Shape implements BoxLikeShape {
 
     public void forceSetMax(Vec3 max) {
         setMax(max);
+        this.transformer.world.position.syncLastToTarget();
         ((BoxTransformer) this.transformer).boxModelInfo.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     public void forceSetMin(Vec3 min) {
-        setMax(min);
+        setMin(min);
+        this.transformer.world.position.syncLastToTarget();
         ((BoxTransformer) this.transformer).boxModelInfo.syncLastToTarget();
         generateRawGeometry(false);
     }
@@ -120,6 +122,7 @@ public class BoxShape extends Shape implements BoxLikeShape {
 
     public void forceSetCorners(Vec3 c1, Vec3 c2) {
         setCorners(c1, c2);
+        this.transformer.world.position.syncLastToTarget();
         ((BoxTransformer) this.transformer).boxModelInfo.syncLastToTarget();
         generateRawGeometry(false);
     }

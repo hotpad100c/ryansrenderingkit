@@ -24,20 +24,19 @@ public class BoxFaceShape extends BoxShape implements DrawableQuad {
         modelVertexes.clear();
 
         BoxTransformer bt = (BoxTransformer) transformer;
-        Vec3 c = bt.getLocalPivot();
         Vec3 d = bt.getDimension(lerp);
         double hx = d.x * 0.5;
         double hy = d.y * 0.5;
         double hz = d.z * 0.5;
 
-        modelVertexes.add(new Vec3(c.x - hx, c.y - hy, c.z - hz)); // 0
-        modelVertexes.add(new Vec3(c.x + hx, c.y - hy, c.z - hz)); // 1
-        modelVertexes.add(new Vec3(c.x + hx, c.y + hy, c.z - hz)); // 2
-        modelVertexes.add(new Vec3(c.x - hx, c.y + hy, c.z - hz)); // 3
-        modelVertexes.add(new Vec3(c.x - hx, c.y - hy, c.z + hz)); // 4
-        modelVertexes.add(new Vec3(c.x + hx, c.y - hy, c.z + hz)); // 5
-        modelVertexes.add(new Vec3(c.x + hx, c.y + hy, c.z + hz)); // 6
-        modelVertexes.add(new Vec3(c.x - hx, c.y + hy, c.z + hz)); // 7
+        modelVertexes.add(new Vec3(-hx, -hy, -hz)); // 0
+        modelVertexes.add(new Vec3(hx, -hy, -hz)); // 1
+        modelVertexes.add(new Vec3(hx, hy, -hz)); // 2
+        modelVertexes.add(new Vec3(-hx, hy, -hz)); // 3
+        modelVertexes.add(new Vec3(-hx, -hy, hz)); // 4
+        modelVertexes.add(new Vec3(hx, -hy, hz)); // 5
+        modelVertexes.add(new Vec3(hx, hy, hz)); // 6
+        modelVertexes.add(new Vec3(-hx, hy, hz)); // 7
 
         indexBuffer = new int[]{
                 // -Z

@@ -3,6 +3,7 @@ plugins {
     id("net.fabricmc.fabric-loom") version "1.15.3" apply false
     id("net.fabricmc.fabric-loom-remap") version "1.15.3" apply false
     id("me.modmuss50.mod-publish-plugin") version "2.2.0" apply false
+    id("com.vanniktech.maven.publish") version "0.35.0" apply false
 }
 
 stonecutter active "26.3"
@@ -33,19 +34,8 @@ stonecutter parameters {
     dependencies["fapi"] = node.project.property("deps.fabric_api") as String
     replacements {
 
-        string(eval(current.version, "<1.21.11")) {
-            replace("Identifier.fromNamespaceAndPath", "ResourceLocation.fromNamespaceAndPath")
-        }
-
-        string(eval(current.version, "<1.21.1")) {
-            replace("ResourceLocation.fromNamespaceAndPath", "ResourceLocation.tryBuild")
-        }
-        string(eval(current.version, "<1.19.4")) {
-            replace("ResourceLocation.tryBuild", "new ResourceLocation")
-        }
-
-        string(eval(current.version, "<1.21.11")) {
-            replace("Identifier", "ResourceLocation")
+        regex(eval(current.version, "<1.21.11")) {
+            replace("\\bIdentifier\\b" to "ResourceLocation", "\\bResourceLocation\\b" to "Identifier")
         }
 
         string(eval(current.version, "<1.21.11")) {
@@ -87,10 +77,6 @@ stonecutter parameters {
             replace("com.mojang.renderpearl.api.device.GpuDevice", "com.mojang.blaze3d.systems.GpuDevice")
             replace("com.mojang.renderpearl.api.commands.RenderPass", "com.mojang.blaze3d.systems.RenderPass")
             replace("com.mojang.renderpearl.backend.opengl.GlStateManager", "com.mojang.blaze3d.opengl.GlStateManager")
-
-            // PoseStack rotation
-            replace("poseStack.rotate(", "poseStack.mulPose(")
-            replace("stack.rotate(", "stack.mulPose(")
         }
 
         string(eval(current.version, "<26.2")) {
@@ -103,9 +89,6 @@ stonecutter parameters {
         }
         string(eval(current.version, "<26.1")) {
             replace("LightCoordsUtil", "LightTexture")
-        }
-        string(eval(current.version, "<26.1")) {
-            replace("240", "LightTexture.FULL_BLOCK")
         }
         string(eval(current.version, "<26.1")) {
             replace("ClientCommands", "ClientCommandManager")

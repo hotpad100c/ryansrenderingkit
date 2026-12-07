@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.round.FaceCircleShape;
 import ml.mypals.ryansrenderingkit.shape.round.SphereShape;
@@ -19,6 +20,10 @@ public class SphereBuilder extends BaseBuilder<SphereBuilder, FaceCircleShape.Fa
     }
 
     @Override
+    public SphereShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public SphereShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

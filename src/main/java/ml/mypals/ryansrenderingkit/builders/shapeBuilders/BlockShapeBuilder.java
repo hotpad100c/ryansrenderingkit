@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.BlockShape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
@@ -20,6 +21,12 @@ public class BlockShapeBuilder extends BaseBuilder<BlockShapeBuilder, DefaultTra
     public BlockShapeBuilder light(int light) {
         this.light = light;
         return this;
+    }
+
+    /** @deprecated The hint is ignored; use {@link #build()}. */
+    @Deprecated
+    public BlockShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
     }
 
     @Override

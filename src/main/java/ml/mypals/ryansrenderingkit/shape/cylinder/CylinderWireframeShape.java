@@ -6,9 +6,7 @@ import ml.mypals.ryansrenderingkit.shape.basics.core.LineLikeShape;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.DrawableLine;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.shapeModelInfoTransformer.LineModelInfo;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.11 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+import ml.mypals.ryansrenderingkit.era.Era;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,9 +60,7 @@ public class CylinderWireframeShape extends CylinderShape implements DrawableLin
 
     @Override
     protected void drawInternal(VertexBuilder builder) {
-        //? if <1.21.11 {
-        /*RenderSystem.lineWidth(getLineWidth(true));
-        *///?}
+        Era.BACKEND.applyLineWidth(getLineWidth(true));
 
         builder.putColor(this.color);
 

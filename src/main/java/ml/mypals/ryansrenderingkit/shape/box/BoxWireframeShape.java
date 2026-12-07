@@ -7,9 +7,7 @@ import net.minecraft.world.phys.Vec3;
 import java.awt.*;
 import java.util.function.Consumer;
 
-//? if <1.21.11 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+import ml.mypals.ryansrenderingkit.era.Era;
 
 public class BoxWireframeShape extends BoxShape implements DrawableLine {
 
@@ -42,21 +40,20 @@ public class BoxWireframeShape extends BoxShape implements DrawableLine {
         modelVertexes.clear();
 
         BoxTransformer bt = (BoxTransformer) transformer;
-        Vec3 c = bt.getLocalPivot();
         Vec3 d = bt.getDimension(lerp);
 
         double hx = d.x * 0.5;
         double hy = d.y * 0.5;
         double hz = d.z * 0.5;
 
-        Vec3 v0 = new Vec3(c.x - hx, c.y - hy, c.z - hz);
-        Vec3 v1 = new Vec3(c.x + hx, c.y - hy, c.z - hz);
-        Vec3 v2 = new Vec3(c.x + hx, c.y - hy, c.z + hz);
-        Vec3 v3 = new Vec3(c.x - hx, c.y - hy, c.z + hz);
-        Vec3 v4 = new Vec3(c.x - hx, c.y + hy, c.z - hz);
-        Vec3 v5 = new Vec3(c.x + hx, c.y + hy, c.z - hz);
-        Vec3 v6 = new Vec3(c.x + hx, c.y + hy, c.z + hz);
-        Vec3 v7 = new Vec3(c.x - hx, c.y + hy, c.z + hz);
+        Vec3 v0 = new Vec3(-hx, -hy, -hz);
+        Vec3 v1 = new Vec3(hx, -hy, -hz);
+        Vec3 v2 = new Vec3(hx, -hy, hz);
+        Vec3 v3 = new Vec3(-hx, -hy, hz);
+        Vec3 v4 = new Vec3(-hx, hy, -hz);
+        Vec3 v5 = new Vec3(hx, hy, -hz);
+        Vec3 v6 = new Vec3(hx, hy, hz);
+        Vec3 v7 = new Vec3(-hx, hy, hz);
 
         modelVertexes.add(v0); // 0
         modelVertexes.add(v1); // 1
@@ -79,9 +76,7 @@ public class BoxWireframeShape extends BoxShape implements DrawableLine {
 
     @Override
     protected void drawInternal(VertexBuilder builder) {
-        //? if <1.21.11 {
-        /*RenderSystem.lineWidth(edgeWidth);
-        *///?}
+        Era.BACKEND.applyLineWidth(edgeWidth);
 
         builder.putColor(baseColor);
 
@@ -93,12 +88,6 @@ public class BoxWireframeShape extends BoxShape implements DrawableLine {
     }
 
     private void addLineSegment(VertexBuilder builder, Vec3 start, Vec3 end,float width) {
-        Vec3 dir = end.subtract(start);
-        dir.normalize();
-
-        Vec3 normal = new Vec3(dir.x(), dir.y(), dir.z());
-
-        builder.putVertex(start, normal,width);
-        builder.putVertex(end, normal,width);
+        builder.putLineSegment(start, end, width);
     }
 }

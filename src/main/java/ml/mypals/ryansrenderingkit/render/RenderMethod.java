@@ -57,24 +57,6 @@ public record RenderMethod(
             false
     );
 
-    public static final RenderMethod LINE_STRIP = new RenderMethod(
-            //? if >= 1.21.5 {
-            SEE_THROUGH_LINE_STRIP,
-            /*? if <1.21.11 {*//*RenderType.LINE_STRIP*//*?} else {*/RyansRenderingKitRenderTypes.LINE_STRIP /*?}*/,
-            //?} else if >1.21.1 {
-            /*CoreShaders.RENDERTYPE_LINES,
-            *///?} else {
-            /*GameRenderer::getRendertypeLinesShader,
-            *///?}
-            /*? if >=26.2 {*/PrimitiveTopology/*?} else {*//*VertexFormat.Mode*//*?}*/./*? if <1.21.11 {*//*LINE_STRIP*//*?} else {*/DEBUG_LINE_STRIP/*?}*/,
-            //? if >=1.21.11 {
-            DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH,
-            //?} else {
-            /*DefaultVertexFormat.POSITION_COLOR_NORMAL,
-            *///?}
-            false
-    );
-
     public static final RenderMethod TRIANGLES = new RenderMethod(
             //? if >= 1.21.5 {
             SEE_THROUGH_TRIANGLES,

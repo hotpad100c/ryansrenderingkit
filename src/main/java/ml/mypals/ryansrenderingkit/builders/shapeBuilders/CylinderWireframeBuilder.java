@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.CircleLikeShape;
 import ml.mypals.ryansrenderingkit.shape.cylinder.CylinderWireframeShape;
@@ -37,6 +38,10 @@ public class CylinderWireframeBuilder extends BaseBuilder<CylinderWireframeBuild
     }
 
     @Override
+    public CylinderWireframeShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public CylinderWireframeShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

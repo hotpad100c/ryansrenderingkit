@@ -1,39 +1,19 @@
 package ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
+import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.EmptyMesh;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
-import ml.mypals.ryansrenderingkit.utils.Helpers;
-import net.minecraft.client.Minecraft;
-//?if < 26.1{
-/*import net.minecraft.client.renderer.entity.ItemRenderer;
-*///?}
-//? < 1.21.6 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
-//? if >=1.21.9 {
-import net.minecraft.client.renderer.SubmitNodeStorage;
-//?} else {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-*///?}
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.item.ItemEntity;
 //? if > 1.18.2 {
 import net.minecraft.world.item.ItemDisplayContext;
 //?} else {
 /*import net.minecraft.client.renderer.block.model.ItemTransforms;
 *///?}
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-//?if<=1.20.4{
-/*import static ml.mypals.ryansrenderingkit.utils.Helpers.convertToMojangIfNeeded;
-*///?}
-//? if >=1.21.9 {
-import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-//?}
+
 import java.awt.*;
 import java.util.function.Consumer;
 
@@ -46,9 +26,8 @@ public class ItemShape extends Shape implements EmptyMesh {
     //? if >1.18.2 {
     public ItemDisplayContext itemDisplayContext = ItemDisplayContext.FIXED;
     //?} else {
-    /*ItemTransforms.TransformType itemDisplayContext = ItemTransforms.TransformType.FIXED;
+    /*public ItemTransforms.TransformType itemDisplayContext = ItemTransforms.TransformType.FIXED;
     *///?}
-    private final PoseStack poseStack = new PoseStack();
 
     public ItemShape(
             Consumer<DefaultTransformer> transform,
@@ -90,53 +69,7 @@ public class ItemShape extends Shape implements EmptyMesh {
 
     @Override
     protected void drawInternal(VertexBuilder builder) {
-        Minecraft mc = Minecraft.getInstance();
-
-        //? < 1.21.6 {
-        /*RenderSystem.setShaderColor((float) this.baseColor.getRed() / 255,
-                (float) this.baseColor.getGreen() / 255,
-                (float) this.baseColor.getBlue() / 255,
-                (float) this.baseColor.getAlpha() / 255);
-        *///?}
-        poseStack.pushPose();
-        //? > 1.20.4 {
-            //? if <26.3 {
-            /*poseStack.rotate(builder.getPositionMatrix());
-            *///?} else {
-            poseStack.mulPose(builder.getPositionMatrix());
-            //?}
-        //?} else
-
-        //poseStack.mulPoseMatrix(convertToMojangIfNeeded(builder.getPositionMatrix()));
-        poseStack.translate(0, -(ItemEntity.DEFAULT_BB_HEIGHT / 16), -0);
-
-        //? if <1.21.9 {
-        /*MultiBufferSource multiBufferSource = mc.renderBuffers().bufferSource();
-        ItemRenderer itemRenderer = mc.getItemRenderer();
-        itemRenderer.renderStatic(item, itemDisplayContext, light, OverlayTexture.NO_OVERLAY, poseStack,
-                multiBufferSource, /^? if >1.18.2 {^/mc.level,/^?}^/ mc.level.random.nextInt());
-        *///?} else {
-
-        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
-        ItemModelResolver itemModelResolver = mc.getItemModelResolver();
-        itemModelResolver.appendItemLayers(itemStackRenderState,item,itemDisplayContext,null,null,0);
-
-
-
-        //? if <26.2 {
-        /*itemStackRenderState.submit(poseStack, mc.gameRenderer.getSubmitNodeStorage(),light,OverlayTexture.NO_OVERLAY, 0);
-        *///?} else {
-        SubmitNodeStorage submitNodeStorage = new SubmitNodeStorage();
-        itemStackRenderState.submit(poseStack, submitNodeStorage,light,OverlayTexture.NO_OVERLAY, 0);
-        Helpers.renderFeatures(mc, submitNodeStorage);
-        //?}
-        //?}
-
-
-        poseStack.popPose();
-        //? <1.21.6 {
-        /*RenderSystem.setShaderColor(1, 1, 1, 1);
-        *///?}
+        Era.BACKEND.itemRenderer().draw(this, builder);
     }
 
 }

@@ -1,10 +1,15 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.cylinder.ConeWireframeShape;
 
 public class ConeWireframeBuilder extends CylinderWireframeBuilder {
     @Override
+    public ConeWireframeShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public ConeWireframeShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

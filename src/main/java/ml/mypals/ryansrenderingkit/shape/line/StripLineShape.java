@@ -5,9 +5,7 @@ import ml.mypals.ryansrenderingkit.collision.RayModelIntersection;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.core.StripLineLikeShape;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.11 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+import ml.mypals.ryansrenderingkit.era.Era;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,20 +70,14 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
     @Override
     protected void drawInternal(VertexBuilder builder) {
         float width = getLineWidth(true);
-        //? if <1.21.11 {
-        /*RenderSystem.lineWidth(getLineWidth(true));
-        *///?}
+        Era.BACKEND.applyLineWidth(getLineWidth(true));
 
         for (int i = 0; i + 1 < modelVertexes.size(); i++) {
             Vec3 start = modelVertexes.get(i);
             Vec3 end = modelVertexes.get(i + 1);
-            Vec3 direction = end.subtract(start);
-            if (direction.lengthSqr() < 1.0e-12) continue;
-            Vec3 normal = direction.normalize();
-            builder.putColor(i < vertexColors.size() ? vertexColors.get(i) : baseColor);
-            builder.putVertex(start, normal, width);
-            builder.putColor(i + 1 < vertexColors.size() ? vertexColors.get(i + 1) : baseColor);
-            builder.putVertex(end, normal, width);
+            builder.putLineSegment(start, end, width,
+                    i < vertexColors.size() ? vertexColors.get(i) : baseColor,
+                    i + 1 < vertexColors.size() ? vertexColors.get(i + 1) : baseColor);
         }
     }
 

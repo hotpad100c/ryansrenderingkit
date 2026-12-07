@@ -2,10 +2,6 @@ package ml.mypals.ryansrenderingkit.utils;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-//? if >1.18.2 {
-import com.mojang.math.Axis;
-//?}
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 
 
@@ -47,7 +43,7 @@ public class Helpers {
     public static Identifier generateUniqueId(String prefix) {
         long timestamp = System.currentTimeMillis();
         int randomNum = ThreadLocalRandom.current().nextInt(10000);
-        return Identifier.fromNamespaceAndPath(MOD_ID, prefix.toLowerCase() + "_" + timestamp + "_" + randomNum);
+        return Compat.id(MOD_ID, prefix.toLowerCase() + "_" + timestamp + "_" + randomNum);
     }
 
     public static Vec3 max(Vec3 a, Vec3 b) {
@@ -128,10 +124,8 @@ public class Helpers {
             //vec3.x,vec3.y,vec3.z
         );
 
-        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
-
-        poseStack.rotate( /*? if <=1.18.2 {*/ /*com.mojang.math.Vector3f *//*?} else {*/Axis/*?}*/.YP.rotationDegrees(-camera/*? if >=1.21.11 {*/.yRot()/*?} else {*//*.getYRot()*//*?}*/));
-        poseStack.rotate( /*? if <=1.18.2 {*/ /*com.mojang.math.Vector3f *//*?} else {*/Axis/*?}*/.XP.rotationDegrees(camera/*? if >=1.21.11 {*/.xRot()/*?} else {*//*.getXRot()*//*?}*/));
+        // camera.rotation() follows each version's own camera convention, which changed in 1.21.
+        Compat.rotate(poseStack, Minecraft.getInstance().gameRenderer.mainCamera().rotation());
 
         PoseStack.Pose pose = poseStack.last();
 
@@ -173,29 +167,30 @@ public class Helpers {
     //?} else {
 
     /*public static org.joml.Matrix4f convertToJomlIfNeeded(com.mojang.math.Matrix4f matrix4f){
-            return  new Matrix4f(matrix4f.m00, matrix4f.m01, matrix4f.m02, matrix4f.m03,
-                    matrix4f.m10, matrix4f.m11, matrix4f.m12, matrix4f.m13,
-                    matrix4f.m20, matrix4f.m21, matrix4f.m22, matrix4f.m23,
-                    matrix4f.m30, matrix4f.m31,  matrix4f.m32, matrix4f.m33);
+            // Mojang fields are mRowCol, JOML's constructor takes columns
+            return  new Matrix4f(matrix4f.m00, matrix4f.m10, matrix4f.m20, matrix4f.m30,
+                    matrix4f.m01, matrix4f.m11, matrix4f.m21, matrix4f.m31,
+                    matrix4f.m02, matrix4f.m12, matrix4f.m22, matrix4f.m32,
+                    matrix4f.m03, matrix4f.m13, matrix4f.m23, matrix4f.m33);
     }
     public static com.mojang.math.Matrix4f convertToMojangIfNeeded(Matrix4f matrix4f2){
         com.mojang.math.Matrix4f matrix4f = new com.mojang.math.Matrix4f();
 
         matrix4f.m00 = matrix4f2.m00();
-        matrix4f.m01 = matrix4f2.m01();
-        matrix4f.m02 = matrix4f2.m02();
-        matrix4f.m03 = matrix4f2.m03();
-        matrix4f.m10 = matrix4f2.m10();
+        matrix4f.m01 = matrix4f2.m10();
+        matrix4f.m02 = matrix4f2.m20();
+        matrix4f.m03 = matrix4f2.m30();
+        matrix4f.m10 = matrix4f2.m01();
         matrix4f.m11 = matrix4f2.m11();
-        matrix4f.m12 = matrix4f2.m12();
-        matrix4f.m13 = matrix4f2.m13();
-        matrix4f.m20 = matrix4f2.m20();
-        matrix4f.m21 = matrix4f2.m21();
+        matrix4f.m12 = matrix4f2.m21();
+        matrix4f.m13 = matrix4f2.m31();
+        matrix4f.m20 = matrix4f2.m02();
+        matrix4f.m21 = matrix4f2.m12();
         matrix4f.m22 = matrix4f2.m22();
-        matrix4f.m23 = matrix4f2.m23();
-        matrix4f.m30 = matrix4f2.m30();
-        matrix4f.m31 = matrix4f2.m31();
-        matrix4f.m32 = matrix4f2.m32();
+        matrix4f.m23 = matrix4f2.m32();
+        matrix4f.m30 = matrix4f2.m03();
+        matrix4f.m31 = matrix4f2.m13();
+        matrix4f.m32 = matrix4f2.m23();
         matrix4f.m33 = matrix4f2.m33();
 
         return matrix4f;

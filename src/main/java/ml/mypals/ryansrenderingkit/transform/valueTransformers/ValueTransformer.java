@@ -7,8 +7,8 @@ public abstract class ValueTransformer<T> {
     protected T current;
 
     public void update(float delta) {
-        if (last.equals(target)) return;
-        updateVariables(delta);
+        // When the target was set back to the last value, interpolating fully lands current exactly on it.
+        updateVariables(last.equals(target) ? 1f : delta);
     }
 
     public abstract void updateVariables(float delta);

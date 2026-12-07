@@ -3,7 +3,7 @@
   "id": "${id}",
   "version": "${version}",
   "name": "${name}",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "description": "A Fabric rendering utility library for Minecraft mods.",
   "authors": [
     "Ryan100c!"
   ],
@@ -13,18 +13,21 @@
   },
   "license": "MIT",
   "icon": "assets/ryansrenderingkit/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "client": [
       "ml.mypals.ryansrenderingkit.RyansRenderingKit"
     ]
   },
   "mixins": [
-    "ryansrenderingkit.mixins.json"
+    "ryansrenderingkit.${era}.mixins.json"
   ],
   "accessWidener": "accesswideners/${aw_file}",
   "depends": {
     "fabricloader": "*",
-    "minecraft": "${minecraft}"
+    "minecraft": "${minecraft}",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-rendering-v1": "*",
+    "${command_api}": "*"
   }
 }

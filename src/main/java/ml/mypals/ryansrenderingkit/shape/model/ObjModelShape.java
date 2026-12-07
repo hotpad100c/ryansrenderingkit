@@ -1,22 +1,25 @@
 package ml.mypals.ryansrenderingkit.shape.model;
 
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
+import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.phys.Vec3;
 
 import java.awt.*;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+
+import static ml.mypals.ryansrenderingkit.RyansRenderingKit.LOGGER;
 
 public class ObjModelShape extends Shape {
 
@@ -46,7 +49,7 @@ public class ObjModelShape extends Shape {
         try {
             loadOBJ(resourceLocation);
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.error("Failed to load OBJ model {}", resourceLocation, e);
         }
 
 
@@ -63,19 +66,10 @@ public class ObjModelShape extends Shape {
 
     public void loadOBJ(Identifier location) throws IOException {
         ResourceManager manager = Minecraft.getInstance().getResourceManager();
-        //? if >1.18.2 {
-        Optional<Resource> optional = manager.getResource(location);
-        //?} else {
-        /*Optional<Resource> optional = Optional.of(manager.getResource(location));
-        *///?}
+        Optional<InputStream> optional = Era.BACKEND.openResource(manager, location);
         if (optional.isEmpty()) return;
 
-        Resource resource = optional.get();
-        //? if >1.18.2 {
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(resource.open()))) {
-        //?} else {
-        /*try (BufferedReader reader = new BufferedReader(new InputStreamReader(resource.getInputStream()))) {
-        *///?}
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(optional.get()))) {
             SimpleOBJModel m = new SimpleOBJModel();
             String line;
             while ((line = reader.readLine()) != null) {

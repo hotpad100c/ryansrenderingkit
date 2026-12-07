@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.BoxLikeShape;
 import ml.mypals.ryansrenderingkit.shape.box.BoxShape;
@@ -65,6 +66,10 @@ public class WireframedBoxBuilder extends BaseBuilder<WireframedBoxBuilder, BoxL
     }
 
     @Override
+    public WireframedBoxShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public WireframedBoxShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

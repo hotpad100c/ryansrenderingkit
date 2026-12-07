@@ -1,8 +1,9 @@
 package ml.mypals.ryansrenderingkit.shape.box;
 
+import ml.mypals.ryansrenderingkit.utils.Compat;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.ExtractableShape;
-import ml.mypals.ryansrenderingkit.shapeManagers.ShapeManagers;
+import ml.mypals.ryansrenderingkit.shapeManagers.ShapeRegistry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,14 +51,7 @@ public class WireframedBoxShape extends BoxShape implements ExtractableShape {
                 this.edgeWidth,
                 constructionType
         );
-        ShapeManagers.LINES_SHAPE_MANAGER.addShape(
-                //? if >1.18.2 {
-                identifier.withPath(identifier.getPath() + "/wireframe"),
-                //?} else {
-                /*Identifier.fromNamespaceAndPath(identifier.getPath() + "/wireframe"),
-                *///?}
-                boxWireframeShape
-        );
+        addPart(Compat.id(identifier.getNamespace(), identifier.getPath() + "/wireframe"), boxWireframeShape);
         boxFaceShape = new BoxFaceShape(
                 this.type,
                 recordedTransformFunction,
@@ -67,19 +61,20 @@ public class WireframedBoxShape extends BoxShape implements ExtractableShape {
                 this.seeThrough,
                 constructionType
         );
-        ShapeManagers.TRIANGLES_SHAPE_MANAGER.addShape(
-                //? if >1.18.2 {
-                identifier.withPath(identifier.getPath() + "/face"),
-                 //?} else {
-                /*Identifier.fromNamespaceAndPath(identifier.getPath() + "/face"),
-                *///?}
-                boxFaceShape
-        );
+        addPart(Compat.id(identifier.getNamespace(), identifier.getPath() + "/face"), boxFaceShape);
+    }
+
+    private void addPart(Identifier partId, Shape part) {
+        if (isTemp && part.type == RenderingType.BUFFERED) {
+            throw new UnsupportedOperationException("Buffered shapes cant be temporary, use IMMEDIATE or BATCH types for temporary shapes.");
+        }
+        ShapeRegistry.add(partId, part);
+        part.isTemp = isTemp;
     }
     @Override
     public void discard() {
         children.forEach(Shape::discard);
-        ShapeManagers.removeShapes(this.id);
+        ShapeRegistry.removeAll(this.id);
     }
     @Override
     protected void generateRawGeometry(boolean lerp) {

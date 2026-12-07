@@ -8,7 +8,6 @@ import java.util.List;
 
 public class BuilderManagers {
     public static BuilderManager LINES_BUILDER_MANAGER = null;
-    public static BuilderManager LINE_STRIP_BUILDER_MANAGER = null;
     public static BuilderManager TRIANGLES_BUILDER_MANAGER = null;
     public static EmptyBuilderManager NON_SHAPE_OBJECTS = null;
     public static List<BuilderManager> builders = new ArrayList<>();
@@ -17,18 +16,15 @@ public class BuilderManagers {
     public static void init() {
         Matrix4f matrix4f = new Matrix4f();
         LINES_BUILDER_MANAGER = register(matrix4f, RenderMethod.LINES, "lines_builder_manager");
-        LINE_STRIP_BUILDER_MANAGER = register(matrix4f, RenderMethod.LINE_STRIP, "line_strip_builder_manager");
         TRIANGLES_BUILDER_MANAGER = register(matrix4f, RenderMethod.TRIANGLES, "triangles_builder_manager");
         NON_SHAPE_OBJECTS = registerEmpty(matrix4f, "empty");
     }
 
-    //? >= 26.2 {
     public static void flushEndFrame() {
         for (BuilderManager builderManager : builders) {
             builderManager.endFrame();
         }
     }
-    //?}
 
     public static void updateMatrix(Matrix4f matrix4f) {
         for (BuilderManager builderManager : builders) {

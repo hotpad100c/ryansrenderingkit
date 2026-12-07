@@ -4,9 +4,7 @@ import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.shape.basics.core.LineLikeShape;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.11 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+import ml.mypals.ryansrenderingkit.era.Era;
 import java.awt.*;
 import java.util.function.Consumer;
 
@@ -58,9 +56,7 @@ public class ObjModelShapeOutline extends ObjModelShape implements LineLikeShape
     protected void drawInternal(VertexBuilder builder) {
         if (modelVertexes.isEmpty() || indexBuffer == null || indexBuffer.length < 3)
             return;
-        //? if <1.21.11 {
-        /*RenderSystem.lineWidth(this.lineWidth);
-        *///?}
+        Era.BACKEND.applyLineWidth(this.lineWidth);
         builder.putColor(this.baseColor);
 
         for (int[] face : model.faces) {

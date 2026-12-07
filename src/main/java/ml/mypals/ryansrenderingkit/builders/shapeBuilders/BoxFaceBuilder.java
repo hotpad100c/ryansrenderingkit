@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.BoxLikeShape;
 import ml.mypals.ryansrenderingkit.shape.box.BoxFaceShape;
@@ -44,6 +45,10 @@ public class BoxFaceBuilder extends BaseBuilder<BoxFaceBuilder, BoxLikeShape.Box
     }
 
     @Override
+    public BoxFaceShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public BoxFaceShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

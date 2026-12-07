@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.EntityShape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
@@ -19,6 +20,12 @@ public class EntityShapeBuilder extends BaseBuilder<EntityShapeBuilder, DefaultT
     public EntityShapeBuilder light(int light) {
         this.light = light;
         return this;
+    }
+
+    /** @deprecated The hint is ignored; use {@link #build()}. */
+    @Deprecated
+    public EntityShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
     }
 
     @Override

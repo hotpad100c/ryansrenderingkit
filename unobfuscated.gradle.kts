@@ -2,28 +2,42 @@ plugins {
     id("net.fabricmc.fabric-loom")
     id("me.modmuss50.mod-publish-plugin")
     id("signing")
-    id("com.vanniktech.maven.publish").version("0.35.0")
-}
-
-version = "${property("mod.version")}+${stonecutter.current.version}"
-base.archivesName = property("mod.id") as String
-
-val requiredJava = JavaVersion.VERSION_25
-
-repositories {
-    /**
-     * Restricts dependency search of the given [groups] to the [maven URL][url],
-     * improving the setup speed.
-     */
-    fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
-        forRepository { maven(url) { name = alias } }
-        filter { groups.forEach(::includeGroup) }
-    }
-    strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
-    strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
+    id("com.vanniktech.maven.publish")
 }
 
 val minecraft = stonecutter.current.version
+
+val requiredJava = JavaVersion.VERSION_25
+
+val accesswidener = when {
+    stonecutter.eval(minecraft, "<=26.2") -> "26.1.accesswidener"
+    else -> "26.3.accesswidener"
+}
+
+val era = when {
+    stonecutter.eval(minecraft, ">=26.1") -> "submit"
+    stonecutter.eval(minecraft, ">=1.21.5") -> "pipeline"
+    stonecutter.eval(minecraft, ">=1.20.6") -> "meshdata"
+    else -> "gl"
+}
+
+extra["era"] = era
+extra["requiredJava"] = requiredJava
+extra["accesswidener"] = accesswidener
+extra["commandApi"] = "fabric-command-api-v2"
+apply(from = rootProject.file("common.gradle"))
+
+// 26.2's version manifest lists org.lwjgl:lwjgl only with natives classifiers, so Loom 1.15 takes its LWJGL for an
+// old one and limits org.lwjgl to its Maven Central mirror, which lacks Mojang's lwjgl-freetype build. Mojang's
+// library repository has every LWJGL artifact 26.2 needs. Fixed in Loom 1.19.7; drop this when upgrading.
+if (minecraft == "26.2") {
+    repositories.withType<MavenArtifactRepository>().configureEach {
+        if (name == "MavenCentralLWJGL") {
+            setUrl("https://libraries.minecraft.net/")
+        }
+    }
+}
+
 dependencies {
     /**
      * Fetches only the required Fabric API modules to not waste time downloading all of them for each version.
@@ -36,11 +50,6 @@ dependencies {
     minecraft("com.mojang:minecraft:${property("minecraft")}")
     implementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     fapi("fabric-lifecycle-events-v1","fabric-rendering-v1", "fabric-resource-loader-v0", "fabric-content-registries-v0", "fabric-command-api-v2")
-}
-
-val accesswidener = when {
-    stonecutter.eval(minecraft, "<=26.2") -> "26.1.accesswidener"
-    else -> "26.3.accesswidener"
 }
 
 loom {
@@ -57,147 +66,15 @@ loom {
     }
 }
 
-java {
-    withSourcesJar()
-    targetCompatibility = requiredJava
-    sourceCompatibility = requiredJava
+// Builds the version into a shared folder in `build/libs/${mod version}/`
+tasks.register<Copy>("buildAndCollect") {
+    group = "build"
+    from(tasks.jar.map { it.archiveFile })
+    into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
+    dependsOn("build")
 }
 
-tasks {
-    processResources {
-        inputs.property("id", project.property("mod.id"))
-        inputs.property("name", project.property("mod.name"))
-        inputs.property("version", project.property("mod.version"))
-        inputs.property("minecraft", project.property("mod.mc_dep"))
-
-        val props = mapOf(
-            "id" to project.property("mod.id"),
-            "name" to project.property("mod.name"),
-            "version" to project.property("mod.version"),
-            "minecraft" to project.property("mod.mc_dep"),
-            "aw_file" to accesswidener
-        )
-
-        filesMatching("fabric.mod.json") { expand(props) }
-
-        val mixinJava = "JAVA_${requiredJava.majorVersion}"
-        filesMatching("*.mixins.json") { expand("java" to mixinJava) }
-    }
-
-    // Builds the version into a shared folder in `build/libs/${mod version}/`
-    register<Copy>("buildAndCollect") {
-        group = "build"
-        from(jar.map { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
-        dependsOn("build")
-    }
-}
-
-// Publishes builds to Modrinth with changelog from the CHANGELOG.md file
 publishMods {
-    file = tasks.named<Jar>("jar").flatMap { it.archiveFile }
+    file = tasks.jar.flatMap { it.archiveFile }
     additionalFiles.from(tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
-    displayName = "${property("mod.name")} ${property("mod.version")} for ${property("mod.mc_title")}"
-    version = "${property("mod.version")}+${stonecutter.current.version}"
-    changelog = rootProject.file("CHANGELOG.md").let { if (it.exists() && it.readText().isNotBlank()) it.readText() else "Release ${property("mod.version")}" }
-    type = STABLE
-    modLoaders.add("fabric")
-
-    dryRun = property("modrinthToken").toString() == ""
-
-    modrinth {
-        projectId = "CdJaAf0y"
-        accessToken = property("modrinthToken").toString()
-        minecraftVersions.addAll(property("mod.mc_targets").toString().split(' '))
-        requires("fabric-api")
-    }
-}
-
-// Publishes builds to a maven repository under `com.example:template:0.1.0+mc`
-/*
-publishing {
-    repositories {
-        maven("https://mvnrepository.com/artifact/io.github.hotpad100c/ryansrenderingkit/releases") {
-            name = "RyansRenderingKit"
-            // To authenticate, create `myMavenUsername` and `myMavenPassword` properties in your Gradle home properties.
-            // See https://stonecutter.kikugie.dev/wiki/tips/properties#defining-properties
-            credentials(PasswordCredentials::class.java)
-            authentication {
-                create<BasicAuthentication>("basic")
-            }
-        }
-    }
-
-    publications {
-        create<MavenPublication>("mavenJava") {
-            groupId = "${property("mod.group")}.${property("mod.id")}"
-            artifactId = property("mod.id") as String
-            version = project.version.toString()
-
-            from(components["java"])
-
-            pom {
-                name = "Ryan's Rendering Kit"
-                description = "A powerful rendering utility library for Fabric"
-                url = "https://github.com/hotpad100c/ryansrenderingkit"
-                licenses {
-                    license {
-                        name = "MIT"
-                        url = "https://opensource.org/licenses/MIT"
-                    }
-                }
-                developers {
-                    developer {
-                        id = "hotpad100c"
-                        name = "Ryan100C"
-                    }
-                }
-                scm {
-                    connection = "scm:git:github.com:hotpad100c/ryansrenderingkit.git"
-                    developerConnection = "scm:git:github.com:hotpad100c/ryansrenderingkit.git"
-                    url = "https://github.com/hotpad100c/ryansrenderingkit"
-                }
-            }
-        }
-    }
-}*/
-
-mavenPublishing {
-    publishToMavenCentral()
-    signAllPublications()
-    coordinates(
-        "io.github.hotpad100c",
-        "ryansrenderingkit",
-        project.version.toString()
-    )
-    pom {
-        name.set("Ryans Rendering Kit")
-        description.set("A Fabric rendering utility library for Minecraft mods.")
-        url.set("https://github.com/hotpad100c/ryansrenderingkit")
-
-        licenses {
-            license {
-                name.set("MIT License")
-                url.set("https://opensource.org/licenses/MIT")
-            }
-        }
-
-        scm {
-            url.set("https://github.com/hotpad100c/ryansrenderingkit")
-            connection.set("scm:git:https://github.com/hotpad100c/ryansrenderingkit.git")
-            developerConnection.set("scm:git:ssh://git@github.com:hotpad100c/ryansrenderingkit.git")
-        }
-
-        developers {
-            developer {
-                id.set("hotpad100c")
-                name.set("Ryan100C")
-                email.set("hotpad100c@gmail.com")
-            }
-        }
-    }
-}
-
-signing {
-    useGpgCmd()
 }

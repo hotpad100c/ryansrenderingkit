@@ -1,15 +1,11 @@
 package ml.mypals.ryansrenderingkit.builders.vertexBuilders;
-//? >= 1.21.5 {
-import com.mojang.renderpearl.backend.opengl.GlStateManager;
-//?}
-import com.mojang.blaze3d.systems.RenderSystem;
+
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-//?if<26.2{
-/*import com.mojang.blaze3d.vertex.Tesselator;
-*///?}else{
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-//?}
+import ml.mypals.ryansrenderingkit.compat.BufferSlot;
+import ml.mypals.ryansrenderingkit.compat.Compat;
+import ml.mypals.ryansrenderingkit.compat.ConsumerVertexSink;
+import ml.mypals.ryansrenderingkit.compat.VertexSink;
 import ml.mypals.ryansrenderingkit.render.RenderMethod;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import net.minecraft.world.phys.Vec3;
@@ -19,23 +15,18 @@ import org.joml.*;
 import java.awt.*;
 import java.util.function.Consumer;
 
-import static ml.mypals.ryansrenderingkit.utils.Helpers.convertToMojangIfNeeded;
-
 public abstract class VertexBuilder {
     protected Matrix4f positionMatrix;
     protected BufferBuilder bufferBuilder;
-    //? >= 26.2 {
-    protected ByteBufferBuilder byteBufferBuilder;
+    protected final BufferSlot bufferSlot = Compat.bufferSlot();
     protected VertexConsumer vertexConsumer;
-    //?}
+    private final ConsumerVertexSink sink = Compat.vertexSink();
     protected float a = 1f, r = 1f, g = 1f, b = 1f;
     protected boolean seeThrough = false;
 
-    //? >= 26.2 {
     public void setVertexConsumer(VertexConsumer consumer) {
         this.vertexConsumer = consumer;
     }
-    //?}
 
     public VertexBuilder(Matrix4f modelViewMatrix) {
         this.positionMatrix = modelViewMatrix;
@@ -55,33 +46,34 @@ public abstract class VertexBuilder {
     }
 
     protected void begin(RenderMethod renderMethod) {
-        if(bufferBuilder != null) {
+        if (bufferBuilder != null) {
             return;
         }
+        this.bufferBuilder = bufferSlot.begin(renderMethod);
+    }
 
-        //? if >= 26.2 {
-        // Batch/Immediate get VertexConsumer from StagedVertexBuffer (via SubmitNodeStorage)
-        // Buffered still needs its own BufferBuilder for VBO rebuild
-        if (this.byteBufferBuilder != null) {
-            this.byteBufferBuilder.close();
-        }
-        this.byteBufferBuilder = new ByteBufferBuilder(1536);
-        this.bufferBuilder = new BufferBuilder(this.byteBufferBuilder, renderMethod.mode(), renderMethod.format());
-        //?} else if > 1.20.6 {
-            /*this.bufferBuilder = Tesselator.getInstance().begin(renderMethod.mode(), renderMethod.format());
-            *///?} else {
-        /*this.bufferBuilder = Tesselator.getInstance().getBuilder();
-        //? if <=1.18.2 {
-        /^if(bufferBuilder.building()){
-            return;
-        }
-        ^///?}
-        bufferBuilder.begin(renderMethod.mode(), renderMethod.format());
-        *///?}
+    protected VertexSink sink() {
+        return sink.target(vertexConsumer != null ? vertexConsumer : bufferBuilder);
     }
 
     public BufferBuilder getBufferBuilder() {
         return this.bufferBuilder;
+    }
+
+    public void beginBuffer(RenderMethod renderMethod) {
+        begin(renderMethod);
+    }
+
+    public void clearBufferBuilder() {
+        this.bufferBuilder = null;
+    }
+
+    public void releaseBufferSlot() {
+        bufferSlot.close();
+    }
+
+    public boolean isSeeThrough() {
+        return seeThrough;
     }
 
     public void putColor(int argb) {
@@ -106,185 +98,112 @@ public abstract class VertexBuilder {
         return colors;
     }
 
+    private void emit(float x, float y, float z, float r, float g, float b, float a) {
+        sink().vertex(positionMatrix, x, y, z).color(r, g, b, a).endVertex();
+    }
+
+    private void emit(float x, float y, float z, float r, float g, float b, float a,
+                      float nx, float ny, float nz, float width) {
+        sink().vertex(positionMatrix, x, y, z)
+                .color(r, g, b, a)
+                .normal(nx, ny, nz)
+                .lineWidth(width)
+                .endVertex();
+    }
+
+    private static float alpha(int argb) { return ((argb >> 24) & 0xFF) / 255f; }
+    private static float red(int argb)   { return ((argb >> 16) & 0xFF) / 255f; }
+    private static float green(int argb) { return ((argb >> 8) & 0xFF) / 255f; }
+    private static float blue(int argb)  { return (argb & 0xFF) / 255f; }
+
     public void putVertex(Vector3f v, float r, float g, float b, float a) {
-        //? if >= 26.2 {
-        if (vertexConsumer != null) {
-            vertexConsumer.addVertex(positionMatrix, v.x, v.y, v.z).setColor(r, g, b, a);
-            return;
-        }
-        //?}
-        //? if > 1.20.6 {
-        this.bufferBuilder.addVertex(positionMatrix, v.x, v.y, v.z).setColor(r, g, b, a);
-        //?} else {
-        /*this.bufferBuilder.vertex(convertToMojangIfNeeded(positionMatrix), v.x(), v.y(), v.z()).color(r, g, b, a).endVertex();
-        *///?}
-        }
+        emit(v.x, v.y, v.z, r, g, b, a);
+    }
 
     public void putVertex(Vector3f v, float r, float g, float b, float a, Vector3f normal,float width) {
-        //? if >= 26.2 {
-        if (vertexConsumer != null) {
-            vertexConsumer.addVertex(positionMatrix, v.x, v.y, v.z)
-                    .setColor(r, g, b, a)
-                    .setNormal(normal.x, normal.y, normal.z)
-                    //? if >=1.21.11 {
-                    .setLineWidth(width)
-                    //?}
-                    ;
-            return;
-        }
-        //?}
-        //? if > 1.20.6 {
-        this.bufferBuilder.addVertex(positionMatrix, v.x, v.y, v.z)
-                .setColor(r, g, b, a)
-                .setNormal(normal.x, normal.y, normal.z)
-                //? if >=1.21.11 {
-                .setLineWidth(width)
-                //?}
-                ;
-        //?} else {
-        /*this.bufferBuilder.vertex(convertToMojangIfNeeded(positionMatrix), v.x(), v.y(), v.z())
-                .color(r, g, b, a)
-                .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
-        *///?}
+        emit(v.x, v.y, v.z, r, g, b, a, normal.x, normal.y, normal.z, width);
     }
 
     public void putVertex(Vector3f v, Color color) {
-        float[] argb = toARGB(color);
-        putVertex(v, argb[1], argb[2], argb[3], argb[0]);
+        int c = color.getRGB();
+        emit(v.x, v.y, v.z, red(c), green(c), blue(c), alpha(c));
     }
 
     public void putVertex(Vector3f v, Color color, Vector3f normal,float width) {
-        float[] argb = toARGB(color);
-        putVertex(v, argb[1], argb[2], argb[3], argb[0], normal, width);
+        int c = color.getRGB();
+        emit(v.x, v.y, v.z, red(c), green(c), blue(c), alpha(c), normal.x, normal.y, normal.z, width);
     }
 
     public void putVertex(Vec3 v, Color color) {
-        putVertex(new Vector3f((float) v.x, (float) v.y, (float) v.z), color);
+        int c = color.getRGB();
+        emit((float) v.x, (float) v.y, (float) v.z, red(c), green(c), blue(c), alpha(c));
     }
 
     public void putVertex(Vec3 v, Color color, Vec3 normal,float width) {
-        putVertex(new Vector3f((float) v.x, (float) v.y, (float) v.z), color,
-                new Vector3f((float) normal.x, (float) normal.y, (float) normal.z), width);
+        int c = color.getRGB();
+        emit((float) v.x, (float) v.y, (float) v.z, red(c), green(c), blue(c), alpha(c),
+                (float) normal.x, (float) normal.y, (float) normal.z, width);
     }
 
     public void putVertex(Vec3 v) {
-        putVertex(new Vector3f((float) v.x, (float) v.y, (float) v.z));
+        emit((float) v.x, (float) v.y, (float) v.z, r, g, b, a);
     }
-
 
     public void putVertex(Vec3 v, Vec3 normal,float width) {
-        putVertex(new Vector3f((float) v.x, (float) v.y, (float) v.z),
-                new Vector3f((float) normal.x, (float) normal.y, (float) normal.z),width);
+        emit((float) v.x, (float) v.y, (float) v.z, r, g, b, a,
+                (float) normal.x, (float) normal.y, (float) normal.z, width);
     }
 
-
     public void putVertex(Vector3f v) {
-        //? if >= 26.2 {
-        if (vertexConsumer != null) {
-            vertexConsumer.addVertex(positionMatrix, v.x, v.y, v.z).setColor(r, g, b, a);
-            return;
-        }
-        //?}
-        //? if > 1.20.6 {
-        this.bufferBuilder.addVertex(positionMatrix, v.x, v.y, v.z).setColor(r, g, b, a);
-         //?} else {
-        /*this.bufferBuilder.vertex(convertToMojangIfNeeded(positionMatrix), v.x(), v.y(), v.z()).color(r, g, b, a).endVertex();
-        *///?}
+        emit(v.x, v.y, v.z, r, g, b, a);
     }
 
     public void putVertex(Vector3f v, Vector3f normal,float width) {
-        //? if >= 26.2 {
-        if (vertexConsumer != null) {
-            vertexConsumer.addVertex(positionMatrix, v.x, v.y, v.z)
-                    .setColor(r, g, b, a)
-                    .setNormal(normal.x, normal.y, normal.z)
-                    //? if >=1.21.11 {
-                    .setLineWidth(width)
-                    //?}
-                    ;
-            return;
-        }
-        //?}
-        //? if > 1.20.6 {
-        this.bufferBuilder.addVertex(positionMatrix, v.x, v.y, v.z)
-                .setColor(r, g, b, a)
-                .setNormal(normal.x, normal.y, normal.z)
-                //? if >=1.21.11 {
-                .setLineWidth(width)
-                //?}
-                ;
-        //?} else {
-        /*this.bufferBuilder.vertex(convertToMojangIfNeeded(positionMatrix), v.x(), v.y(), v.z())
-                .color(r, g, b, a)
-                .normal(normal.x(), normal.y(), normal.z())
-                .endVertex();
-        *///?}
+        emit(v.x, v.y, v.z, r, g, b, a, normal.x, normal.y, normal.z, width);
     }
 
     public void putVertex(float x, float y, float z) {
-        putVertex(new Vector3f(x, y, z));
+        emit(x, y, z, r, g, b, a);
     }
 
     public void putVertex(float x, float y, float z, float nx, float ny, float nz,float width) {
-        putVertex(new Vector3f(x, y, z), new Vector3f(nx, ny, nz),width);
+        emit(x, y, z, r, g, b, a, nx, ny, nz, width);
+    }
+
+    /** One line segment in the current color, its normal along the segment; nothing for a zero-length one. */
+    public void putLineSegment(Vec3 start, Vec3 end, float width) {
+        putLineSegment(start, end, width, r, g, b, a, r, g, b, a);
+    }
+
+    public void putLineSegment(Vec3 start, Vec3 end, float width, Color startColor, Color endColor) {
+        int s = startColor.getRGB();
+        int e = endColor.getRGB();
+        putLineSegment(start, end, width, red(s), green(s), blue(s), alpha(s), red(e), green(e), blue(e), alpha(e));
+    }
+
+    private void putLineSegment(Vec3 start, Vec3 end, float width,
+                                float r0, float g0, float b0, float a0, float r1, float g1, float b1, float a1) {
+        double dx = end.x - start.x;
+        double dy = end.y - start.y;
+        double dz = end.z - start.z;
+        double lengthSq = dx * dx + dy * dy + dz * dz;
+        if (lengthSq < 1.0e-12) {
+            return;
+        }
+        double inv = 1.0 / java.lang.Math.sqrt(lengthSq);
+        float nx = (float) (dx * inv), ny = (float) (dy * inv), nz = (float) (dz * inv);
+        emit((float) start.x, (float) start.y, (float) start.z, r0, g0, b0, a0, nx, ny, nz, width);
+        emit((float) end.x, (float) end.y, (float) end.z, r1, g1, b1, a1, nx, ny, nz, width);
     }
 
     public void draw(Shape shape, Consumer<VertexBuilder> builder, RenderMethod renderMethod) {
     }
 
     public void setUpRendererSystem(@Nullable Shape shape) {
-    //?if<26.2{
-        /*if ((shape != null && shape.seeThrough) || seeThrough) {
-                //?if >=1.21.5{
-                GlStateManager._disableDepthTest();
-                //?} else {
-                 /^RenderSystem.disableDepthTest();
-                ^///?}
-        } else {
-                //?if >=1.21.5{
-                GlStateManager._enableDepthTest();
-                //?} else {
-                 /^RenderSystem.enableDepthTest();
-                ^///?}
-        }
-        //?if >=1.21.5{
-        GlStateManager._disableCull();
-        GlStateManager._enablePolygonOffset();
-        GlStateManager._polygonOffset(-1.0f, -1.0f);
-        //?} else {
-        /^RenderSystem.disableCull();
-        RenderSystem.enablePolygonOffset();
-        RenderSystem.polygonOffset(-1.0f, -1.0f);
-        ^///?}
-
-        //?if < 1.21.6 {
-        /^RenderSystem.setShaderColor(1,1,1,1);
-        ^///?}
-    *///?}
-}
+        Compat.setUpRenderSystem((shape != null && shape.seeThrough) || seeThrough);
+    }
 
     public void restoreRendererSystem() {
-
-
-        //?if<26.2{
-            /*//? if <1.21.11 {
-            /^RenderSystem.lineWidth(1.0f);
-            ^///?}
-
-            //?if >=1.21.5{
-            GlStateManager._enableDepthTest();
-            GlStateManager._disablePolygonOffset();
-            GlStateManager._enableCull();
-            //?} else {
-            /^RenderSystem.enableDepthTest();
-            RenderSystem.disablePolygonOffset();
-            RenderSystem.enableCull();
-            ^///?}
-
-            //?if < 1.21.6 {
-            /^RenderSystem.setShaderColor(1,1,1,1);
-            ^///?}
-        *///?}
+        Compat.restoreRenderSystem();
     }
 }

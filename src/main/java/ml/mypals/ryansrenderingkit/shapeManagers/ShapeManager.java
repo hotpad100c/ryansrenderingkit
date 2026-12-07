@@ -2,19 +2,21 @@ package ml.mypals.ryansrenderingkit.shapeManagers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import ml.mypals.ryansrenderingkit.builderManager.BuilderManager;
+import ml.mypals.ryansrenderingkit.render.DepthOrder;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
+import static ml.mypals.ryansrenderingkit.RyansRenderingKit.LOGGER;
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.RENDER_PROFILER;
-import static ml.mypals.ryansrenderingkit.shapeManagers.ShapeManagers.TEMP_HEADER;
 
 public class ShapeManager {
     public String id;
@@ -23,6 +25,10 @@ public class ShapeManager {
     public ShapeGroup bufferedShapeGroup;
     public BuilderManager builderManager;
 
+    private final BufferedRegions bufferedRegions;
+
+    /** @deprecated Ordered by distance to the world origin; shapes are now drawn in {@link DepthOrder} from the camera. */
+    @Deprecated
     public static Comparator<Shape> SHAPE_ORDER_COMPARATOR = (s1, s2) -> Double.compare(
             s2.transformer.getWorldPivot().lengthSqr(),
             s1.transformer.getWorldPivot().lengthSqr()
@@ -34,6 +40,7 @@ public class ShapeManager {
         immediateShapeGroup = new ShapeGroup();
         batchShapeGroup = new ShapeGroup();
         bufferedShapeGroup = new ShapeGroup();
+        bufferedRegions = new BufferedRegions(id, builderManager.renderMethod);
     }
 
     public void syncShapeTransform() {
@@ -46,14 +53,10 @@ public class ShapeManager {
             case IMMEDIATE -> immediateShapeGroup.addShape(identifier, shape);
             case BATCH     -> batchShapeGroup.addShape(identifier, shape);
             case BUFFERED  -> {
-                if (identifier.getPath().startsWith(TEMP_HEADER))
+                if (shape.isTemp)
                     throw new UnsupportedOperationException("Buffered shapes cant be temporary, use IMMEDIATE or BATCH types for temporary shapes.");
                 bufferedShapeGroup.addShape(identifier, shape);
-                builderManager.rebuildVBO(
-                        shape.seeThrough
-                                ? bufferedShapeGroup.seeThroughShapeMap.values()
-                                : bufferedShapeGroup.normalShapeMap.values(),
-                        shape.seeThrough);
+                bufferedRegions.add(identifier, shape);
             }
         }
     }
@@ -61,17 +64,20 @@ public class ShapeManager {
     public void removeShape(Identifier identifier) {
         immediateShapeGroup.removeShape(identifier);
         batchShapeGroup.removeShape(identifier);
-        int removed = bufferedShapeGroup.removeShapeTracked(identifier);
-        if ((removed & ShapeGroup.REMOVED_NORMAL)      != 0) builderManager.rebuildVBO(bufferedShapeGroup.normalShapeMap.values(),      false);
-        if ((removed & ShapeGroup.REMOVED_SEE_THROUGH) != 0) builderManager.rebuildVBO(bufferedShapeGroup.seeThroughShapeMap.values(), true);
+        bufferedShapeGroup.removeShape(identifier);
+        bufferedRegions.remove(identifier);
     }
 
     public void removeShapes(Identifier root) {
         immediateShapeGroup.removeShapes(root);
         batchShapeGroup.removeShapes(root);
-        int removed = bufferedShapeGroup.removeShapesTracked(root);
-        if ((removed & ShapeGroup.REMOVED_NORMAL)      != 0) builderManager.rebuildVBO(bufferedShapeGroup.normalShapeMap.values(),      false);
-        if ((removed & ShapeGroup.REMOVED_SEE_THROUGH) != 0) builderManager.rebuildVBO(bufferedShapeGroup.seeThroughShapeMap.values(), true);
+        bufferedShapeGroup.removeShapes(root);
+        bufferedRegions.removeIf(id -> ShapeRegistry.isUnder(id, root));
+    }
+
+    public void clearTempAfterRender() {
+        immediateShapeGroup.clearTemp();
+        batchShapeGroup.clearTemp();
     }
 
     public void draw(PoseStack matrixStack, float tickDelta) {
@@ -81,11 +87,10 @@ public class ShapeManager {
         RENDER_PROFILER.push("singleDraw");
         immediateShapeGroup.drawImmediate(builderManager, matrixStack, tickDelta);
         RENDER_PROFILER.pop();
-        //? >= 26.2 {
         builderManager.flushDraws();
-        //?}
         RENDER_PROFILER.push("bufferedDraw");
-        bufferedShapeGroup.drawBuffered(builderManager);
+        bufferedRegions.rebuildDirty();
+        bufferedRegions.draw();
         RENDER_PROFILER.pop();
     }
 
@@ -121,11 +126,7 @@ public class ShapeManager {
         }
 
         public int removeShapesTracked(@NotNull Identifier identifier) {
-            String namespace = identifier.getNamespace();
-            String path = identifier.getPath();
-            Predicate<Map.Entry<Identifier, Shape>> pred = entry ->
-                    entry.getKey().getNamespace().equals(namespace)
-                            && entry.getKey().getPath().startsWith(path);
+            Predicate<Map.Entry<Identifier, Shape>> pred = entry -> ShapeRegistry.isUnder(entry.getKey(), identifier);
 
             int flags = 0;
             if (normalShapeMap.entrySet().removeIf(pred))      flags |= REMOVED_NORMAL;
@@ -136,9 +137,7 @@ public class ShapeManager {
         public void clear()     { forBothMaps(Map::clear); }
 
         public void clearTemp() {
-            Predicate<Map.Entry<Identifier, Shape>> isTemp =
-                    entry -> entry.getKey().getPath().startsWith(TEMP_HEADER);
-            forBothMaps(map -> map.entrySet().removeIf(isTemp));
+            forBothMaps(map -> map.values().stream().filter(Shape::isTransient).toList().forEach(Shape::discard));
         }
 
         public void syncShapeTransform() {
@@ -146,23 +145,27 @@ public class ShapeManager {
         }
 
         public void drawImmediate(BuilderManager builderManager, PoseStack matrixStack, float tickDelta) {
-            for (Shape shape : normalShapeMap.values()) {
+            Vec3 camera = DepthOrder.cameraPosition();
+            for (Shape shape : DepthOrder.farthestFirst(normalShapeMap.values(), camera)) {
                 builderManager.drawImmediate(shape, builder -> shape.draw(true, builder, matrixStack, tickDelta));
             }
-            for (Shape shape : seeThroughShapeMap.values()) {
+            for (Shape shape : DepthOrder.farthestFirst(seeThroughShapeMap.values(), camera)) {
                 builderManager.drawImmediate(shape, builder -> shape.draw(true, builder, matrixStack, tickDelta));
             }
         }
 
         public void drawBatched(BuilderManager builderManager, PoseStack matrixStack, float tickDelta) {
+            Vec3 camera = normalShapeMap.isEmpty() && seeThroughShapeMap.isEmpty() ? null : DepthOrder.cameraPosition();
             if (!normalShapeMap.isEmpty()) {
+                List<Shape> ordered = DepthOrder.farthestFirst(normalShapeMap.values(), camera);
                 builderManager.drawBatch(matrixStack, builder -> {
-                    for (Shape shape : normalShapeMap.values()) shape.draw(true, builder, matrixStack, tickDelta);
+                    for (Shape shape : ordered) shape.draw(true, builder, matrixStack, tickDelta);
                 }, false);
             }
             if (!seeThroughShapeMap.isEmpty()) {
+                List<Shape> ordered = DepthOrder.farthestFirst(seeThroughShapeMap.values(), camera);
                 builderManager.drawBatch(matrixStack, builder -> {
-                    for (Shape shape : seeThroughShapeMap.values()) shape.draw(true, builder, matrixStack, tickDelta);
+                    for (Shape shape : ordered) shape.draw(true, builder, matrixStack, tickDelta);
                 }, true);
             }
         }

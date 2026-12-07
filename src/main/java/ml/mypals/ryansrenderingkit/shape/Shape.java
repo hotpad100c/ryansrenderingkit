@@ -8,23 +8,11 @@ import ml.mypals.ryansrenderingkit.shapeManagers.ShapeManagers;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-//? if >=1.21.9
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-//? if >=1.21.11 {
-import net.minecraft.gizmos.Gizmos;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
-//?}
-//? if <1.21.11 {
-/*import net.minecraft.client.renderer.rendertype.RenderType;
-*///?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.joml.*;
-//?if<=1.18.2{
-/*import org.joml.Math;
-*///?}
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -33,30 +21,114 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import static ml.mypals.ryansrenderingkit.RyansRenderingKit.LOGGER;
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.RENDER_PROFILER;
 import static ml.mypals.ryansrenderingkit.shapeManagers.ShapeManagers.TEMP_HEADER;
+import ml.mypals.ryansrenderingkit.era.Era;
+import ml.mypals.ryansrenderingkit.render.FrameRenderer;
+import ml.mypals.ryansrenderingkit.render.RenderLayer;
+import ml.mypals.ryansrenderingkit.shapeManagers.ShapeRegistry;
 import static ml.mypals.ryansrenderingkit.test.Debug.ENABLE_DEBUG;
 import static ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer.*;
 import static ml.mypals.ryansrenderingkit.utils.Helpers.*;
 public abstract class Shape {
-    public enum RenderingType {IMMEDIATE, BATCH, BUFFERED}
+    /** @deprecated Use {@link RenderHint}: IMMEDIATE and BATCH are {@link RenderHint#DYNAMIC}, BUFFERED is {@link RenderHint#STATIC}. */
+    @Deprecated
+    public enum RenderingType {
+        IMMEDIATE, BATCH, BUFFERED;
 
+        public RenderHint hint() {
+            return this == BUFFERED ? RenderHint.STATIC : RenderHint.DYNAMIC;
+        }
+    }
+
+    /** @deprecated Use {@code isTransient()}. */
+    @Deprecated
     public boolean isTemp = false;
+    /** @deprecated Use {@code getId()}. */
+    @Deprecated
     public Identifier id;
     public final RenderingType type;
+
+    /** The layer this shape is drawn in; override to put a custom shape in another layer. */
+    public RenderLayer renderLayer() {
+        return ShapeRegistry.layerFor(getClass());
+    }
+
+    public RenderHint renderHint() {
+        return type.hint();
+    }
+    /** @deprecated Use {@code getTransformer()}. */
+    @Deprecated
     public DefaultTransformer transformer;
+    /** @deprecated Use {@code getTransformFunction()}. */
+    @Deprecated
     public Consumer<DefaultTransformer> transformFunction;
 
+    /** @deprecated Use {@code getParent()}. */
+    @Deprecated
     public Shape parent;
+    /** @deprecated Use {@code getChildren()}. */
+    @Deprecated
     public List<Shape> children = new ArrayList<>();
 
+    /** @deprecated Use {@code enabled() / enable() / disable()}. */
+    @Deprecated
     public boolean enabled = true;
+    /** @deprecated Use {@code getBaseColor() / setBaseColor()}. */
+    @Deprecated
     public Color baseColor;
+    /** @deprecated Use {@code isSeeThrough()}. */
+    @Deprecated
     public boolean seeThrough;
 
+    /** @deprecated Use {@code getModelVertexes(); subclasses keep filling it in generateRawGeometry}. */
+    @Deprecated
     public List<Vec3> modelVertexes = new ArrayList<>();
+    /** @deprecated Use {@code getIndexBuffer(); subclasses keep filling it in generateRawGeometry}. */
+    @Deprecated
     public int[] indexBuffer = new int[0];
+    /** @deprecated Use {@code putCustomData() / getCustomData() / removeCustomData()}. */
+    @Deprecated
     public Map<String, Object> customData = new HashMap<>();
+
+    private boolean warnedBufferedMutation = false;
+
+    public boolean isTransient() {
+        return isTemp;
+    }
+
+    public Identifier getId() {
+        return id;
+    }
+
+    public DefaultTransformer getTransformer() {
+        return transformer;
+    }
+
+    public Consumer<DefaultTransformer> getTransformFunction() {
+        return transformFunction;
+    }
+
+    public void setTransformFunction(Consumer<DefaultTransformer> transformFunction) {
+        this.transformFunction = transformFunction;
+    }
+
+    public Shape getParent() {
+        return parent;
+    }
+
+    public boolean isSeeThrough() {
+        return seeThrough;
+    }
+
+    public List<Vec3> getModelVertexes() {
+        return modelVertexes;
+    }
+
+    public int[] getIndexBuffer() {
+        return indexBuffer;
+    }
 
     protected Shape(RenderingType type, Consumer<DefaultTransformer> transform, Color color, Vec3 center, boolean seeThrough) {
         this(type, color, seeThrough);
@@ -74,27 +146,52 @@ public abstract class Shape {
         return this.children;
     }
 
+    /**
+     * Makes {@code shape} follow this shape's transforms. A child is still drawn only once it is added to
+     * {@link ShapeRegistry} itself; removing (discarding) this shape removes its children too.
+     */
     public void addChild(Shape shape) {
         shape.setParent(this);
-        children.add(shape);
     }
 
+    /** Moves this shape under {@code parent} (or to the top with {@code null}); refuses a parent that would form a cycle. */
     public void setParent(Shape parent) {
+        if (parent == this.parent) {
+            return;
+        }
+        for (Shape ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
+            if (ancestor == this) {
+                throw new IllegalArgumentException("Shape " + id + " cannot become a descendant of itself");
+            }
+        }
         if (this.parent != null) {
             this.parent.children.remove(this);
         }
         this.parent = parent;
+        if (parent != null) {
+            parent.children.add(this);
+        }
     }
 
-    public void setLocalPosition(Vec3 pos)          { transformer.setShapeLocalPivot(pos); }
-    public void setLocalRotation(Vector3f rot)       { transformer.setShapeLocalRotationDegrees(rot.x(), rot.y(), rot.z()); }
-    public void setLocalScale(Vec3 scale)            { transformer.setShapeLocalScale(scale); }
-    public void setWorldPosition(Vec3 pos)           { transformer.setShapeWorldPivot(pos); }
-    public void setWorldRotation(Vector3f rot)       { transformer.setShapeWorldRotationDegrees(rot.x(), rot.y(), rot.z()); }
-    public void setWorldScale(Vec3 scale)            { transformer.setShapeWorldScale(scale); }
-    public void setRenderPivot(Vec3 pos)             { transformer.setShapeMatrixPivot(pos); }
-    public void setRenderRotation(Vector3f rot)      { transformer.setShapeMatrixRotationDegrees(rot.x(), rot.y(), rot.z()); }
-    public void setRenderScale(Vec3 scale)           { transformer.setShapeMatrixScale(scale); }
+    // BUFFERED shapes bake their geometry into a VBO at add-time; a transform change made after
+    // that point has no visible effect until the shape is removed and re-added to force a rebuild.
+    private void warnIfBufferedAndAdded() {
+        if (!warnedBufferedMutation && id != null && type == RenderingType.BUFFERED) {
+            warnedBufferedMutation = true;
+            LOGGER.warn("Shape {} is BUFFERED and already added; transform changes will not be " +
+                    "visible until it is removed and re-added to rebuild its VBO.", id);
+        }
+    }
+
+    public void setLocalPosition(Vec3 pos)          { warnIfBufferedAndAdded(); transformer.setShapeLocalPivot(pos); }
+    public void setLocalRotation(Vector3f rot)       { warnIfBufferedAndAdded(); transformer.setShapeLocalRotationDegrees(rot.x(), rot.y(), rot.z()); }
+    public void setLocalScale(Vec3 scale)            { warnIfBufferedAndAdded(); transformer.setShapeLocalScale(scale); }
+    public void setWorldPosition(Vec3 pos)           { warnIfBufferedAndAdded(); transformer.setShapeWorldPivot(pos); }
+    public void setWorldRotation(Vector3f rot)       { warnIfBufferedAndAdded(); transformer.setShapeWorldRotationDegrees(rot.x(), rot.y(), rot.z()); }
+    public void setWorldScale(Vec3 scale)            { warnIfBufferedAndAdded(); transformer.setShapeWorldScale(scale); }
+    public void setRenderPivot(Vec3 pos)             { warnIfBufferedAndAdded(); transformer.setShapeMatrixPivot(pos); }
+    public void setRenderRotation(Vector3f rot)      { warnIfBufferedAndAdded(); transformer.setShapeMatrixRotationDegrees(rot.x(), rot.y(), rot.z()); }
+    public void setRenderScale(Vec3 scale)           { warnIfBufferedAndAdded(); transformer.setShapeMatrixScale(scale); }
 
     public void forceSetLocalPosition(Vec3 pos)     { setLocalPosition(pos);   transformer.local.position.syncLastToTarget(); }
     public void forceSetLocalRotation(Vector3f rot)  { setLocalRotation(rot);   transformer.local.rotation.syncLastToTarget(); }
@@ -107,17 +204,24 @@ public abstract class Shape {
     public void forceSetRenderScale(Vec3 scale)      { setRenderScale(scale);   transformer.matrix.scale.syncLastToTarget(); }
 
     protected abstract void generateRawGeometry(boolean lerp);
+
+    // Geometry built from interpolated values must be rebuilt once more after the animation settles,
+    // because asyncModelInfo() is already false by then.
+    private boolean geometryBuiltMidAnimation = false;
+
     private void refreshGeometryIfNeeded(boolean lerp) {
-        if (transformer.asyncModelInfo()) {
+        boolean animating = transformer.asyncModelInfo();
+        if (animating || geometryBuiltMidAnimation) {
             modelVertexes.clear();
             generateRawGeometry(lerp);
+            geometryBuiltMidAnimation = animating && lerp;
         }
     }
     private void applyHierarchyTransforms(PoseStack poseStack, int flags) {
-        List<Shape> hierarchy = getHierarchy();
-        for (int i = hierarchy.size() - 1; i >= 0; i--) {
-            hierarchy.get(i).transformer.applyTransformations(poseStack, true, flags);
+        if (parent != null) {
+            parent.applyHierarchyTransforms(poseStack, flags);
         }
+        transformer.applyTransformations(poseStack, true, flags);
     }
 
     public List<Vec3> getModel(boolean applyMatrixTransformer) {
@@ -137,15 +241,7 @@ public abstract class Shape {
 
         for (Vec3 local : modelVertexes) {
             vec.set((float) local.x, (float) local.y, (float) local.z);
-            //? if >1.18.2 {
-            vec.mulPosition(matrix);
-            //?} else {
-            /*float x = vec.x(), y = vec.y(), z = vec.z();
-            float newX = Math.fma(matrix.m00(), x, Math.fma(matrix.m10(), y, Math.fma(matrix.m20(), z, matrix.m30())));
-            float newY = Math.fma(matrix.m01(), x, Math.fma(matrix.m11(), y, Math.fma(matrix.m21(), z, matrix.m31())));
-            float newZ = Math.fma(matrix.m02(), x, Math.fma(matrix.m12(), y, Math.fma(matrix.m22(), z, matrix.m32())));
-            vec.set(newX, newY, newZ);
-            *///?}
+            Era.BACKEND.transformPosition(vec, matrix);
             transformed.add(new Vec3(vec.x(), vec.y(), vec.z()));
         }
 
@@ -179,45 +275,28 @@ public abstract class Shape {
     }
 
     public void drawShapeDebugInfo(PoseStack matrixStack, float deltaTime) {
-        //? if <1.21.11 {
-        /*VertexConsumer vertexConsumer = Minecraft.getInstance()
-                .renderBuffers().bufferSource().getBuffer(RenderType.LINES);
-        *///?}
-        matrixStack.pushPose();
-        transformer.applyLayer(matrixStack, transformer.world, true, true);
-        renderLineBox(/*? if <1.21.11 {*//*matrixStack, vertexConsumer, *//*?}*/Vec3.ZERO, 0.15f, 1, 0, 0, 1);
-        transformer.applyLayer(matrixStack, transformer.local, true, false);
-        renderLineBox(/*? if <1.21.11 {*//*matrixStack, vertexConsumer, *//*?}*/Vec3.ZERO, 0.1f, 0, 1, 0, 1);
-        transformer.applyLayer(matrixStack, transformer.matrix, true, false);
-        renderLineBox(/*? if <1.21.11 {*//*matrixStack, vertexConsumer, *//*?}*/Vec3.ZERO, 0.05f, 0, 0, 1, 1);
-        matrixStack.popPose();
+        Era.BACKEND.shapeDebugDrawer().draw(matrixStack, worldPivots(), getModel(true, false));
+    }
 
-        for (Vec3 v : getModel(false, true)) {
-            double distanceTo = v.distanceTo(Vec3.ZERO);
-            if (distanceTo < 30)
-                //? if >=1.21.11 {
-                Gizmos.point(v.scale(512)/*why??????*/, Color.MAGENTA.getRGB(), 10);
-                 //?} else {
-                /*renderBillboardFrame(matrixStack, vertexConsumer, v, (float) (distanceTo * 0.03), 1, 0, 1, 1);
-            *///?}
-        }
+    /** World positions of this shape's world, local and matrix pivots, after its parents' transforms. */
+    private Vec3[] worldPivots() {
+        PoseStack stack = new PoseStack();
+        transformer.applyHierarchy(stack, true, WORLD | LOCAL | MATRIX);
+        Vec3[] pivots = new Vec3[3];
+        pivots[0] = applyLayerAndGetOrigin(stack, transformer.world);
+        pivots[1] = applyLayerAndGetOrigin(stack, transformer.local);
+        pivots[2] = applyLayerAndGetOrigin(stack, transformer.matrix);
+        return pivots;
+    }
+
+    private Vec3 applyLayerAndGetOrigin(PoseStack stack, ml.mypals.ryansrenderingkit.transform.shapeTransformers.TransformLayer layer) {
+        transformer.applyLayer(stack, layer, true, false);
+        Matrix4f pose = convertToJomlIfNeeded(stack.last().pose());
+        return new Vec3(pose.m30(), pose.m31(), pose.m32());
     }
 
     public RayModelIntersection.HitResult isPlayerLookingAt() {
-        Minecraft minecraft = Minecraft.getInstance();
-        Player p = minecraft.player;
-        if (p == null) return new RayModelIntersection.HitResult(false, null, -1);
-
-        Entity entity = minecraft./*? <1.21.9 {*//*cameraEntity*//*?} else {*/getCameraEntity()/*?}*/;
-        if (entity == null) return null;
-
-        Camera camera = minecraft.gameRenderer.mainCamera();
-        RayModelIntersection.Ray r = new RayModelIntersection.Ray(
-                camera./*? if >=1.21.11 {*/position()/*?} else {*//*getPosition()*//*?}*/,
-                p.getForward()
-        );
-
-        return RayModelIntersection.rayIntersectsModel(r, getModel(false), this.indexBuffer);
+        return ShapePicking.isPlayerLookingAt(this);
     }
 
     public void draw(boolean inCamSpace, VertexBuilder builder, PoseStack matrixStack, float deltaTime) {
@@ -230,13 +309,7 @@ public abstract class Shape {
         boolean shouldDraw = enabled();
         RENDER_PROFILER.pop();
 
-        if (
-            //? <1.21.9 {
-                /*mc.getEntityRenderDispatcher().shouldRenderHitBoxes()
-                        *///?} else {
-                        mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)
-                         //?}
-                        && ENABLE_DEBUG) {
+        if (FrameRenderer.debugInfoShown()) {
             drawShapeDebugInfo(matrixStack, deltaTime);
         }
 
@@ -254,7 +327,6 @@ public abstract class Shape {
         }
 
         matrixStack.popPose();
-        if (isTemp) discard();
     }
 
     public boolean enabled() {
@@ -279,8 +351,8 @@ public abstract class Shape {
     }
 
     public void discard() {
-        children.forEach(Shape::discard);
-        ShapeManagers.removeShape(this.id);
+        List.copyOf(children).forEach(Shape::discard);
+        ShapeRegistry.remove(this.id);
     }
 
     public void syncLastToTarget() {

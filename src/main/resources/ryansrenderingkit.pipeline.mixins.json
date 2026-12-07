@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "ml.mypals.ryansrenderingkit.era.pipeline.mixin",
+  "compatibilityLevel": "${java}",
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "client": [
+    "LevelRendererMixin",
+    "MeshDataMixin",
+    "SortStateMixin"
+  ]
+}

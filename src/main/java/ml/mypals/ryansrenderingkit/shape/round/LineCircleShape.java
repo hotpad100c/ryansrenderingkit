@@ -8,9 +8,7 @@ import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransforme
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.shapeModelInfoTransformer.CircleModelInfo;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.shapeModelInfoTransformer.LineModelInfo;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.11 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+import ml.mypals.ryansrenderingkit.era.Era;
 import java.awt.*;
 import java.util.function.Consumer;
 
@@ -179,9 +177,7 @@ public class LineCircleShape extends Shape implements CircleLikeShape, LineLikeS
     @Override
     protected void drawInternal(VertexBuilder builder) {
         float width = getLineWidth(true);
-        //? if <1.21.11 {
-        /*RenderSystem.lineWidth(width);
-        *///?}
+        Era.BACKEND.applyLineWidth(width);
         int n = modelVertexes.size();
         if (n < 2) return;
 
@@ -190,7 +186,6 @@ public class LineCircleShape extends Shape implements CircleLikeShape, LineLikeS
         for (int i = 0; i < n; i++) {
             Vec3 start = modelVertexes.get(i);
             Vec3 end = modelVertexes.get((i + 1) % n);
-            if (end.subtract(start).lengthSqr() < 1.0e-12) continue;
             addLineSegment(builder, start, end, width);
         }
     }

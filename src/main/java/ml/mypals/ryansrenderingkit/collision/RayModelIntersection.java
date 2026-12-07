@@ -67,6 +67,7 @@ public class RayModelIntersection {
         double closestT = Double.POSITIVE_INFINITY;
         Vec3 closestHitVec3d = null;
         boolean hit = false;
+        double[] tOut = new double[1];
 
         for (int i = 0; i < indexBuffer.length; i += 3) {
             int i0 = indexBuffer[i];
@@ -80,7 +81,6 @@ public class RayModelIntersection {
             Vec3 v1 = modelVertexes.get(i1);
             Vec3 v2 = modelVertexes.get(i2);
 
-            double[] tOut = new double[1];
             if (intersectTriangle(ray, v0, v1, v2, tOut)) {
                 double t = tOut[0];
                 if (t < closestT) {

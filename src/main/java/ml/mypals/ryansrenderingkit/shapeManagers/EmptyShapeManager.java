@@ -2,6 +2,7 @@ package ml.mypals.ryansrenderingkit.shapeManagers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import ml.mypals.ryansrenderingkit.builderManager.EmptyBuilderManager;
+import ml.mypals.ryansrenderingkit.render.DepthOrder;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -12,12 +13,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static ml.mypals.ryansrenderingkit.shapeManagers.ShapeManagers.TEMP_HEADER;
 
 public class EmptyShapeManager {
     public String id;
     public EmptyShapeGroup shapeGroup;
     public EmptyBuilderManager builderManager;
+    /** @deprecated Ordered by distance to the world origin; shapes are now drawn in {@link DepthOrder} from the camera. */
+    @Deprecated
     public static Comparator<Shape> SHAPE_ORDER_COMPARATOR = (s1, s2) -> {
         Vec3 shape1Pos = s1.transformer.getWorldPivot();
         Vec3 shape2Pos = s2.transformer.getWorldPivot();
@@ -68,7 +70,7 @@ public class EmptyShapeManager {
         }
 
         public void removeShapes(@NotNull Identifier identifier) {
-            shapeMap.entrySet().removeIf(entry -> entry.getKey().getPath().startsWith(identifier.getPath()));
+            shapeMap.entrySet().removeIf(entry -> ShapeRegistry.isUnder(entry.getKey(), identifier));
         }
 
         public void clear() {
@@ -76,7 +78,7 @@ public class EmptyShapeManager {
         }
 
         public void clearTemp() {
-            shapeMap.entrySet().removeIf(entry -> entry.getKey().getPath().startsWith(TEMP_HEADER));
+            shapeMap.values().stream().filter(Shape::isTransient).toList().forEach(Shape::discard);
         }
 
         public void syncShapeTransform() {
@@ -87,8 +89,7 @@ public class EmptyShapeManager {
 
         public void drawAll(EmptyBuilderManager builderManager, PoseStack matrixStack, float tickDelta) {
             if (!shapeMap.isEmpty()) {
-                List<Shape> sortedShapes = new ArrayList<>(shapeMap.values());
-                sortedShapes.sort(SHAPE_ORDER_COMPARATOR);
+                List<Shape> sortedShapes = DepthOrder.farthestFirst(shapeMap.values(), DepthOrder.cameraPosition());
                 for (Shape shape : sortedShapes) {
                     builderManager.draw(builder -> {
                         shape.draw(true, builder, matrixStack, tickDelta);

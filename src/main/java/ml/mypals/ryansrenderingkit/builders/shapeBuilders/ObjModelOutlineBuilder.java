@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.core.LineLikeShape;
 import ml.mypals.ryansrenderingkit.shape.model.ObjModelShapeOutline;
@@ -20,6 +21,10 @@ public class ObjModelOutlineBuilder extends BaseBuilder<ObjModelOutlineBuilder, 
     }
 
     @Override
+    public ObjModelShapeOutline build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public ObjModelShapeOutline build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

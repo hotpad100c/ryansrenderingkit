@@ -1,0 +1,124 @@
+def requiredJava = (JavaVersion) project.ext.requiredJava
+def accesswidener = (String) project.ext.accesswidener
+def era = (String) project.ext.era
+def otherEras = ["gl", "meshdata", "pipeline", "submit"] - era
+
+version = "${property("mod.version")}+${project.name}"
+base.archivesName = property("mod.id") as String
+
+repositories {
+    // Restricts dependency search of the given groups to the maven URL, improving the setup speed.
+    def strictMaven = { String url, String alias, String... groups ->
+        exclusiveContent {
+            forRepository { maven { setUrl(url); name = alias } }
+            filter { groups.each { includeGroup(it) } }
+        }
+    }
+    strictMaven("https://www.cursemaven.com", "CurseForge", "curse.maven")
+    strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
+}
+
+dependencies {
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+test {
+    useJUnitPlatform()
+}
+
+sourceSets.main.java {
+    otherEras.each { exclude("ml/mypals/ryansrenderingkit/era/${it}/**") }
+}
+
+java {
+    withSourcesJar()
+    targetCompatibility = requiredJava
+    sourceCompatibility = requiredJava
+}
+
+def commandApi = project.ext.commandApi
+
+tasks.named("processResources") {
+    inputs.property("id", project.property("mod.id"))
+    inputs.property("name", project.property("mod.name"))
+    inputs.property("version", project.property("mod.version"))
+    inputs.property("minecraft", project.property("mod.mc_dep"))
+    inputs.property("command_api", commandApi)
+    inputs.property("era", era)
+
+    def props = [
+        id       : project.property("mod.id"),
+        name     : project.property("mod.name"),
+        version  : project.property("mod.version"),
+        minecraft: project.property("mod.mc_dep"),
+        aw_file  : accesswidener,
+        command_api: commandApi,
+        era      : era
+    ]
+
+    filesMatching("fabric.mod.json") { expand(props) }
+
+    def mixinJava = "JAVA_${requiredJava.majorVersion}"
+    filesMatching("*.mixins.json") { expand(java: mixinJava) }
+    otherEras.each { exclude("ryansrenderingkit.${it}.mixins.json") }
+}
+
+// Publishes builds to Modrinth with changelog from the CHANGELOG.md file
+publishMods {
+    displayName = "${property("mod.name")} ${property("mod.version")} for ${property("mod.mc_title")}"
+    version = project.version.toString()
+    def changelogFile = rootProject.file("CHANGELOG.md")
+    changelog = changelogFile.exists() && !changelogFile.text.isBlank() ? changelogFile.text : "Release ${property("mod.version")}"
+    type = STABLE
+    modLoaders.add("fabric")
+
+    dryRun = property("modrinthToken").toString() == ""
+
+    modrinth {
+        projectId = "CdJaAf0y"
+        accessToken = property("modrinthToken").toString()
+        minecraftVersions.addAll(property("mod.mc_targets").toString().split(' '))
+        requires("fabric-api")
+    }
+}
+
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+    coordinates(
+        "io.github.hotpad100c",
+        "ryansrenderingkit",
+        project.version.toString()
+    )
+    pom {
+        name.set("Ryans Rendering Kit")
+        description.set("A Fabric rendering utility library for Minecraft mods.")
+        url.set("https://github.com/hotpad100c/ryansrenderingkit")
+
+        licenses {
+            license {
+                name.set("MIT License")
+                url.set("https://opensource.org/licenses/MIT")
+            }
+        }
+
+        scm {
+            url.set("https://github.com/hotpad100c/ryansrenderingkit")
+            connection.set("scm:git:https://github.com/hotpad100c/ryansrenderingkit.git")
+            developerConnection.set("scm:git:ssh://git@github.com/hotpad100c/ryansrenderingkit.git")
+        }
+
+        developers {
+            developer {
+                id.set("hotpad100c")
+                name.set("Ryan100C")
+                email.set("hotpad100c@gmail.com")
+            }
+        }
+    }
+}
+
+signing {
+    useGpgCmd()
+}

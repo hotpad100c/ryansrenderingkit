@@ -42,3 +42,14 @@ replay_*.log
 # local credentials
 
 .gnupg/
+
+# worktrees
+
+/.worktrees/
+
+# maven
+
+target/
+
+# test runs
+/versions/*/logs/

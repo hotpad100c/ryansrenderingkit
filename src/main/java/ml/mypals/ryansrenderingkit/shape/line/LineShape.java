@@ -5,9 +5,7 @@ import ml.mypals.ryansrenderingkit.collision.RayModelIntersection;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.core.TwoPointsLineShape;
 import net.minecraft.world.phys.Vec3;
-//? if <1.21.11 {
-/*import com.mojang.blaze3d.systems.RenderSystem;
-*///?}
+import ml.mypals.ryansrenderingkit.era.Era;
 import java.awt.*;
 import java.util.function.Consumer;
 
@@ -121,9 +119,7 @@ public class LineShape extends Shape implements TwoPointsLineShape {
     }
 
     protected void drawInternal(VertexBuilder builder) {
-        //? if <1.21.11 {
-        /*RenderSystem.lineWidth(getLineWidth(true));
-        *///?}
+        Era.BACKEND.applyLineWidth(getLineWidth(true));
         builder.putColor(baseColor);
         addLineSegment(builder, modelVertexes.getFirst(), modelVertexes.getLast(),getLineWidth(true));
     }

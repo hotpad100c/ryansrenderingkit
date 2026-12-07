@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.CircleLikeShape;
 import ml.mypals.ryansrenderingkit.shape.round.FaceCircleShape;
@@ -25,6 +26,10 @@ public class FaceCircleBuilder extends BaseBuilder<FaceCircleBuilder, FaceCircle
     }
 
     @Override
+    public FaceCircleShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public FaceCircleShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.model.ObjModelShape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
@@ -14,6 +15,10 @@ public class ObjModelBuilder extends BaseBuilder<ObjModelBuilder, DefaultTransfo
     }
 
     @Override
+    public ObjModelShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public ObjModelShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();

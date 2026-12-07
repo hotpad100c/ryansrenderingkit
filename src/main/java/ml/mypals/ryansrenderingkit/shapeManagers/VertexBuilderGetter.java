@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shapeManagers;
 
+import ml.mypals.ryansrenderingkit.render.RenderLayer;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.box.BoxFaceShape;
 import ml.mypals.ryansrenderingkit.shape.box.BoxWireframeShape;
@@ -23,18 +24,24 @@ import net.minecraft.resources.Identifier;
 import java.util.HashMap;
 import java.util.Map;
 
+/** @deprecated Shapes report their layer through {@link Shape#renderLayer()}; register classes with {@link ShapeRegistry#register}. */
+@Deprecated
 public class VertexBuilderGetter {
     public static Map<Class<? extends Shape>, ShapeManager> shapeManagerMap = new HashMap<>();
     public static Map<Class<? extends Shape>, EmptyShapeManager> emptyShapeManagerMap = new HashMap<>();
 
     public static void registerShapeBuilder(Class<? extends Shape> shapeClass, ShapeManager manager) {
         shapeManagerMap.put(shapeClass, manager);
+        ShapeRegistry.register(shapeClass, manager == ShapeManagers.LINES_SHAPE_MANAGER ? RenderLayer.LINES : RenderLayer.TRIANGLES);
     }
 
     public static void registerEmptyShapeBuilder(Class<? extends Shape> shapeClass, EmptyShapeManager manager) {
         emptyShapeManagerMap.put(shapeClass, manager);
+        ShapeRegistry.register(shapeClass, RenderLayer.OBJECTS);
     }
 
+    /** @deprecated Use {@link ShapeRegistry#registerDefaults()}. */
+    @Deprecated
     public static void init() {
         registerShapeBuilder(BoxWireframeShape.class, ShapeManagers.LINES_SHAPE_MANAGER);
         registerShapeBuilder(BoxFaceShape.class, ShapeManagers.TRIANGLES_SHAPE_MANAGER);
@@ -56,11 +63,12 @@ public class VertexBuilderGetter {
     }
 
     public static ShapeManager getBuilderManager(Shape shape) {
-        return shapeManagerMap.getOrDefault(shape.getClass(), null);
+        RenderLayer layer = shape.renderLayer();
+        return layer.drawsOwnGeometry() ? null : ShapeRegistry.bucket(layer);
     }
 
     public static EmptyShapeManager getEmptyBuilderManager(Shape shape) {
-        return emptyShapeManagerMap.getOrDefault(shape.getClass(), null);
+        return shape.renderLayer().drawsOwnGeometry() ? ShapeManagers.NON_SHAPE_OBJECTS : null;
     }
 
     public void removeShapes(Identifier root) {

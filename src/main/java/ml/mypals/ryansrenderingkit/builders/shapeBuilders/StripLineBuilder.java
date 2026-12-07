@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.core.LineLikeShape;
 import ml.mypals.ryansrenderingkit.shape.line.StripLineShape;
@@ -37,6 +38,10 @@ public class StripLineBuilder extends BaseBuilder<StripLineBuilder, LineLikeShap
     }
 
     @Override
+    public StripLineShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
+    }
+
     public StripLineShape build(Shape.RenderingType type) {
         if (vertexes.size() < 2) throw new IllegalStateException("StripLine needs at least 2 vertices");
         @SuppressWarnings("unchecked")

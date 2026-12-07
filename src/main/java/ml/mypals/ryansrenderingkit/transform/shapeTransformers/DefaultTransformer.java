@@ -1,18 +1,14 @@
 package ml.mypals.ryansrenderingkit.transform.shapeTransformers;
 
+import ml.mypals.ryansrenderingkit.utils.Compat;
 import com.mojang.blaze3d.vertex.PoseStack;
-//? if <=1.18.2 {
-/*import com.mojang.math.Quaternion;
-import com.sun.jna.platform.win32.COM.IComEnumVariantIterator;
-import com.sun.jna.platform.win32.COM.util.IComEnum;
-*///?}
+import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.joml.*;
 
-import javax.swing.*;
 import java.lang.Math;
 import java.util.List;
 
@@ -26,6 +22,19 @@ public class DefaultTransformer {
     public static final int LOCAL = 2;
     public static final int MATRIX = 4;
     public static final int CAMSPACE = 8;
+
+    private static Vec3 renderOriginOverride;
+
+    /** Runs {@code action} with camera-space transforms made relative to {@code origin} instead of the camera. */
+    public static void withRenderOrigin(Vec3 origin, Runnable action) {
+        Vec3 previous = renderOriginOverride;
+        renderOriginOverride = origin;
+        try {
+            action.run();
+        } finally {
+            renderOriginOverride = previous;
+        }
+    }
 
     public final TransformLayer local = new TransformLayer();
     public final TransformLayer world = new TransformLayer();
@@ -76,23 +85,15 @@ public class DefaultTransformer {
         double tx = p.x, ty = p.y, tz = p.z;
 
         if (camSpace && this.shape.parent == null) {
-            Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
-            //? if >=1.21.11 {
-            Vec3 cameraPos = camera.position();
-             //?} else {
-            /*Vec3 cameraPos = camera.getPosition();
-            *///?}
+            Vec3 cameraPos = renderOriginOverride != null ? renderOriginOverride
+                    : Era.BACKEND.cameraPosition(Minecraft.getInstance().gameRenderer.mainCamera());
             tx -= cameraPos.x;
             ty -= cameraPos.y;
             tz -= cameraPos.z;
         }
 
         stack.translate(tx, ty, tz);
-        //? if >1.18.2 {
-        stack.rotate(r);
-        //?} else {
-        /*stack.rotate(new Quaternion(r.x, r.y, r.z, r.w));
-         *///?}
+        Era.BACKEND.rotate(stack, r);
         stack.scale((float) s.x, (float) s.y, (float) s.z);
     }
 
@@ -100,13 +101,18 @@ public class DefaultTransformer {
     public TransformLayer world()  { return world; }
     public TransformLayer matrix() { return matrix; }
 
+    /** Applies the transforms of this shape's ancestors, outermost first. */
     public void applyHierarchy(PoseStack poseStack, boolean lerp, int flags) {
-        List<Shape> hierarchy = this.shape.getHierarchy();
-        for (int i = hierarchy.size() - 1; i >= 1; i--) {
-            Shape n = hierarchy.get(i);
-            if (n.transformer != null) {
-                n.transformer.applyTransformations(poseStack, lerp, flags);
-            }
+        applyAncestors(this.shape.getParent(), poseStack, lerp, flags);
+    }
+
+    private static void applyAncestors(Shape ancestor, PoseStack poseStack, boolean lerp, int flags) {
+        if (ancestor == null) {
+            return;
+        }
+        applyAncestors(ancestor.getParent(), poseStack, lerp, flags);
+        if (ancestor.transformer != null) {
+            ancestor.transformer.applyTransformations(poseStack, lerp, flags);
         }
     }
 
@@ -121,16 +127,7 @@ public class DefaultTransformer {
         Matrix4f mat = buildParentMatrix(lerp);
         Vec3 localPivot = this.world.getPosition(lerp);
         Vector3f v = new Vector3f((float) localPivot.x, (float) localPivot.y, (float) localPivot.z);
-        //? if >1.18.2 {
-        v.mulPosition(mat);
-        //?} else {
-        /*float x = v.x(), y = v.y(), z = v.z();
-        v.set(
-            Math.fma(mat.m00(),x,Math.fma(mat.m10(),y,Math.fma(mat.m20(),z,mat.m30()))),
-            Math.fma(mat.m01(),x,Math.fma(mat.m11(),y,Math.fma(mat.m21(),z,mat.m31()))),
-            Math.fma(mat.m02(),x,Math.fma(mat.m12(),y,Math.fma(mat.m22(),z,mat.m32())))
-        );
-        *///?}
+        Era.BACKEND.transformPosition(v, mat);
         return new Vec3(v.x(), v.y(), v.z());
     }
 

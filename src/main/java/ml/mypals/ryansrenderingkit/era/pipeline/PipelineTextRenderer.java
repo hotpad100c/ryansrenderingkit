@@ -1,0 +1,114 @@
+package ml.mypals.ryansrenderingkit.era.pipeline;
+
+import ml.mypals.ryansrenderingkit.utils.Compat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.network.chat.FormattedText;
+import org.joml.*;
+import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
+import ml.mypals.ryansrenderingkit.shape.Shape;
+import ml.mypals.ryansrenderingkit.shape.basics.tags.EmptyMesh;
+import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
+import ml.mypals.ryansrenderingkit.utils.Helpers;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Math;
+
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
+
+import static ml.mypals.ryansrenderingkit.utils.Helpers.convertToMojangIfNeeded;
+import ml.mypals.ryansrenderingkit.render.backend.TextShapeRenderer;
+import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.TextShape;
+import static ml.mypals.ryansrenderingkit.utils.Helpers.multiplyRGB;
+
+public final class PipelineTextRenderer implements TextShapeRenderer {
+    @Override
+    public MutableComponent literal(String text) {
+        return Component.literal(text);
+    }
+
+    @Override
+    public void draw(TextShape shape, VertexBuilder builder) {
+
+        Minecraft mc = Minecraft.getInstance();
+        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+        Font font = mc.font;
+        float totalHeight = 0f;
+        float[] lineHeights = new float[shape.contents.size()];
+
+        for (int i = 0; i < shape.contents.size(); i++) {
+            String line = shape.contents.get(i);
+            int wrappedHeight = font.wordWrapHeight(
+                    /*? if >=1.21.11 {*/FormattedText.of(line)/*?} else {*//*line*//*?}*/
+                    , Integer.MAX_VALUE);
+            lineHeights[i] = wrappedHeight * 1.25f;
+            totalHeight += lineHeights[i];
+        }
+
+        float yOffset = -totalHeight / 2f;
+
+        FormattedCharSequence[] renderMessages = shape.getRenderMessages();
+        for (int i = 0; i < shape.contents.size(); i++) {
+            String text = shape.contents.get(i);
+            Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.baseColor;
+
+            float x = -font.width(text) / 2f;
+            float y = yOffset;
+            if (shape.outline) {
+                font.drawInBatch8xOutline(renderMessages[i], x, y,
+                        color.getRGB(),
+                        multiplyRGB(color.getRGB(), 0.8f),
+                        convertToMojangIfNeeded(builder.getPositionMatrix()),
+                        bufferSource, LightCoordsUtil.FULL_BRIGHT);
+            } else {
+                font.drawInBatch(
+                        text,
+                        x, y,
+                        color.getRGB(),
+                        shape.shadow,
+                        convertToMojangIfNeeded(builder.getPositionMatrix()),
+                        bufferSource,
+                        shape.seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
+                        shape.backgroundColor.getRGB(),
+                        LightCoordsUtil.FULL_BRIGHT
+                );
+            }
+
+            yOffset += lineHeights[i];
+        }
+    }
+
+    @Override
+    public void orient(TextShape shape, PoseStack poseStack) {
+
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+
+        float yaw = (float) Math.toRadians(camera/*? if >=1.21.11 {*/.yRot()/*?} else {*//*.getYRot()*//*?}*/);
+        float pitch = (float) Math.toRadians(camera/*? if >=1.21.11 {*/.xRot()/*?} else {*//*.getXRot()*//*?}*/);
+        switch (shape.billBoardMode) {
+            case ALL -> Compat.rotate(poseStack, camera.rotation());
+            case FIXED -> rotateBillboard(poseStack, 0, 0);
+            case VERTICAL -> rotateBillboard(poseStack, (float) Math.PI - yaw, 0);
+            case HORIZONTAL -> rotateBillboard(poseStack, 0, -pitch);
+        }
+        poseStack.scale(0.015625F, -0.015625F, 0.015625F);
+    }
+
+    // Angles follow the 1.21+ camera, rotationYXZ(PI - yaw, -pitch, 0). Before 1.21 the camera used
+    // rotationYXZ(-yaw, pitch, 0) and text is mirrored on X, so the same view needs these converted.
+    private static void rotateBillboard(PoseStack poseStack, float yRadians, float xRadians) {
+        Compat.rotate(poseStack, new Quaternionf().rotationYXZ(yRadians, xRadians, 0));
+    }}

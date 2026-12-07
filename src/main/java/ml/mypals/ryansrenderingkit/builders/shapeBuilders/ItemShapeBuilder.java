@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.builders.shapeBuilders;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.ItemShape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
@@ -31,6 +32,12 @@ public class ItemShapeBuilder extends BaseBuilder<ItemShapeBuilder, DefaultTrans
     public ItemShapeBuilder light(int light) {
         this.light = light;
         return this;
+    }
+
+    /** @deprecated The hint is ignored; use {@link #build()}. */
+    @Deprecated
+    public ItemShape build(RenderHint hint) {
+        return build(hint.toRenderingType());
     }
 
     @Override

@@ -36,7 +36,7 @@ stonecutter {
             "26.2",
             "26.3"
         ).buildscript("unobfuscated.gradle.kts")
-        vcsVersion = "1.21.4"
+        vcsVersion = "26.3"
     }
 }
 
