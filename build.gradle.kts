@@ -15,6 +15,7 @@ val requiredJava = when {
 }
 
 val accesswidener = when {
+    stonecutter.eval(minecraft, "<1.17") -> "1.16.5.accesswidener"
     stonecutter.eval(minecraft, "<=1.18.2") -> "1.18.2.accesswidener"
     stonecutter.eval(minecraft, "<=1.20.6") -> "1.20.1.accesswidener"
     stonecutter.eval(minecraft, "<=1.21.4") -> "1.21.4.accesswidener"
@@ -26,7 +27,8 @@ val era = when {
     stonecutter.eval(minecraft, ">=26.1") -> "submit"
     stonecutter.eval(minecraft, ">=1.21.5") -> "pipeline"
     stonecutter.eval(minecraft, ">=1.20.6") -> "meshdata"
-    else -> "gl"
+    stonecutter.eval(minecraft, ">=1.17") -> "gl"
+    else -> "legacy"
 }
 
 extra["era"] = era

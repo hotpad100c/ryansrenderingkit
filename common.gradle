@@ -1,7 +1,7 @@
 def requiredJava = (JavaVersion) project.ext.requiredJava
 def accesswidener = (String) project.ext.accesswidener
 def era = (String) project.ext.era
-def otherEras = ["gl", "meshdata", "pipeline", "submit"] - era
+def otherEras = ["legacy", "gl", "meshdata", "pipeline", "submit"] - era
 
 version = "${property("mod.version")}+${project.name}"
 base.archivesName = property("mod.id") as String
