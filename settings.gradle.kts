@@ -16,6 +16,7 @@ stonecutter {
     create(rootProject) {
         // See https://stonecutter.kikugie.dev/wiki/start/#choosing-minecraft-versions
         versions(
+            "1.14.4",
             "1.15.2",
             "1.16.5",
             "1.17.1",

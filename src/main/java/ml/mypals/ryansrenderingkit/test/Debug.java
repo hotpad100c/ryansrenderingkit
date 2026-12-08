@@ -26,8 +26,10 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.world.item.ItemDisplayContext;
 //?} else if >=1.16 {
 /*import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
-*///?} else {
+*///?} else if >=1.15 {
 /*import ml.mypals.ryansrenderingkit.era.legacy.command.LegacyCommandSource;
+*///?} else {
+/*import ml.mypals.ryansrenderingkit.era.glstate.command.LegacyCommandSource;
 *///?}
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;

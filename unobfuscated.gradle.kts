@@ -24,6 +24,7 @@ val era = when {
 extra["era"] = era
 extra["requiredJava"] = requiredJava
 extra["accesswidener"] = accesswidener
+extra["renderingApi"] = "fabric-rendering-v1"
 extra["commandApi"] = "fabric-command-api-v2"
 apply(from = rootProject.file("common.gradle"))
 

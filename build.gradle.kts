@@ -15,6 +15,7 @@ val requiredJava = when {
 }
 
 val accesswidener = when {
+    stonecutter.eval(minecraft, "<1.15") -> "1.14.4.accesswidener"
     stonecutter.eval(minecraft, "<1.17") -> "1.16.5.accesswidener"
     stonecutter.eval(minecraft, "<=1.18.2") -> "1.18.2.accesswidener"
     stonecutter.eval(minecraft, "<=1.20.6") -> "1.20.1.accesswidener"
@@ -28,12 +29,15 @@ val era = when {
     stonecutter.eval(minecraft, ">=1.21.5") -> "pipeline"
     stonecutter.eval(minecraft, ">=1.20.6") -> "meshdata"
     stonecutter.eval(minecraft, ">=1.17") -> "gl"
-    else -> "legacy"
+    stonecutter.eval(minecraft, ">=1.15") -> "legacy"
+    else -> "glstate"
 }
 
 extra["era"] = era
 extra["requiredJava"] = requiredJava
 extra["accesswidener"] = accesswidener
+// Fabric API for 1.14 has no fabric-rendering-v1.
+extra["renderingApi"] = if (stonecutter.eval(minecraft, ">=1.15")) "fabric-rendering-v1" else "fabric-api-base"
 extra["commandApi"] = if (stonecutter.eval(minecraft, ">1.18.2")) "fabric-command-api-v2" else "fabric-command-api-v1"
 apply(from = rootProject.file("common.gradle"))
 
@@ -49,7 +53,7 @@ dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
     mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-    fapi("fabric-api-base", "fabric-lifecycle-events-v1","fabric-rendering-v1", "fabric-resource-loader-v0", "fabric-content-registries-v0")
+    fapi("fabric-api-base", "fabric-lifecycle-events-v1", project.extra["renderingApi"] as String, "fabric-resource-loader-v0", "fabric-content-registries-v0")
     if (stonecutter.eval(minecraft, ">1.18.2")) {
         fapi("fabric-command-api-v2")
     } else {

@@ -34,6 +34,12 @@ stonecutter parameters {
     dependencies["fapi"] = node.project.property("deps.fabric_api") as String
     replacements {
 
+        // 1.14 has neither class; the glstate era carries stand-ins with the parts the shared code uses.
+        string(eval(current.version, "<1.15")) {
+            replace("com.mojang.blaze3d.vertex.PoseStack", "ml.mypals.ryansrenderingkit.era.glstate.compat.PoseStack")
+            replace("com.mojang.blaze3d.vertex.VertexConsumer", "ml.mypals.ryansrenderingkit.era.glstate.compat.VertexConsumer")
+        }
+
         regex(eval(current.version, "<1.21.11")) {
             replace("\\bIdentifier\\b" to "ResourceLocation", "\\bResourceLocation\\b" to "Identifier")
         }

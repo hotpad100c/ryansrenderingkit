@@ -28,7 +28,7 @@
     "java": ">=${java}",
     "minecraft": "${minecraft}",
     "fabric-lifecycle-events-v1": "*",
-    "fabric-rendering-v1": "*",
+    "${rendering_api}": "*",
     "${command_api}": "*"
   }
 }

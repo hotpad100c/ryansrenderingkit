@@ -53,7 +53,11 @@ public abstract class VertexBuilder {
     }
 
     protected VertexSink sink() {
+        //? if >=1.15 {
         return sink.target(vertexConsumer != null ? vertexConsumer : bufferBuilder);
+        //?} else {
+        /*return sink.target(vertexConsumer != null ? vertexConsumer : VertexConsumer.of(bufferBuilder));
+        *///?}
     }
 
     public BufferBuilder getBufferBuilder() {

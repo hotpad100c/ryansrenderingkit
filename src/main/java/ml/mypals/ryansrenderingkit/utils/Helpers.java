@@ -92,7 +92,7 @@ public class Helpers {
         Gizmos.cuboid(new AABB( center.x - half, center.y - half, center.z - half,
                         center.x + half, center.y + half, center.z + half
                         ), GizmoStyle.stroke(new Color(red,green,blue,alpha).getRGB()));
-        //?} else {
+        //?} else if >=1.15 {
             /*//? if >1.21.1 {
             ShapeRenderer
             //?} else {
@@ -106,6 +106,10 @@ public class Helpers {
                     alpha, red, green,
                     blue
             );
+        *///?} else {
+        /*ml.mypals.ryansrenderingkit.era.glstate.GlStateShapes.lineBox(poseStack, consumer,
+                center.x - half, center.y - half, center.z - half,
+                center.x + half, center.y + half, center.z + half, red, green, blue, alpha);
         *///?}
     }
 
@@ -125,7 +129,11 @@ public class Helpers {
         );
 
         // camera.rotation() follows each version's own camera convention, which changed in 1.21.
+        //? if >=1.15 {
         Compat.rotate(poseStack, Minecraft.getInstance().gameRenderer.mainCamera().rotation());
+        //?} else {
+        /*poseStack.mulPose(ml.mypals.ryansrenderingkit.era.glstate.GlStateShapes.cameraRotation());
+        *///?}
 
         PoseStack.Pose pose = poseStack.last();
 
@@ -155,7 +163,7 @@ public class Helpers {
                 /^? if < 1.20.6 {^//^.normal()^//^?}^/, (float) normal.x, (float) normal.y, (float) normal.z).endVertex();
         *///?}
     }
-    //? if >1.18.2 {
+    //? if >1.18.2 || <1.15 {
 
     public static Matrix4f convertToMojangIfNeeded(Matrix4f matrix4f2){
     return matrix4f2;
