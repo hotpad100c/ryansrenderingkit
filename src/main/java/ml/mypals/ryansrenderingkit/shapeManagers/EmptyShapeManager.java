@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -78,7 +79,7 @@ public class EmptyShapeManager {
         }
 
         public void clearTemp() {
-            shapeMap.values().stream().filter(Shape::isTransient).toList().forEach(Shape::discard);
+            shapeMap.values().stream().filter(Shape::isTransient).collect(Collectors.toList()).forEach(Shape::discard);
         }
 
         public void syncShapeTransform() {

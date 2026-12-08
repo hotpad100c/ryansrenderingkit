@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape;
 
+import java.util.Arrays;
 import ml.mypals.ryansrenderingkit.shape.line.LineShape;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
@@ -25,10 +26,10 @@ class ShapeHierarchyTest {
     void setParentKeepsBothSidesInStep() {
         Node a = new Node(), b = new Node(), child = new Node();
         child.setParent(a);
-        assertEquals(List.of(child), a.getChildren());
+        assertEquals(Arrays.asList(child), a.getChildren());
         child.setParent(b);
         assertTrue(a.getChildren().isEmpty());
-        assertEquals(List.of(child), b.getChildren());
+        assertEquals(Arrays.asList(child), b.getChildren());
         assertSame(b, child.getParent());
         child.setParent(null);
         assertTrue(b.getChildren().isEmpty());
@@ -40,7 +41,7 @@ class ShapeHierarchyTest {
         Node parent = new Node(), child = new Node();
         parent.addChild(child);
         parent.addChild(child);
-        assertEquals(List.of(child), parent.getChildren());
+        assertEquals(Arrays.asList(child), parent.getChildren());
     }
 
     @Test
@@ -50,6 +51,6 @@ class ShapeHierarchyTest {
         b.addChild(c);
         assertThrows(IllegalArgumentException.class, () -> c.addChild(a));
         assertThrows(IllegalArgumentException.class, () -> a.setParent(a));
-        assertEquals(List.of(c, b, a), c.getHierarchy());
+        assertEquals(Arrays.asList(c, b, a), c.getHierarchy());
     }
 }

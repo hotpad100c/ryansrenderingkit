@@ -27,7 +27,27 @@ import static ml.mypals.ryansrenderingkit.RyansRenderingKit.LOGGER;
 final class BufferedRegions {
     static final int REGION_SIZE = 64;
 
-    private record Key(int x, int y, int z) {
+    private static final class Key {
+        final int x;
+        final int y;
+        final int z;
+
+        Key(int x, int y, int z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Key k && k.x == x && k.y == y && k.z == z;
+        }
+
+        @Override
+        public int hashCode() {
+            return (x * 31 + y) * 31 + z;
+        }
+
         static Key of(Vec3 pos) {
             return new Key(Math.floorDiv((int) Math.floor(pos.x), REGION_SIZE),
                     Math.floorDiv((int) Math.floor(pos.y), REGION_SIZE),

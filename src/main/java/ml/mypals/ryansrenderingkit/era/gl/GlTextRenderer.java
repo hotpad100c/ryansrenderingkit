@@ -15,7 +15,6 @@ import ml.mypals.ryansrenderingkit.utils.Helpers;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
@@ -72,7 +71,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         color.getRGB(),
                         multiplyRGB(color.getRGB(), 0.8f),
                         convertToMojangIfNeeded(builder.getPositionMatrix()),
-                        bufferSource, LightCoordsUtil.FULL_BRIGHT);
+                        bufferSource, Compat.FULL_BRIGHT);
             } else {
                 //? if >1.18.2 {
                 /*font.drawInBatch(
@@ -84,7 +83,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         bufferSource,
                         shape.isSeeThrough() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
                         shape.backgroundColor.getRGB(),
-                        LightCoordsUtil.FULL_BRIGHT
+                        Compat.FULL_BRIGHT
                 );
                 *///?} else {
                 /*font.drawInBatch(
@@ -96,7 +95,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         bufferSource,
                         shape.isSeeThrough(),
                         shape.backgroundColor.getRGB(),
-                        LightCoordsUtil.FULL_BRIGHT,
+                        Compat.FULL_BRIGHT,
                         false
                 );
                 *///?}

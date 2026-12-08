@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 //?} else {
 /*import net.minecraft.client.renderer.block.model.ItemTransforms;
 *///?}
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -44,8 +43,8 @@ public class ItemShape extends Shape implements EmptyMesh {
 
     @Override
     protected void generateRawGeometry(boolean lerp) {
-        float w = ItemEntity.DEFAULT_BB_HEIGHT / 32;
-        float h = ItemEntity.DEFAULT_BB_HEIGHT / 32;
+        float w = 0.25F / 32;
+        float h = 0.25F / 32;
 
         getModelVertexes().add(new Vec3(-w, -h, -w));
         getModelVertexes().add(new Vec3(+w, -h, -w));

@@ -10,6 +10,9 @@ import org.joml.Quaternionf;
 
 public final class Compat {
 
+    /** Full block and sky light; LightTexture.FULL_BRIGHT does not exist before 1.17. */
+    public static final int FULL_BRIGHT = 0xF000F0;
+
     private Compat() {
     }
 

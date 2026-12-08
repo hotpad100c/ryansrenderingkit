@@ -37,6 +37,23 @@ java {
     sourceCompatibility = requiredJava
 }
 
+// --release 8 makes any Java 9+ library method a compile error; Jabel keeps the newer syntax.
+if (requiredJava == JavaVersion.VERSION_1_8) {
+    dependencies {
+        annotationProcessor("com.github.bsideup.jabel:jabel-javac-plugin:1.0.0")
+        testAnnotationProcessor("com.github.bsideup.jabel:jabel-javac-plugin:1.0.0")
+    }
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+    }
+    // Jabel cannot hook into javac newer than 17.
+    tasks.withType(JavaCompile).configureEach {
+        sourceCompatibility = "17"
+        options.release = 8
+        javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
+    }
+}
+
 def commandApi = project.ext.commandApi
 
 tasks.named("processResources") {
@@ -46,6 +63,7 @@ tasks.named("processResources") {
     inputs.property("minecraft", project.property("mod.mc_dep"))
     inputs.property("command_api", commandApi)
     inputs.property("era", era)
+    inputs.property("java", requiredJava.majorVersion)
 
     def props = [
         id       : project.property("mod.id"),
@@ -54,7 +72,8 @@ tasks.named("processResources") {
         minecraft: project.property("mod.mc_dep"),
         aw_file  : accesswidener,
         command_api: commandApi,
-        era      : era
+        era      : era,
+        java     : requiredJava.majorVersion
     ]
 
     filesMatching("fabric.mod.json") { expand(props) }

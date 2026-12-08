@@ -302,7 +302,7 @@ public final class GlBackend implements Backend {
         //?} else {
         /*Optional<Resource> optional = Optional.of(manager.getResource(location));
         *///?}
-        if (optional.isEmpty()) return Optional.empty();
+        if (!optional.isPresent()) return Optional.empty();
         //? if >1.18.2 {
         return Optional.of(optional.get().open());
         //?} else {

@@ -42,7 +42,7 @@ public class StripLineBuilder extends BaseBuilder<StripLineBuilder, LineLikeShap
         if (vertexes.size() < 2) throw new IllegalStateException("StripLine needs at least 2 vertices");
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        StripLineShape stripLineShape = new StripLineShape(hint, t, List.copyOf(vertexes), lineWidth, color, seeThrough);
+        StripLineShape stripLineShape = new StripLineShape(hint, t, java.util.Collections.unmodifiableList(new java.util.ArrayList<>(vertexes)), lineWidth, color, seeThrough);
         stripLineShape.setVertexColors(colors);
         return stripLineShape;
     }

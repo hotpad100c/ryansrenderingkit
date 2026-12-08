@@ -25,6 +25,7 @@
   "accessWidener": "accesswideners/${aw_file}",
   "depends": {
     "fabricloader": "*",
+    "java": ">=${java}",
     "minecraft": "${minecraft}",
     "fabric-lifecycle-events-v1": "*",
     "fabric-rendering-v1": "*",

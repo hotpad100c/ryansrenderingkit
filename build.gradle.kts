@@ -10,7 +10,8 @@ val minecraft = stonecutter.current.version
 val requiredJava = when {
     stonecutter.eval(minecraft, ">=1.20.6") -> JavaVersion.VERSION_21
     stonecutter.eval(minecraft, ">=1.18") -> JavaVersion.VERSION_17
-    else -> JavaVersion.VERSION_16
+    stonecutter.eval(minecraft, ">=1.17") -> JavaVersion.VERSION_16
+    else -> JavaVersion.VERSION_1_8
 }
 
 val accesswidener = when {
