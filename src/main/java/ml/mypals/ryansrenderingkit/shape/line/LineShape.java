@@ -133,7 +133,7 @@ public class LineShape extends Shape implements TwoPointsLineShape {
     protected void drawInternal(VertexBuilder builder) {
         Era.BACKEND.applyLineWidth(getLineWidth(true));
         builder.putColor(getBaseColor());
-        addLineSegment(builder, getModelVertexes().getFirst(), getModelVertexes().getLast(),getLineWidth(true));
+        addLineSegment(builder, getModelVertexes().get(0), getModelVertexes().get(getModelVertexes().size() - 1),getLineWidth(true));
     }
 }
 

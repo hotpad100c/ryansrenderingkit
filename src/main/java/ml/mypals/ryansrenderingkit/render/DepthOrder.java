@@ -12,7 +12,14 @@ import java.util.List;
 
 /** Orders shapes back to front from the camera, so translucent ones blend over what lies behind them. */
 public final class DepthOrder {
-    private record Keyed(Shape shape, double distanceSq) {
+    private static final class Keyed {
+        final Shape shape;
+        final double distanceSq;
+
+        Keyed(Shape shape, double distanceSq) {
+            this.shape = shape;
+            this.distanceSq = distanceSq;
+        }
     }
 
     private static final Comparator<Keyed> FARTHEST_FIRST = (a, b) -> Double.compare(b.distanceSq, a.distanceSq);

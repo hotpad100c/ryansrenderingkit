@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -138,7 +139,7 @@ public class ShapeManager {
         public void clear()     { forBothMaps(Map::clear); }
 
         public void clearTemp() {
-            forBothMaps(map -> map.values().stream().filter(Shape::isTransient).toList().forEach(Shape::discard));
+            forBothMaps(map -> map.values().stream().filter(Shape::isTransient).collect(Collectors.toList()).forEach(Shape::discard));
         }
 
         public void syncShapeTransform() {

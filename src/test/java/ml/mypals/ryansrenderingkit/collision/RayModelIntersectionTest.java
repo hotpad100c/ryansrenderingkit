@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.collision;
 
+import java.util.Arrays;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RayModelIntersectionTest {
-    private static final List<Vec3> TRIANGLE = List.of(new Vec3(-1, -1, 5), new Vec3(1, -1, 5), new Vec3(0, 1, 5));
+    private static final List<Vec3> TRIANGLE = Arrays.asList(new Vec3(-1, -1, 5), new Vec3(1, -1, 5), new Vec3(0, 1, 5));
 
     @Test
     void aRayThroughTheTriangleHitsAtItsDistance() {

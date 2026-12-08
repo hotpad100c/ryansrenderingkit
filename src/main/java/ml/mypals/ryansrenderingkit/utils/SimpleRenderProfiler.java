@@ -76,7 +76,7 @@ public class SimpleRenderProfiler {
     private void printSection(Section section, int indent) {
         if (!section.name.equals("root")) {
             double ms = section.totalTime / 1_000_000.0;
-            String pad = "> ".repeat(indent);
+            String pad = String.join("", java.util.Collections.nCopies(indent, "> "));
             System.out.printf(pad + "\n");
             System.out.printf("%s%s: %.3f ms, count=%d, avg=%.3f ms%n",
                     pad, section.name, ms, section.count, ms / section.count);

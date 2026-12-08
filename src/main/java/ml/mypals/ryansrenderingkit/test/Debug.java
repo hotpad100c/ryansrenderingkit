@@ -287,7 +287,7 @@ public class Debug {
                                             shape.putCustomData("isHolding", true);
                                             double distance = transformer
                                                     .getShapeWorldPivot(true)
-                                                    .distanceTo(player.getEyePosition());
+                                                    .distanceTo(player.getEyePosition(1.0F));
                                             shape.putCustomData("distance", distance);
                                         }
                                         transformer.setShapeWorldPivot(
@@ -714,7 +714,7 @@ public class Debug {
         boolean shouldHold = wasHolding || (isLeftPressed && isLookingAt);
         if (shouldHold && !wasHolding) {
             double distance = transformer.getShapeWorldPivot(true)
-                    .distanceTo(player.getEyePosition());
+                    .distanceTo(player.getEyePosition(1.0F));
             shape.putCustomData("grabDistance", distance);
             shape.putCustomData("isHolding", true);
         }

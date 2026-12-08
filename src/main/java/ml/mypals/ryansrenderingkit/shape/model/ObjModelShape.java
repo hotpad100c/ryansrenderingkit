@@ -98,7 +98,7 @@ public class ObjModelShape extends Shape {
     public void loadOBJ(Identifier location) throws IOException {
         ResourceManager manager = Minecraft.getInstance().getResourceManager();
         Optional<InputStream> optional = Era.BACKEND.openResource(manager, location);
-        if (optional.isEmpty()) return;
+        if (!optional.isPresent()) return;
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(optional.get()))) {
             SimpleOBJModel m = new SimpleOBJModel();

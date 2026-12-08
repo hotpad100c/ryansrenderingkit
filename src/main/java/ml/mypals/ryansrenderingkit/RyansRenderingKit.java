@@ -17,13 +17,18 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
  *///?} else {
 /*import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 *///?}
+//? if >=1.17 {
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+//?} else {
+/*import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+*///?}
 
 public class RyansRenderingKit implements ClientModInitializer {
     public static final String MOD_ID = "ryansrenderingkit";
     public static final SimpleRenderProfiler RENDER_PROFILER = new SimpleRenderProfiler();
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final Logger LOGGER = /*? if >=1.17 {*/LoggerFactory/*?} else {*//*LogManager*//*?}*/.getLogger(MOD_ID);
     public static boolean endOfWorldTick = false;
 
     @Override
