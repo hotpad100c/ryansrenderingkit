@@ -11,6 +11,8 @@
     "requireAnnotations": true
   },
   "client": [
-    "BlockEntityAccessor"
+    "BlockEntityAccessor",
+    "LevelRendererMixin",
+    "LocalPlayerMixin"
   ]
 }

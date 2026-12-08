@@ -12,9 +12,13 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+//? if >=1.16 {
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
+//?} else {
+/*import net.minecraft.network.chat.Component;
+*///?}
 
 import java.awt.Color;
 
@@ -23,8 +27,8 @@ import static ml.mypals.ryansrenderingkit.utils.Helpers.multiplyRGB;
 
 public final class LegacyTextRenderer implements TextShapeRenderer {
     @Override
-    public MutableComponent literal(String text) {
-        return (MutableComponent) Component.nullToEmpty(text);
+    public /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/ literal(String text) {
+        return new TextComponent(text);
     }
 
     @Override
@@ -42,7 +46,7 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
         }
 
         float yOffset = -totalHeight / 2f;
-        FormattedCharSequence[] renderMessages = shape.getRenderMessages();
+        /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
             String text = shape.contents.get(i);
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
@@ -59,7 +63,7 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
     }
 
     // Font.drawInBatch8xOutline arrived in 1.17; this draws the same eight offset copies under the text.
-    private static void drawOutlined(Font font, FormattedCharSequence text, float x, float y, int color, int outlineColor,
+    private static void drawOutlined(Font font, /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/ text, float x, float y, int color, int outlineColor,
                                      Matrix4f matrix, MultiBufferSource bufferSource) {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {

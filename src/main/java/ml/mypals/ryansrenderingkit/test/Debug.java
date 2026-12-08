@@ -4,6 +4,8 @@ import ml.mypals.ryansrenderingkit.shapeManagers.ShapeRegistry;
 import ml.mypals.ryansrenderingkit.utils.Compat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.builders.shapeBuilders.ShapeGenerator;
 import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -20,12 +22,12 @@ import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.TextShape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
 //? if >1.18.2 {
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.world.item.ItemDisplayContext;
-//?} else {
-/*import net.fabricmc.fabric.api.client.command.v1.ClientCommands;
-import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
+//?} else if >=1.16 {
+/*import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
+*///?} else {
+/*import ml.mypals.ryansrenderingkit.era.legacy.command.LegacyCommandSource;
 *///?}
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -34,7 +36,6 @@ import net.minecraft.util.LightCoordsUtil;
 //?if<=1.18.2{
 /*import net.minecraft.client.renderer.block.model.ItemTransforms;
 *///?}
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -96,32 +97,36 @@ public class Debug {
         return new Vec3(Math.max(a.x, b.x), Math.max(a.y, b.y), Math.max(a.z, b.z));
     }
 
-    public static void registerDebugCommands(CommandDispatcher<FabricClientCommandSource> dispatcher) {
+    private static LiteralArgumentBuilder</*? if >=1.16 {*/FabricClientCommandSource/*?} else {*//*LegacyCommandSource*//*?}*/> literal(String name) {
+        return LiteralArgumentBuilder.literal(name);
+    }
 
-        var root = ClientCommands.literal("ryansRenderingKit_DEBUG")
-                .then(ClientCommands.literal("toggle")
+    public static void registerDebugCommands(CommandDispatcher</*? if >=1.16 {*/FabricClientCommandSource/*?} else {*//*LegacyCommandSource*//*?}*/> dispatcher) {
+
+        var root = literal("ryansRenderingKit_DEBUG")
+                .then(literal("toggle")
                         .executes(ctx -> {
                             boolean newValue = toggleDebugMode();
                             ctx.getSource().sendFeedback(
-                                    Component.nullToEmpty("Ryan's Rendering Kit Debug Mode: " + (newValue ?
+                                    Era.BACKEND.textRenderer().literal("Ryan's Rendering Kit Debug Mode: " + (newValue ?
                                             "§aENABLED"
                                             : "§cDISABLED")));
                             return 1;
                         })
-                ).then(ClientCommands.literal("profile")
+                ).then(literal("profile")
                         .executes(ctx -> {
                             RENDER_PROFILER.print();
                             RENDER_PROFILER.reset();
                             ctx.getSource().sendFeedback(
-                                    Component.nullToEmpty("Ryan's Rendering Kit Profile printed to the console."));
+                                    Era.BACKEND.textRenderer().literal("Ryan's Rendering Kit Profile printed to the console."));
                             return 0;
                         })
                 );
-        root.then(ClientCommands.literal("reload")
+        root.then(literal("reload")
                 .executes(ctx -> {
                     added = false;
                     ctx.getSource().sendFeedback(
-                            Component.nullToEmpty("Ryan's Rendering Kit Debug Shapes Reloaded."));
+                            Era.BACKEND.textRenderer().literal("Ryan's Rendering Kit Debug Shapes Reloaded."));
                     return 0;
                 })
         );
@@ -666,7 +671,7 @@ public class Debug {
                     Vec3 end = ((TwoPointsLineShape.TwoPointsLineTransformer) line.getTransformer()).getEnd(true);
                     Entity player = Minecraft.getInstance().player;
                     if (player == null) return;
-                    Vec3 eyePos = player.getPosition(t.getTickDelta()).add(0, player.getEyeHeight(), 0);
+                    Vec3 eyePos = player.getEyePosition(t.getTickDelta());
                     Vec3 lineDir = end.subtract(start);
                     double lineLength = lineDir.length();
                     if (lineLength < 0.001) {

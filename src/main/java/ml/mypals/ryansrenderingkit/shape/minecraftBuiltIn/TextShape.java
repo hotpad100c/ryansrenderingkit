@@ -9,8 +9,12 @@ import ml.mypals.ryansrenderingkit.shape.basics.tags.EmptyMesh;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+//? if >=1.16 {
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
+//?} else {
+/*import net.minecraft.network.chat.Component;
+*///?}
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,7 +33,7 @@ public class TextShape extends Shape implements EmptyMesh {
     public Color backgroundColor = new Color(0, 0, 0, 0);
     public BillBoardMode billBoardMode = BillBoardMode.ALL;
     @Nullable
-    private FormattedCharSequence[] renderMessages;
+    private /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[] renderMessages;
 
 
     public enum BillBoardMode {
@@ -90,8 +94,9 @@ public class TextShape extends Shape implements EmptyMesh {
         getModelVertexes().clear();
     }
 
-    public FormattedCharSequence[] getRenderMessages() {
+    public /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[] getRenderMessages() {
         if (this.renderMessages == null || this.renderMessages.length != contents.size()) {
+            //? if >=1.16 {
             Minecraft mc = Minecraft.getInstance();
             Font font = mc.font;
             this.renderMessages = new FormattedCharSequence[contents.size()];
@@ -99,13 +104,16 @@ public class TextShape extends Shape implements EmptyMesh {
             for (int i = 0; i < components.length; i++) {
                 this.renderMessages[i] = font.split(components[i], Integer.MAX_VALUE).get(0);
             }
+            //?} else {
+            /*this.renderMessages = contents.toArray(new String[0]);
+            *///?}
         }
 
         return this.renderMessages;
     }
 
-    public MutableComponent[] getMessages() {
-        MutableComponent[] components = new MutableComponent[contents.size()];
+    public /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/[] getMessages() {
+        /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/[] components = new /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/[contents.size()];
         for (int i = 0; i < contents.size(); i++) {
             components[i] = Era.BACKEND.textRenderer().literal(contents.get(i));
         }

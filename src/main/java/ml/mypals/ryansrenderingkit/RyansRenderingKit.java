@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 /*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 *///?} else if =1.21.9 {
 /*import ml.mypals.ryansrenderingkit.render.nine.WorldRenderContext;
- *///?} else {
+ *///?} else if >=1.16 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 *///?}
 //? if >=1.17 {
@@ -60,7 +60,7 @@ public class RyansRenderingKit implements ClientModInitializer {
 
     /** @deprecated Rendering is hooked up by the era backend; kept for callers of the old entry point. */
     @Deprecated
-    public /*? if = 1.21.9 {*//*static*//*?}*/ void handleRenderLast(/*? if >= 26.1 {*/LevelRenderContext/*?} else {*//*WorldRenderContext*//*?}*/ ctx) {
+    public /*? if = 1.21.9 {*//*static*//*?}*/ void handleRenderLast(/*? if >= 26.1 {*/LevelRenderContext/*?} else if >=1.16 {*//*WorldRenderContext*//*?} else {*//*Object*//*?}*/ ctx) {
         Era.BACKEND.renderFromEvent(ctx);
     }
 }

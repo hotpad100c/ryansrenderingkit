@@ -22,10 +22,14 @@ import ml.mypals.ryansrenderingkit.render.backend.ShapeDebugDrawer;
 import ml.mypals.ryansrenderingkit.render.backend.ShapeSubmitter;
 import ml.mypals.ryansrenderingkit.render.backend.TextShapeRenderer;
 import ml.mypals.ryansrenderingkit.shape.Shape;
-import net.fabricmc.fabric.api.client.command.v1.ClientCommandManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//? if >=1.16 {
+import net.fabricmc.fabric.api.client.command.v1.ClientCommandManager;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+//?} else {
+/*import ml.mypals.ryansrenderingkit.era.legacy.command.LegacyCommands;
+*///?}
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -180,16 +184,24 @@ public final class LegacyBackend implements Backend {
 
     @Override
     public void registerHooks() {
-        WorldRenderEvents.AFTER_ENTITIES.register(this::renderFromEvent);
         ClientTickEvents.END_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickEnd(c.getGameTime()));
         ClientTickEvents.START_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickStart());
+        //? if >=1.16 {
+        WorldRenderEvents.AFTER_ENTITIES.register(this::renderFromEvent);
         registerDebugCommands(ClientCommandManager.DISPATCHER);
+        //?} else {
+        /*registerDebugCommands(LegacyCommands.DISPATCHER);
+        *///?}
     }
 
     @Override
     public void renderFromEvent(Object context) {
+        //? if >=1.16 {
         WorldRenderContext ctx = (WorldRenderContext) context;
         MainRender.render(ctx.matrixStack(), ctx.camera(), ctx.tickDelta());
+        //?} else {
+        /*throw new UnsupportedOperationException("1.15 renders from LevelRendererMixin");
+        *///?}
     }
 
     @Override
