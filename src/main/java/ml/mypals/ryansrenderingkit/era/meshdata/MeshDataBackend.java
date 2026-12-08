@@ -288,8 +288,8 @@ public final class MeshDataBackend implements Backend {
         MainRender.render(
                 ctx.matrixStack(), ctx.camera(),
                 //? if > 1.20.6 {
-                ctx.tickCounter().getGameTimeDeltaPartialTick(true)
-                //?} else {
+                /*ctx.tickCounter().getGameTimeDeltaPartialTick(true)
+                *///?} else {
                 /*ctx.tickDelta()
                  *///?}
         );

@@ -75,7 +75,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         bufferSource, LightCoordsUtil.FULL_BRIGHT);
             } else {
                 //? if >1.18.2 {
-                font.drawInBatch(
+                /*font.drawInBatch(
                         text,
                         x, y,
                         color.getRGB(),
@@ -86,7 +86,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         shape.backgroundColor.getRGB(),
                         LightCoordsUtil.FULL_BRIGHT
                 );
-                //?} else {
+                *///?} else {
                 /*font.drawInBatch(
                         text,
                         x, y,

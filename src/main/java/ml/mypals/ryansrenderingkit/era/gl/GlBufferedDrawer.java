@@ -54,8 +54,8 @@ public final class GlBufferedDrawer implements BufferedDrawer {
 
         this.vertexBuffer = new VertexBuffer(
             //? if > 1.19.4 {
-            VertexBuffer.Usage.DYNAMIC
-            //?}
+            /*VertexBuffer.Usage.DYNAMIC
+            *///?}
             );
 
         owner.beginBuffer(renderMethod);
@@ -75,8 +75,8 @@ public final class GlBufferedDrawer implements BufferedDrawer {
         }
 
         //? if > 1.18.2 {
-        BufferBuilder.RenderedBuffer builtBuffer = owner.getBufferBuilder().end();
-         //?} else {
+        /*BufferBuilder.RenderedBuffer builtBuffer = owner.getBufferBuilder().end();
+         *///?} else {
         //?}
 
         this.vertexBuffer.bind();
@@ -93,11 +93,11 @@ public final class GlBufferedDrawer implements BufferedDrawer {
         //? if > 1.18.2 && < 1.21.5 {
         /*this.vertexBuffer.upload(builtBuffer);
          *///?} else {
-        //Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        /*//Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
         //owner.getBufferBuilder().setQuadSortOrigin((float) camera.getPosition().x(), (float) camera.getPosition().y(), (float) camera.getPosition().z());
         owner.getBufferBuilder().end();
         this.vertexBuffer.upload(owner.getBufferBuilder());
-        //?}
+        *///?}
 
         VertexBuffer.unbind();
         isBuilding = false;

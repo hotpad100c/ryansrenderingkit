@@ -1,7 +1,7 @@
 package ml.mypals.ryansrenderingkit.shapeManagers;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builderManager.BuilderManagers;
-import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.box.BoxShape;
 import ml.mypals.ryansrenderingkit.shape.box.WireframedBoxShape;
 import ml.mypals.ryansrenderingkit.shape.line.LineShape;
@@ -34,7 +34,7 @@ class ShapeLifecycleTest {
     }
 
     private static LineShape line(boolean seeThrough) {
-        return new LineShape(Shape.RenderingType.BATCH, t -> { }, Vec3.ZERO, new Vec3(1, 0, 0), Color.WHITE, 1, seeThrough);
+        return new LineShape(RenderHint.DYNAMIC, t -> { }, Vec3.ZERO, new Vec3(1, 0, 0), Color.WHITE, 1, seeThrough);
     }
 
     private static int count(Identifier id) {
@@ -75,7 +75,7 @@ class ShapeLifecycleTest {
 
     @Test
     void transientWireframedBoxPartsGetIdsAndAreRemovedAfterTheFrame() {
-        WireframedBoxShape box = new WireframedBoxShape(Shape.RenderingType.BATCH, t -> { }, Vec3.ZERO, new Vec3(1, 1, 1),
+        WireframedBoxShape box = new WireframedBoxShape(RenderHint.DYNAMIC, t -> { }, Vec3.ZERO, new Vec3(1, 1, 1),
                 Color.WHITE, Color.BLACK, 1, false, false, BoxShape.BoxConstructionType.CORNERS);
         Identifier id = ShapeRegistry.addTransient(box).id();
         Identifier face = Compat.id(id.getNamespace(), id.getPath() + "/face");

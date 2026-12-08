@@ -1,7 +1,7 @@
 package ml.mypals.ryansrenderingkit.shape.box;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import com.mojang.blaze3d.vertex.PoseStack;
-import ml.mypals.ryansrenderingkit.shape.Shape;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class BoxShapeTest {
     private static BoxFaceShape box(Vec3 min, Vec3 max) {
-        return new BoxFaceShape(Shape.RenderingType.BATCH, t -> { }, min, max, Color.WHITE, false,
+        return new BoxFaceShape(RenderHint.DYNAMIC, t -> { }, min, max, Color.WHITE, false,
                 BoxShape.BoxConstructionType.CORNERS);
     }
 

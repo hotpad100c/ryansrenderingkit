@@ -12,8 +12,8 @@ public final class MeshDataBufferSlot implements BufferSlot {
     @Override
     public BufferBuilder begin(RenderMethod renderMethod) {
         //? if > 1.20.6 {
-        return Tesselator.getInstance().begin(renderMethod.mode(), renderMethod.format());
-        //?} else {
+        /*return Tesselator.getInstance().begin(renderMethod.mode(), renderMethod.format());
+        *///?} else {
         /*BufferBuilder builder = Tesselator.getInstance().getBuilder();
         //? if <=1.18.2 {
         /^if (builder.building()) {
