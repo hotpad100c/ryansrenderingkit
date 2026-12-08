@@ -121,7 +121,7 @@ public final class LegacyBackend implements Backend {
             discard(builder);
             return false;
         }
-        draw(builder, null);
+        draw(builder, null, renderMethod);
         return true;
     }
 
@@ -133,13 +133,16 @@ public final class LegacyBackend implements Backend {
             discard(builder);
             return;
         }
-        draw(builder, shape);
+        draw(builder, shape, renderMethod);
     }
 
-    // Triangles stay in submission order: 1.16's BufferBuilder only sorts quads.
-    private static void draw(VertexBuilder builder, Shape shape) {
+    private static void draw(VertexBuilder builder, Shape shape, RenderMethod renderMethod) {
         builder.setUpRendererSystem(shape);
         BufferBuilder bufferBuilder = builder.getBufferBuilder();
+        if (renderMethod.mode() == GL11.GL_TRIANGLES) {
+            // vertices are camera-relative, so sort from the origin
+            LegacyTriangleSorter.sortBackToFront(bufferBuilder, renderMethod.format(), 0, 0, 0);
+        }
         bufferBuilder.end();
         BufferUploader.end(bufferBuilder);
         builder.restoreRendererSystem();

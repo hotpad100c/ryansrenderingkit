@@ -10,6 +10,7 @@ import ml.mypals.ryansrenderingkit.render.backend.BufferedDrawer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
+import org.lwjgl.opengl.GL11;
 
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.LOGGER;
 
@@ -48,6 +49,11 @@ public final class LegacyBufferedDrawer implements BufferedDrawer {
             isBuilding = false;
             close();
             return;
+        }
+        if (renderMethod.mode() == GL11.GL_TRIANGLES) {
+            // world-space vertices, sorted once for where the camera is when the buffer is built
+            Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            LegacyTriangleSorter.sortBackToFront(bufferBuilder, renderMethod.format(), (float) camera.x, (float) camera.y, (float) camera.z);
         }
         bufferBuilder.end();
         this.vertexBuffer.upload(bufferBuilder);
