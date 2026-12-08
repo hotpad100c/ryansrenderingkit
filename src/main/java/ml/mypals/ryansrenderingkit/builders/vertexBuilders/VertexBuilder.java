@@ -200,7 +200,7 @@ public abstract class VertexBuilder {
     }
 
     public void setUpRendererSystem(@Nullable Shape shape) {
-        Compat.setUpRenderSystem((shape != null && shape.seeThrough) || seeThrough);
+        Compat.setUpRenderSystem((shape != null && shape.isSeeThrough()) || seeThrough);
     }
 
     public void restoreRendererSystem() {

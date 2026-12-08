@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.model;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.shape.basics.core.LineLikeShape;
 import net.minecraft.resources.Identifier;
@@ -12,6 +13,30 @@ public class ObjModelShapeOutline extends ObjModelShape implements LineLikeShape
 
     public float lineWidth;
 
+    public ObjModelShapeOutline(RenderHint hint,
+                                Consumer<SimpleLineTransformer> transform,
+                                Identifier resourceLocation,
+                                Vec3 center,
+                                float lineWidth,
+                                Color color,
+                                boolean seeThrough) {
+        super(hint, (d) -> {
+        }, resourceLocation, center, color, seeThrough);
+
+        setTransformer(new SimpleLineTransformer(this, lineWidth, center));
+        setTransformFunction((t) -> transform.accept((SimpleLineTransformer) getTransformer()));
+
+        this.lineWidth = lineWidth;
+        setBaseColor(color);
+
+        ((SimpleLineTransformer) getTransformer()).setWidth(this.lineWidth);
+        getTransformer().setShapeWorldPivot(center);
+
+        syncLastToTarget();
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     public ObjModelShapeOutline(RenderingType type,
                                 Consumer<SimpleLineTransformer> transform,
                                 Identifier resourceLocation,
@@ -19,32 +44,21 @@ public class ObjModelShapeOutline extends ObjModelShape implements LineLikeShape
                                 float lineWidth,
                                 Color color,
                                 boolean seeThrough) {
-        super(type, (d) -> {
-        }, resourceLocation, center, color, seeThrough);
-
-        this.transformer = new SimpleLineTransformer(this, lineWidth, center);
-        this.transformFunction = (t) -> transform.accept((SimpleLineTransformer) this.transformer);
-
-        this.lineWidth = lineWidth;
-        this.baseColor = color;
-
-        ((SimpleLineTransformer) this.transformer).setWidth(this.lineWidth);
-        this.transformer.setShapeWorldPivot(center);
-
-        syncLastToTarget();
+        this(type.hint(), transform, resourceLocation, center, lineWidth, color, seeThrough);
+        this.type = type;
     }
 
     @Override
     public void setLineWidth(float width) {
         this.lineWidth = width;
-        if (this.transformer instanceof SimpleLineTransformer slt) {
+        if (getTransformer() instanceof SimpleLineTransformer slt) {
             slt.setWidth(width);
         }
     }
 
     @Override
     public float getLineWidth(boolean lerp) {
-        return ((SimpleLineTransformer) this.transformer).getWidth(lerp);
+        return ((SimpleLineTransformer) getTransformer()).getWidth(lerp);
     }
 
     @Override
@@ -54,18 +68,18 @@ public class ObjModelShapeOutline extends ObjModelShape implements LineLikeShape
 
     @Override
     protected void drawInternal(VertexBuilder builder) {
-        if (modelVertexes.isEmpty() || indexBuffer == null || indexBuffer.length < 3)
+        if (getModelVertexes().isEmpty() || getIndexBuffer() == null || getIndexBuffer().length < 3)
             return;
         Era.BACKEND.applyLineWidth(this.lineWidth);
-        builder.putColor(this.baseColor);
+        builder.putColor(getBaseColor());
 
         for (int[] face : model.faces) {
             int n = face.length;
             if (n < 2) continue;
 
             for (int i = 0; i < n; i++) {
-                Vec3 v0 = modelVertexes.get(face[i]);
-                Vec3 v1 = modelVertexes.get(face[(i + 1) % n]);
+                Vec3 v0 = getModelVertexes().get(face[i]);
+                Vec3 v1 = getModelVertexes().get(face[(i + 1) % n]);
 
                 addLineSegment(builder, v0, v1,getLineWidth(true));
             }

@@ -31,15 +31,15 @@ public final class GlEntityRenderer implements EntityShapeRenderer {
 
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
         MultiBufferSource multiBufferSource = mc.renderBuffers().bufferSource();
-        RenderSystem.setShaderColor((float) shape.baseColor.getRed() / 255,
-                (float) shape.baseColor.getGreen() / 255,
-                (float) shape.baseColor.getBlue() / 255,
-                (float) shape.baseColor.getAlpha() / 255);
+        RenderSystem.setShaderColor((float) shape.getBaseColor().getRed() / 255,
+                (float) shape.getBaseColor().getGreen() / 255,
+                (float) shape.getBaseColor().getBlue() / 255,
+                (float) shape.getBaseColor().getAlpha() / 255);
         poseStack.pushPose();
         poseStack.mulPoseMatrix(convertToMojangIfNeeded(builder.getPositionMatrix()));
         dispatcher.render(shape.entity, 0, 0, 0,
                 shape.entity.getPose().ordinal(),
-                shape.transformer.getTickDelta(),
+                shape.getTransformer().getTickDelta(),
                 poseStack, multiBufferSource, shape.light);
         poseStack.popPose();
         RenderSystem.setShaderColor(1, 1, 1, 1);

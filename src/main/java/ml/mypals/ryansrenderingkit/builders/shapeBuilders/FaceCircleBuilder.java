@@ -27,12 +27,17 @@ public class FaceCircleBuilder extends BaseBuilder<FaceCircleBuilder, FaceCircle
 
     @Override
     public FaceCircleShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public FaceCircleShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new FaceCircleShape(type, t, circleAxis, center, segments, radius, color, seeThrough);
+        return new FaceCircleShape(hint, t, circleAxis, center, segments, radius, color, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public FaceCircleShape build(Shape.RenderingType type) {
+        FaceCircleShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

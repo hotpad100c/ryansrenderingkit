@@ -3,6 +3,7 @@ package ml.mypals.ryansrenderingkit.shapeManagers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import ml.mypals.ryansrenderingkit.builderManager.BuilderManager;
 import ml.mypals.ryansrenderingkit.render.DepthOrder;
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -30,8 +31,8 @@ public class ShapeManager {
     /** @deprecated Ordered by distance to the world origin; shapes are now drawn in {@link DepthOrder} from the camera. */
     @Deprecated
     public static Comparator<Shape> SHAPE_ORDER_COMPARATOR = (s1, s2) -> Double.compare(
-            s2.transformer.getWorldPivot().lengthSqr(),
-            s1.transformer.getWorldPivot().lengthSqr()
+            s2.getTransformer().getWorldPivot().lengthSqr(),
+            s1.getTransformer().getWorldPivot().lengthSqr()
     );
 
     public ShapeManager(BuilderManager builderManager, String id) {
@@ -49,15 +50,15 @@ public class ShapeManager {
     }
 
     public void addShape(Identifier identifier, Shape shape) {
-        switch (shape.type) {
-            case IMMEDIATE -> immediateShapeGroup.addShape(identifier, shape);
-            case BATCH     -> batchShapeGroup.addShape(identifier, shape);
-            case BUFFERED  -> {
-                if (shape.isTemp)
-                    throw new UnsupportedOperationException("Buffered shapes cant be temporary, use IMMEDIATE or BATCH types for temporary shapes.");
-                bufferedShapeGroup.addShape(identifier, shape);
-                bufferedRegions.add(identifier, shape);
-            }
+        if (shape.renderHint() == RenderHint.STATIC) {
+            if (shape.isTransient())
+                throw new UnsupportedOperationException("Buffered shapes cant be temporary, use IMMEDIATE or BATCH types for temporary shapes.");
+            bufferedShapeGroup.addShape(identifier, shape);
+            bufferedRegions.add(identifier, shape);
+        } else if (shape.drawnAlone()) {
+            immediateShapeGroup.addShape(identifier, shape);
+        } else {
+            batchShapeGroup.addShape(identifier, shape);
         }
     }
 
@@ -107,7 +108,7 @@ public class ShapeManager {
         }
 
         public void addShape(Identifier id, Shape shape) {
-            (shape.seeThrough ? seeThroughShapeMap : normalShapeMap).put(id, shape);
+            (shape.isSeeThrough() ? seeThroughShapeMap : normalShapeMap).put(id, shape);
         }
 
         public boolean removeShape(@NotNull Identifier identifier) {

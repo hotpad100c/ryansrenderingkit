@@ -34,9 +34,9 @@ import org.lwjgl.opengl.GL11;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 //? if >=1.21.10 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-*///?} else if =1.21.9 {
+//?} else if =1.21.9 {
 /*import ml.mypals.ryansrenderingkit.render.nine.WorldRenderContext;
  *///?} else {
 /*import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -185,7 +185,7 @@ public final class PipelineBackend implements Backend {
         if (builtBuffer != null) {
             ByteBufferBuilder byteBufferBuilder = null;
 
-            if (shape.baseColor.getAlpha() < 255 && renderMethod.mode() == VertexFormat.Mode.TRIANGLES) {
+            if (shape.getBaseColor().getAlpha() < 255 && renderMethod.mode() == VertexFormat.Mode.TRIANGLES) {
                 int vertexCount = builtBuffer.drawState().vertexCount();
                 int bufferSize = vertexCount * Integer.BYTES;
                 byteBufferBuilder = new ByteBufferBuilder(bufferSize);
@@ -233,8 +233,8 @@ public final class PipelineBackend implements Backend {
     @Override
     public void registerHooks() {
         //? if >= 1.21.10 {
-        /*WorldRenderEvents.END_MAIN.register(this::renderFromEvent);
-        *///?} else if > 1.21.1 && < 1.21.9 {
+        WorldRenderEvents.END_MAIN.register(this::renderFromEvent);
+        //?} else if > 1.21.1 && < 1.21.9 {
         /*WorldRenderEvents.LAST.register(this::renderFromEvent);
         *///?}
 

@@ -41,10 +41,10 @@ public final class PipelineItemRenderer implements ItemShapeRenderer {
         Minecraft mc = Minecraft.getInstance();
 
         //? < 1.21.6 {
-        /*RenderSystem.setShaderColor((float) shape.baseColor.getRed() / 255,
-                (float) shape.baseColor.getGreen() / 255,
-                (float) shape.baseColor.getBlue() / 255,
-                (float) shape.baseColor.getAlpha() / 255);
+        /*RenderSystem.setShaderColor((float) shape.getBaseColor().getRed() / 255,
+                (float) shape.getBaseColor().getGreen() / 255,
+                (float) shape.getBaseColor().getBlue() / 255,
+                (float) shape.getBaseColor().getAlpha() / 255);
         *///?}
         poseStack.pushPose();
             poseStack.last().mulPose(builder.getPositionMatrix());

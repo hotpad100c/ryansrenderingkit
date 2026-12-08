@@ -138,8 +138,8 @@ public final class GlBackend implements Backend {
         }
 
         //? if > 1.18.2 {
-        /*BufferBuilder.RenderedBuffer builtBuffer = builder.getBufferBuilder().end();
-        *///?}
+        BufferBuilder.RenderedBuffer builtBuffer = builder.getBufferBuilder().end();
+        //?}
         //? if >1.18.2 {
         if (builtBuffer != null) {
         //?} else {
@@ -148,8 +148,8 @@ public final class GlBackend implements Backend {
             builder.setUpRendererSystem(null);
 
             //? if > 1.18.2 {
-            /*BufferUploader.drawWithShader(builtBuffer);
-            *///?} else {
+            BufferUploader.drawWithShader(builtBuffer);
+            //?} else {
             /*// vertices are camera-relative, so sort from the origin
             builder.getBufferBuilder().setQuadSortOrigin(0, 0, 0);
             builder.getBufferBuilder().end();
@@ -182,8 +182,8 @@ public final class GlBackend implements Backend {
             return;
         }
         //? if > 1.18.2 {
-        /*BufferBuilder.RenderedBuffer builtBuffer = builder.getBufferBuilder().end();
-        *///?}
+        BufferBuilder.RenderedBuffer builtBuffer = builder.getBufferBuilder().end();
+        //?}
         //? if >1.18.2 {
         if (builtBuffer != null) {
         //?} else {
@@ -192,8 +192,8 @@ public final class GlBackend implements Backend {
             builder.setUpRendererSystem(shape);
 
             //? if > 1.18.2 {
-            /*BufferUploader.drawWithShader(builtBuffer);
-            *///?} else {
+            BufferUploader.drawWithShader(builtBuffer);
+            //?} else {
             /*// vertices are camera-relative, so sort from the origin
             builder.getBufferBuilder().setQuadSortOrigin(0, 0, 0);
             builder.getBufferBuilder().end();

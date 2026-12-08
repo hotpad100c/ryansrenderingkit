@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.line;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.collision.RayModelIntersection;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -16,20 +17,32 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
     private List<Vec3> vertexes = new ArrayList<>();
     private List<Color> vertexColors = new ArrayList<>();
 
+    public StripLineShape(RenderHint hint,
+                          Consumer<SimpleLineTransformer> transform,
+                          List<Vec3> vertexes,
+                          float lineWidth,
+                          Color color,
+                          boolean seeThrough) {
+        super(hint, color, seeThrough);
+        this.vertexes = new ArrayList<>(vertexes);
+        setTransformer(new SimpleLineTransformer(this, lineWidth, this.calculateShapeCenterPos()));
+        setTransformFunction((defaultTransformer) ->
+                transform.accept((SimpleLineTransformer) getTransformer()));
+
+        syncLastToTarget();
+        generateRawGeometry(false);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     public StripLineShape(RenderingType type,
                           Consumer<SimpleLineTransformer> transform,
                           List<Vec3> vertexes,
                           float lineWidth,
                           Color color,
                           boolean seeThrough) {
-        super(type, color, seeThrough);
-        this.vertexes = new ArrayList<>(vertexes);
-        this.transformer = new SimpleLineTransformer(this, lineWidth, this.calculateShapeCenterPos());
-        this.transformFunction = (defaultTransformer) ->
-                transform.accept((SimpleLineTransformer) this.transformer);
-
-        syncLastToTarget();
-        generateRawGeometry(false);
+        this(type.hint(), transform, vertexes, lineWidth, color, seeThrough);
+        this.type = type;
     }
 
 
@@ -54,17 +67,17 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
 
     @Override
     protected void generateRawGeometry(boolean lerp) {
-        modelVertexes.clear();
+        getModelVertexes().clear();
         if (vertexes.size() < 2) return;
         Vec3 localCenter = calculateShapeCenterPos();
-        transformer.setShapeWorldPivot(localCenter);
+        getTransformer().setShapeWorldPivot(localCenter);
         for (Vec3 v : vertexes) {
-            modelVertexes.add(v.subtract(localCenter));
+            getModelVertexes().add(v.subtract(localCenter));
         }
 
-        int n = modelVertexes.size();
-        indexBuffer = new int[n];
-        for (int i = 0; i < n; i++) indexBuffer[i] = i;
+        int n = getModelVertexes().size();
+        setIndexBuffer(new int[n]);
+        for (int i = 0; i < n; i++) getIndexBuffer()[i] = i;
     }
 
     @Override
@@ -72,12 +85,12 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
         float width = getLineWidth(true);
         Era.BACKEND.applyLineWidth(getLineWidth(true));
 
-        for (int i = 0; i + 1 < modelVertexes.size(); i++) {
-            Vec3 start = modelVertexes.get(i);
-            Vec3 end = modelVertexes.get(i + 1);
+        for (int i = 0; i + 1 < getModelVertexes().size(); i++) {
+            Vec3 start = getModelVertexes().get(i);
+            Vec3 end = getModelVertexes().get(i + 1);
             builder.putLineSegment(start, end, width,
-                    i < vertexColors.size() ? vertexColors.get(i) : baseColor,
-                    i + 1 < vertexColors.size() ? vertexColors.get(i + 1) : baseColor);
+                    i < vertexColors.size() ? vertexColors.get(i) : getBaseColor(),
+                    i + 1 < vertexColors.size() ? vertexColors.get(i + 1) : getBaseColor());
         }
     }
 
@@ -99,18 +112,18 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
 
     public void forceSetLineWidth(float width) {
         setLineWidth(width);
-        ((SimpleLineTransformer) this.transformer).lineModelInfo.widthTransformer.syncLastToTarget();
+        ((SimpleLineTransformer) getTransformer()).lineModelInfo.widthTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     @Override
     public void setLineWidth(float width) {
-        ((SimpleLineTransformer) this.transformer).setWidth(width);
+        ((SimpleLineTransformer) getTransformer()).setWidth(width);
     }
 
     @Override
     public float getLineWidth(boolean lerp) {
-        return ((SimpleLineTransformer) this.transformer).getWidth(lerp);
+        return ((SimpleLineTransformer) getTransformer()).getWidth(lerp);
     }
 }
 

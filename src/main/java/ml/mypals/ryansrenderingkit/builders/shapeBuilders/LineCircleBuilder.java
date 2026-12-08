@@ -33,12 +33,17 @@ public class LineCircleBuilder extends BaseBuilder<LineCircleBuilder, LineCircle
 
     @Override
     public LineCircleShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public LineCircleShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new LineCircleShape(type, t, circleAxis, center, segments, radius, lineWidth, color, seeThrough);
+        return new LineCircleShape(hint, t, circleAxis, center, segments, radius, lineWidth, color, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public LineCircleShape build(Shape.RenderingType type) {
+        LineCircleShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

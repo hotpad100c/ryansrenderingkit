@@ -35,13 +35,15 @@ public class ItemShapeBuilder extends BaseBuilder<ItemShapeBuilder, DefaultTrans
     }
 
     /** @deprecated The hint is ignored; use {@link #build()}. */
+    @Override
     @Deprecated
     public ItemShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
+        return build();
     }
 
+    /** @deprecated The type is ignored; use {@link #build()}. */
     @Override
-    @Deprecated(since = "type is ignored, use build() instead")
+    @Deprecated
     public ItemShape build(Shape.RenderingType type) {
         return build();
     }

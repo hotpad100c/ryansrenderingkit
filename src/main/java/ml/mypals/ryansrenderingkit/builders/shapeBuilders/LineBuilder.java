@@ -28,12 +28,17 @@ public class LineBuilder extends BaseBuilder<LineBuilder, TwoPointsLineShape.Two
 
     @Override
     public LineShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public LineShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new LineShape(type, t, start, end, color, lineWidth, seeThrough);
+        return new LineShape(hint, t, start, end, color, lineWidth, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public LineShape build(Shape.RenderingType type) {
+        LineShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

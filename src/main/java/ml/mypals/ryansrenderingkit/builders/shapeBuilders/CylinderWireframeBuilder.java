@@ -39,12 +39,17 @@ public class CylinderWireframeBuilder extends BaseBuilder<CylinderWireframeBuild
 
     @Override
     public CylinderWireframeShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public CylinderWireframeShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new CylinderWireframeShape(type, t, circleAxis, center, segments, radius, height, width, color, seeThrough);
+        return new CylinderWireframeShape(hint, t, circleAxis, center, segments, radius, height, width, color, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public CylinderWireframeShape build(Shape.RenderingType type) {
+        CylinderWireframeShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

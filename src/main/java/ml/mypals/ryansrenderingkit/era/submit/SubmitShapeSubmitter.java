@@ -58,7 +58,7 @@ public final class SubmitShapeSubmitter implements ShapeSubmitter {
 
     @Override
     public void drawImmediate(ImmediateVertexBuilder builder, Shape shape, RenderMethod renderMethod, Consumer<VertexBuilder> vertices) {
-        RenderType renderType = shape.seeThrough ? renderMethod.seeThroughType() : renderMethod.normalRenderType();
+        RenderType renderType = shape.isSeeThrough() ? renderMethod.seeThroughType() : renderMethod.normalRenderType();
         PoseStack dummyStack = new PoseStack();
         target().submitCustomGeometry(dummyStack, renderType, (pose, vertexConsumer) -> {
             builder.setVertexConsumer(vertexConsumer);

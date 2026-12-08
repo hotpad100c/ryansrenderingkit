@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.line;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.collision.RayModelIntersection;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -11,21 +12,32 @@ import java.util.function.Consumer;
 
 public class LineShape extends Shape implements TwoPointsLineShape {
 
-    public LineShape(RenderingType type,
+    public LineShape(RenderHint hint,
                      Consumer<TwoPointsLineTransformer> transform,
                      Vec3 start, Vec3 end,
                      Color color, float lineWidth,
                      boolean seeThrough) {
 
-        super(type, color, seeThrough);
+        super(hint, color, seeThrough);
 
-        this.transformer = new TwoPointsLineTransformer(this, start, end, lineWidth, Vec3.ZERO);
-        this.transformFunction = (defaultTransformer) ->
-                transform.accept((TwoPointsLineTransformer) this.transformer);
+        setTransformer(new TwoPointsLineTransformer(this, start, end, lineWidth, Vec3.ZERO));
+        setTransformFunction((defaultTransformer) ->
+                transform.accept((TwoPointsLineTransformer) getTransformer()));
 
         syncLastToTarget();
         generateRawGeometry(false);
-        this.transformer.setShapeWorldPivot(calculateShapeCenterPos());
+        getTransformer().setShapeWorldPivot(calculateShapeCenterPos());
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
+    public LineShape(RenderingType type,
+                     Consumer<TwoPointsLineTransformer> transform,
+                     Vec3 start, Vec3 end,
+                     Color color, float lineWidth,
+                     boolean seeThrough) {
+        this(type.hint(), transform, start, end, color, lineWidth, seeThrough);
+        this.type = type;
     }
 
     public Vec3 calculateShapeCenterPos() {
@@ -37,74 +49,74 @@ public class LineShape extends Shape implements TwoPointsLineShape {
 
     public void forceSetStart(Vec3 start) {
         setStart(start);
-        ((TwoPointsLineTransformer) this.transformer).lineModelInfo.startPointTransformer.syncLastToTarget();
+        ((TwoPointsLineTransformer) getTransformer()).lineModelInfo.startPointTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     public void forceSetEnd(Vec3 end) {
         setEnd(end);
-        ((TwoPointsLineTransformer) this.transformer).lineModelInfo.endPointTransformer.syncLastToTarget();
+        ((TwoPointsLineTransformer) getTransformer()).lineModelInfo.endPointTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     public void forceSetLineWidth(float width) {
         setLineWidth(width);
-        ((TwoPointsLineTransformer) this.transformer).lineModelInfo.widthTransformer.syncLastToTarget();
+        ((TwoPointsLineTransformer) getTransformer()).lineModelInfo.widthTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     @Override
     public void setStart(Vec3 start) {
-        ((TwoPointsLineTransformer) this.transformer).setStart(start);
+        ((TwoPointsLineTransformer) getTransformer()).setStart(start);
     }
 
     @Override
     public void setEnd(Vec3 end) {
-        ((TwoPointsLineTransformer) this.transformer).setEnd(end);
+        ((TwoPointsLineTransformer) getTransformer()).setEnd(end);
     }
 
     @Override
     public void setLineWidth(float width) {
-        ((TwoPointsLineTransformer) this.transformer).setWidth(width);
+        ((TwoPointsLineTransformer) getTransformer()).setWidth(width);
     }
 
     @Override
     public float getLineWidth(boolean lerp) {
-        return ((TwoPointsLineTransformer) this.transformer).getWidth(lerp);
+        return ((TwoPointsLineTransformer) getTransformer()).getWidth(lerp);
     }
 
     @Override
     public Vec3 getStart(boolean lerp) {
-        return ((TwoPointsLineTransformer) this.transformer).getStart(lerp);
+        return ((TwoPointsLineTransformer) getTransformer()).getStart(lerp);
     }
 
     @Override
     public Vec3 getEnd(boolean lerp) {
-        return ((TwoPointsLineTransformer) this.transformer).getEnd(lerp);
+        return ((TwoPointsLineTransformer) getTransformer()).getEnd(lerp);
     }
 
     public float getWidth(boolean lerp) {
-        return ((TwoPointsLineTransformer) this.transformer).getWidth(lerp);
+        return ((TwoPointsLineTransformer) getTransformer()).getWidth(lerp);
     }
 
     @Override
     protected void generateRawGeometry(boolean lerp) {
-        modelVertexes.clear();
+        getModelVertexes().clear();
 
         Vec3 start = getStart(lerp);
         Vec3 end = getEnd(lerp);
         Vec3 center = calculateShapeCenterPos();
 
-        this.transformer.setShapeWorldPivot(center);
-        this.transformer.world.position.syncLastToTarget();
+        getTransformer().setShapeWorldPivot(center);
+        getTransformer().world.position.syncLastToTarget();
 
         Vec3 localA = start.subtract(center);
         Vec3 localB = end.subtract(center);
 
-        modelVertexes.add(localA);
-        modelVertexes.add(localB);
+        getModelVertexes().add(localA);
+        getModelVertexes().add(localB);
 
-        this.indexBuffer = new int[]{0, 1};
+        setIndexBuffer(new int[]{0, 1});
     }
 
     @Override
@@ -120,8 +132,8 @@ public class LineShape extends Shape implements TwoPointsLineShape {
 
     protected void drawInternal(VertexBuilder builder) {
         Era.BACKEND.applyLineWidth(getLineWidth(true));
-        builder.putColor(baseColor);
-        addLineSegment(builder, modelVertexes.getFirst(), modelVertexes.getLast(),getLineWidth(true));
+        builder.putColor(getBaseColor());
+        addLineSegment(builder, getModelVertexes().getFirst(), getModelVertexes().getLast(),getLineWidth(true));
     }
 }
 

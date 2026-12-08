@@ -21,8 +21,8 @@ public class EmptyShapeManager {
     /** @deprecated Ordered by distance to the world origin; shapes are now drawn in {@link DepthOrder} from the camera. */
     @Deprecated
     public static Comparator<Shape> SHAPE_ORDER_COMPARATOR = (s1, s2) -> {
-        Vec3 shape1Pos = s1.transformer.getWorldPivot();
-        Vec3 shape2Pos = s2.transformer.getWorldPivot();
+        Vec3 shape1Pos = s1.getTransformer().getWorldPivot();
+        Vec3 shape2Pos = s2.getTransformer().getWorldPivot();
         double distance1 = shape1Pos.lengthSqr(); // Square of distance for efficiency
         double distance2 = shape2Pos.lengthSqr();
         return Double.compare(distance2, distance1);

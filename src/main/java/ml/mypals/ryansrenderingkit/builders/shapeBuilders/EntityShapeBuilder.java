@@ -23,13 +23,15 @@ public class EntityShapeBuilder extends BaseBuilder<EntityShapeBuilder, DefaultT
     }
 
     /** @deprecated The hint is ignored; use {@link #build()}. */
+    @Override
     @Deprecated
     public EntityShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
+        return build();
     }
 
+    /** @deprecated The type is ignored; use {@link #build()}. */
     @Override
-    @Deprecated(since = "type is ignored, use build() instead")
+    @Deprecated
     public EntityShape build(Shape.RenderingType type) {
         return build();
     }

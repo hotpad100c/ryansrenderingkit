@@ -32,10 +32,10 @@ public final class MeshDataItemRenderer implements ItemShapeRenderer {
     public void draw(ItemShape shape, VertexBuilder builder) {
         Minecraft mc = Minecraft.getInstance();
 
-        RenderSystem.setShaderColor((float) shape.baseColor.getRed() / 255,
-                (float) shape.baseColor.getGreen() / 255,
-                (float) shape.baseColor.getBlue() / 255,
-                (float) shape.baseColor.getAlpha() / 255);
+        RenderSystem.setShaderColor((float) shape.getBaseColor().getRed() / 255,
+                (float) shape.getBaseColor().getGreen() / 255,
+                (float) shape.getBaseColor().getBlue() / 255,
+                (float) shape.getBaseColor().getAlpha() / 255);
         poseStack.pushPose();
             poseStack.mulPose(builder.getPositionMatrix());
 

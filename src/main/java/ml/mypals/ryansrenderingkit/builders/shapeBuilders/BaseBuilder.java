@@ -56,7 +56,12 @@ public abstract class BaseBuilder<T extends BaseBuilder<T, R>, R> implements Sha
         return transformerSupplier.get();
     }
 
-    public abstract Shape build(Shape.RenderingType type);
+    /** @deprecated Use {@link #build(ml.mypals.ryansrenderingkit.shape.RenderHint)}. */
+    @Deprecated
+    @Override
+    public Shape build(Shape.RenderingType type) {
+        return ShapeBuilder.super.build(type);
+    }
 
     @FunctionalInterface
     public interface TransformerSupplier<X> {

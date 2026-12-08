@@ -53,15 +53,20 @@ public class BoxWireframeBuilder extends BaseBuilder<BoxWireframeBuilder, BoxLik
 
     @Override
     public BoxWireframeShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public BoxWireframeShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
         return new BoxWireframeShape(
-                type, t, min, max,
+                hint, t, min, max,
                 color, seeThrough, edgeWidth, constructionType
         );
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public BoxWireframeShape build(Shape.RenderingType type) {
+        BoxWireframeShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

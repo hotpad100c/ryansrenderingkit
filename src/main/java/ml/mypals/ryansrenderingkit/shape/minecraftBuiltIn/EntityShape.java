@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -21,11 +22,10 @@ public class EntityShape extends Shape implements EmptyMesh {
     public EntityShape(
             Consumer<DefaultTransformer> transform,
             Vec3 center, Entity entity, int light) {
-        super(RenderingType.BATCH, transform, Color.white, center, false);
-        this.seeThrough = false;
+        super(RenderHint.DYNAMIC, transform, Color.white, center, false);
         this.entity = entity;
         this.light = light;
-        this.transformer.setShapeWorldPivot(center);
+        getTransformer().setShapeWorldPivot(center);
         generateRawGeometry(false);
         syncLastToTarget();
     }
@@ -35,23 +35,23 @@ public class EntityShape extends Shape implements EmptyMesh {
         float w = entity.getBbWidth() / 2;
         float h = entity.getBbHeight();
 
-        modelVertexes.add(new Vec3(-w, 0, -w));
-        modelVertexes.add(new Vec3(+w, 0, -w));
-        modelVertexes.add(new Vec3(+w, +h, -w));
-        modelVertexes.add(new Vec3(-w, +h, -w));
-        modelVertexes.add(new Vec3(-w, 0, +w));
-        modelVertexes.add(new Vec3(+w, 0, +w));
-        modelVertexes.add(new Vec3(+w, +h, +w));
-        modelVertexes.add(new Vec3(-w, +h, +w));
+        getModelVertexes().add(new Vec3(-w, 0, -w));
+        getModelVertexes().add(new Vec3(+w, 0, -w));
+        getModelVertexes().add(new Vec3(+w, +h, -w));
+        getModelVertexes().add(new Vec3(-w, +h, -w));
+        getModelVertexes().add(new Vec3(-w, 0, +w));
+        getModelVertexes().add(new Vec3(+w, 0, +w));
+        getModelVertexes().add(new Vec3(+w, +h, +w));
+        getModelVertexes().add(new Vec3(-w, +h, +w));
 
-        indexBuffer = new int[]{
+        setIndexBuffer(new int[]{
                 0, 1, 2, 2, 3, 0,
                 4, 6, 5, 6, 4, 7,
                 0, 4, 1, 1, 4, 5,
                 3, 2, 6, 6, 7, 3,
                 0, 3, 4, 4, 3, 7,
                 1, 5, 2, 2, 5, 6
-        };
+        });
 
     }
 

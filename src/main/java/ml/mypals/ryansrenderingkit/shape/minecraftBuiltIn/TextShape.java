@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import com.mojang.blaze3d.vertex.PoseStack;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.era.Era;
@@ -35,14 +36,13 @@ public class TextShape extends Shape implements EmptyMesh {
         FIXED, VERTICAL, HORIZONTAL, ALL
     }
 
-    public TextShape(RenderingType type,
+    public TextShape(RenderHint hint,
                      Consumer<DefaultTransformer> transform,
                      Vec3 center, List<String> texts, List<Color> textColors,
                      Color backgroundColor,
                      BillBoardMode mode, boolean seeThrough,
                      boolean shadow, boolean outline) {
-        super(type, transform, Color.white, center, seeThrough);
-        this.seeThrough = seeThrough;
+        super(hint, transform, Color.white, center, seeThrough);
         this.contents.addAll(texts);
         this.colors.addAll(textColors);
         this.billBoardMode = mode;
@@ -50,22 +50,44 @@ public class TextShape extends Shape implements EmptyMesh {
         this.outline = outline;
         this.backgroundColor = backgroundColor;
 
-        this.transformer.setShapeWorldPivot(center);
+        getTransformer().setShapeWorldPivot(center);
 
         syncLastToTarget();
     }
 
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     public TextShape(RenderingType type,
+                     Consumer<DefaultTransformer> transform,
+                     Vec3 center, List<String> texts, List<Color> textColors,
+                     Color backgroundColor,
+                     BillBoardMode mode, boolean seeThrough,
+                     boolean shadow, boolean outline) {
+        this(type.hint(), transform, center, texts, textColors, backgroundColor, mode, seeThrough, shadow, outline);
+        this.type = type;
+    }
+
+    public TextShape(RenderHint hint,
                      Consumer<DefaultTransformer> transform,
                      Vec3 center, List<String> texts, List<Color> textColors,
                      BillBoardMode mode, boolean seeThrough, boolean shadow, boolean outline) {
 
-        this(type, transform, center, texts, textColors, new Color(0, 0, 0, 0), mode, seeThrough, shadow, outline);
+        this(hint, transform, center, texts, textColors, new Color(0, 0, 0, 0), mode, seeThrough, shadow, outline);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
+    public TextShape(RenderingType type,
+                     Consumer<DefaultTransformer> transform,
+                     Vec3 center, List<String> texts, List<Color> textColors,
+                     BillBoardMode mode, boolean seeThrough, boolean shadow, boolean outline) {
+        this(type.hint(), transform, center, texts, textColors, mode, seeThrough, shadow, outline);
+        this.type = type;
     }
 
     @Override
     protected void generateRawGeometry(boolean lerp) {
-        modelVertexes.clear();
+        getModelVertexes().clear();
     }
 
     public FormattedCharSequence[] getRenderMessages() {

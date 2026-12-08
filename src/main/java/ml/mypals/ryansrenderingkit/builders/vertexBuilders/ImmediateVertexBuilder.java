@@ -28,7 +28,7 @@ public class ImmediateVertexBuilder extends VertexBuilder {
     @Deprecated
     public void submitCustom(Shape shape, RenderMethod renderMethod,
                              SubmitNodeStorage storage, Consumer<VertexBuilder> builder) {
-        RenderType renderType = shape.seeThrough ? renderMethod.seeThroughType() : renderMethod.normalRenderType();
+        RenderType renderType = shape.isSeeThrough() ? renderMethod.seeThroughType() : renderMethod.normalRenderType();
         PoseStack dummyStack = new PoseStack();
         storage.submitCustomGeometry(dummyStack, renderType, (pose, vertexConsumer) -> {
             setVertexConsumer(vertexConsumer);

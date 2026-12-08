@@ -70,7 +70,7 @@ public class BuilderManager {
     }
 
     public void drawImmediate(Shape shape, Consumer<VertexBuilder> builder) {
-        BuilderGroup group = shape.seeThrough ? seeThroughBuilderGroup : normalBuilderGroup;
+        BuilderGroup group = shape.isSeeThrough() ? seeThroughBuilderGroup : normalBuilderGroup;
         submitter.drawImmediate(group.immediateShapeBuilder, shape, renderMethod, builder);
     }
 

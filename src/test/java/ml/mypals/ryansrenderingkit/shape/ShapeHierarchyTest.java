@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShapeHierarchyTest {
     static final class Node extends LineShape {
         Node() {
-            super(null, t -> { }, Vec3.ZERO, Vec3.ZERO, Color.WHITE, 1, false);
+            super((RenderHint) null, t -> { }, Vec3.ZERO, Vec3.ZERO, Color.WHITE, 1, false);
         }
     }
 

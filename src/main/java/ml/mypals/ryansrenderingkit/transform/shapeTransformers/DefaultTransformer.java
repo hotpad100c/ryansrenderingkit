@@ -84,7 +84,7 @@ public class DefaultTransformer {
 
         double tx = p.x, ty = p.y, tz = p.z;
 
-        if (camSpace && this.shape.parent == null) {
+        if (camSpace && this.shape.getParent() == null) {
             Vec3 cameraPos = renderOriginOverride != null ? renderOriginOverride
                     : Era.BACKEND.cameraPosition(Minecraft.getInstance().gameRenderer.mainCamera());
             tx -= cameraPos.x;
@@ -111,8 +111,8 @@ public class DefaultTransformer {
             return;
         }
         applyAncestors(ancestor.getParent(), poseStack, lerp, flags);
-        if (ancestor.transformer != null) {
-            ancestor.transformer.applyTransformations(poseStack, lerp, flags);
+        if (ancestor.getTransformer() != null) {
+            ancestor.getTransformer().applyTransformations(poseStack, lerp, flags);
         }
     }
 

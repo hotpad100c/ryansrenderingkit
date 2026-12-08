@@ -48,7 +48,9 @@ public abstract class Shape {
     /** @deprecated Use {@code getId()}. */
     @Deprecated
     public Identifier id;
-    public final RenderingType type;
+    /** @deprecated Use {@link #renderHint()}. Not final only so the deprecated constructors and builders can keep the exact type they were given. */
+    @Deprecated
+    public RenderingType type;
 
     /** The layer this shape is drawn in; override to put a custom shape in another layer. */
     public RenderLayer renderLayer() {
@@ -57,6 +59,16 @@ public abstract class Shape {
 
     public RenderHint renderHint() {
         return type.hint();
+    }
+
+    /** Whether this shape is drawn on its own instead of in a batch; only shapes made with the deprecated IMMEDIATE type are. */
+    public boolean drawnAlone() {
+        return type == RenderingType.IMMEDIATE;
+    }
+
+    /** Makes {@code target} drawn the way {@code source} is, including the deprecated IMMEDIATE type. */
+    protected static void drawLike(Shape source, Shape target) {
+        target.type = source.type;
     }
     /** @deprecated Use {@code getTransformer()}. */
     @Deprecated
@@ -98,12 +110,20 @@ public abstract class Shape {
         return isTemp;
     }
 
+    public void setTransient(boolean isTransient) {
+        this.isTemp = isTransient;
+    }
+
     public Identifier getId() {
         return id;
     }
 
     public DefaultTransformer getTransformer() {
         return transformer;
+    }
+
+    protected void setTransformer(DefaultTransformer transformer) {
+        this.transformer = transformer;
     }
 
     public Consumer<DefaultTransformer> getTransformFunction() {
@@ -126,20 +146,42 @@ public abstract class Shape {
         return modelVertexes;
     }
 
+    protected void setModelVertexes(List<Vec3> modelVertexes) {
+        this.modelVertexes = modelVertexes;
+    }
+
     public int[] getIndexBuffer() {
         return indexBuffer;
     }
 
-    protected Shape(RenderingType type, Consumer<DefaultTransformer> transform, Color color, Vec3 center, boolean seeThrough) {
-        this(type, color, seeThrough);
+    protected void setIndexBuffer(int[] indexBuffer) {
+        this.indexBuffer = indexBuffer;
+    }
+
+    protected Shape(RenderHint hint, Consumer<DefaultTransformer> transform, Color color, Vec3 center, boolean seeThrough) {
+        this(hint, color, seeThrough);
         this.transformer = new DefaultTransformer(this, center);
         this.transformFunction = transform;
     }
 
-    protected Shape(RenderingType type, Color color, boolean seeThrough) {
-        this.type = type;
+    protected Shape(RenderHint hint, Color color, boolean seeThrough) {
+        this.type = hint == RenderHint.STATIC ? RenderingType.BUFFERED : RenderingType.BATCH;
         this.seeThrough = seeThrough;
         this.baseColor = color;
+    }
+
+    /** @deprecated Use {@link #Shape(RenderHint, Consumer, Color, Vec3, boolean)}. */
+    @Deprecated
+    protected Shape(RenderingType type, Consumer<DefaultTransformer> transform, Color color, Vec3 center, boolean seeThrough) {
+        this(type.hint(), transform, color, center, seeThrough);
+        this.type = type;
+    }
+
+    /** @deprecated Use {@link #Shape(RenderHint, Color, boolean)}. */
+    @Deprecated
+    protected Shape(RenderingType type, Color color, boolean seeThrough) {
+        this(type.hint(), color, seeThrough);
+        this.type = type;
     }
 
     public List<Shape> getChildren() {
@@ -351,7 +393,7 @@ public abstract class Shape {
     }
 
     public void discard() {
-        List.copyOf(children).forEach(Shape::discard);
+        new ArrayList<>(children).forEach(Shape::discard);
         ShapeRegistry.remove(this.id);
     }
 

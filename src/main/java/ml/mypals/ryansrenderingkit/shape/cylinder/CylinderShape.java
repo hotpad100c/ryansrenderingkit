@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.cylinder;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.CircleLikeShape;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.DrawableTriangle;
@@ -18,25 +19,41 @@ public class CylinderShape extends Shape implements CircleLikeShape, DrawableTri
     public CircleAxis axis = CircleAxis.X;
     public Color color = Color.WHITE;
 
-    public CylinderShape(RenderingType type, Consumer<CylinderTransformer> transform,
+    public CylinderShape(RenderHint hint, Consumer<CylinderTransformer> transform,
                          CircleAxis circleAxis, Vec3 center, int segments,
                          float radius, float height, Color color, boolean seeThrough) {
-        super(type, shape -> {
+        super(hint, shape -> {
         }, color, center, seeThrough);
 
-        this.transformer = new CylinderTransformer(this, segments, radius, height, center);
-        this.transformFunction = t -> transform.accept((CylinderTransformer) this.transformer);
+        setTransformer(new CylinderTransformer(this, segments, radius, height, center));
+        setTransformFunction(t -> transform.accept((CylinderTransformer) getTransformer()));
         this.axis = circleAxis;
         generateRawGeometry(false);
         syncLastToTarget();
     }
 
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
+    public CylinderShape(RenderingType type, Consumer<CylinderTransformer> transform,
+                         CircleAxis circleAxis, Vec3 center, int segments,
+                         float radius, float height, Color color, boolean seeThrough) {
+        this(type.hint(), transform, circleAxis, center, segments, radius, height, color, seeThrough);
+        this.type = type;
+    }
+
+    public CylinderShape(RenderHint hint, boolean seeThrough) {
+        super(hint, Color.WHITE, seeThrough);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     public CylinderShape(RenderingType type, boolean seeThrough) {
-        super(type, Color.WHITE, seeThrough);
+        this(type.hint(), seeThrough);
+        this.type = type;
     }
 
     void generateCylinderVertices(boolean lerp) {
-        modelVertexes.clear();
+        getModelVertexes().clear();
 
         float height = getHeight(lerp);
         float radius = getRadius(lerp);
@@ -53,7 +70,7 @@ public class CylinderShape extends Shape implements CircleLikeShape, DrawableTri
                 case Y -> new Vec3(radius * c, -halfH, radius * s);
                 case Z -> new Vec3(radius * c, radius * s, -halfH);
             };
-            modelVertexes.add(bottom);
+            getModelVertexes().add(bottom);
         }
 
         for (int i = 0; i < segments; i++) {
@@ -66,16 +83,16 @@ public class CylinderShape extends Shape implements CircleLikeShape, DrawableTri
                 case Y -> new Vec3(radius * c, halfH, radius * s);
                 case Z -> new Vec3(radius * c, radius * s, halfH);
             };
-            modelVertexes.add(top);
+            getModelVertexes().add(top);
         }
 
-        modelVertexes.add(switch (axis) {
+        getModelVertexes().add(switch (axis) {
             case X -> new Vec3(-halfH, 0, 0);
             case Y -> new Vec3(0, -halfH, 0);
             case Z -> new Vec3(0, 0, -halfH);
         });
 
-        modelVertexes.add(switch (axis) {
+        getModelVertexes().add(switch (axis) {
             case X -> new Vec3(halfH, 0, 0);
             case Y -> new Vec3(0, halfH, 0);
             case Z -> new Vec3(0, 0, halfH);
@@ -123,7 +140,7 @@ public class CylinderShape extends Shape implements CircleLikeShape, DrawableTri
             indices.add(topStart + next);
         }
 
-        this.indexBuffer = indices.stream().mapToInt(Integer::intValue).toArray();
+        setIndexBuffer(indices.stream().mapToInt(Integer::intValue).toArray());
     }
 
     public void setAxis(CircleAxis circleAxis) {
@@ -181,47 +198,47 @@ public class CylinderShape extends Shape implements CircleLikeShape, DrawableTri
 
     @Override
     public void setRadius(float radius) {
-        ((CylinderTransformer) this.transformer).setRadius(radius);
+        ((CylinderTransformer) getTransformer()).setRadius(radius);
     }
 
     public void setHeight(float height) {
-        ((CylinderTransformer) this.transformer).setHeight(height);
+        ((CylinderTransformer) getTransformer()).setHeight(height);
     }
 
     @Override
     public void setSegments(int segments) {
-        ((CylinderTransformer) this.transformer).setSegment(segments);
+        ((CylinderTransformer) getTransformer()).setSegment(segments);
     }
 
     @Override
     public float getRadius(boolean lerp) {
-        return ((CylinderTransformer) this.transformer).getRadius(lerp);
+        return ((CylinderTransformer) getTransformer()).getRadius(lerp);
     }
 
     @Override
     public int getSegments(boolean lerp) {
-        return ((CylinderTransformer) this.transformer).getSegments(lerp);
+        return ((CylinderTransformer) getTransformer()).getSegments(lerp);
     }
 
     public float getHeight(boolean lerp) {
-        return ((CylinderTransformer) this.transformer).getHeight(lerp);
+        return ((CylinderTransformer) getTransformer()).getHeight(lerp);
     }
 
     public void forceSetRadius(float radius) {
         setRadius(radius);
-        ((CylinderTransformer) this.transformer).circleModelInfo.radiusTransformer.syncLastToTarget();
+        ((CylinderTransformer) getTransformer()).circleModelInfo.radiusTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     public void forceSetSegments(float segments) {
         setSegments((int) segments);
-        ((CylinderTransformer) this.transformer).circleModelInfo.segmentTransformer.syncLastToTarget();
+        ((CylinderTransformer) getTransformer()).circleModelInfo.segmentTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     public void forceSetHeight(float height) {
         setHeight(height);
-        ((CylinderTransformer) this.transformer).heightTransformer.syncLastToTarget();
+        ((CylinderTransformer) getTransformer()).heightTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 }

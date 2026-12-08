@@ -67,14 +67,10 @@ public class WireframedBoxBuilder extends BaseBuilder<WireframedBoxBuilder, BoxL
 
     @Override
     public WireframedBoxShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public WireframedBoxShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
         return new WireframedBoxShape(
-                type, t, min, max,
+                hint, t, min, max,
                 color,
                 edgeColor,
                 edgeWidth,
@@ -82,5 +78,14 @@ public class WireframedBoxBuilder extends BaseBuilder<WireframedBoxBuilder, BoxL
                 lineSeeThrough,
                 constructionType
         );
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public WireframedBoxShape build(Shape.RenderingType type) {
+        WireframedBoxShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

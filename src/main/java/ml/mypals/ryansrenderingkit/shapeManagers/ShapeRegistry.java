@@ -105,7 +105,7 @@ public final class ShapeRegistry {
         requireClientThread();
         Identifier identifier = generateUniqueId(TRANSIENT_ID_PREFIX);
         shape.setId(identifier);
-        shape.isTemp = true;
+        shape.setTransient(true);
         route(identifier, shape);
         return new ShapeHandle(identifier, shape);
     }

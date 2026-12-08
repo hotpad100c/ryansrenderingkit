@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.round;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.CircleLikeShape;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.DrawableTriangle;
@@ -17,12 +18,19 @@ public class SphereShape extends Shape implements CircleLikeShape, DrawableTrian
     }
 
 
-    public SphereShape(RenderingType type, Consumer<FaceCircleShape.FaceCircleTransformer> transform, Vec3 center, int segments, float radius, Color color, boolean seeThrough) {
-        super(type, color, seeThrough);
-        this.transformer = new FaceCircleShape.FaceCircleTransformer(this, segments, radius, center);
-        this.transformFunction = (defaultTransformer) -> transform.accept((FaceCircleShape.FaceCircleTransformer) this.transformer);
+    public SphereShape(RenderHint hint, Consumer<FaceCircleShape.FaceCircleTransformer> transform, Vec3 center, int segments, float radius, Color color, boolean seeThrough) {
+        super(hint, color, seeThrough);
+        setTransformer(new FaceCircleShape.FaceCircleTransformer(this, segments, radius, center));
+        setTransformFunction((defaultTransformer) -> transform.accept((FaceCircleShape.FaceCircleTransformer) getTransformer()));
         syncLastToTarget();
         generateSphereShape(true);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
+    public SphereShape(RenderingType type, Consumer<FaceCircleShape.FaceCircleTransformer> transform, Vec3 center, int segments, float radius, Color color, boolean seeThrough) {
+        this(type.hint(), transform, center, segments, radius, color, seeThrough);
+        this.type = type;
     }
 
     public void generateSphereShape(boolean lerp) {
@@ -61,9 +69,9 @@ public class SphereShape extends Shape implements CircleLikeShape, DrawableTrian
             }
         }
 
-        indexBuffer = indices.stream().mapToInt(Integer::intValue).toArray();
+        setIndexBuffer(indices.stream().mapToInt(Integer::intValue).toArray());
 
-        modelVertexes = vs;
+        setModelVertexes(vs);
     }
 
     private Vec3 sphericalToCartesian(Vec3 center, double r, double theta, double phi) {
@@ -75,21 +83,21 @@ public class SphereShape extends Shape implements CircleLikeShape, DrawableTrian
 
     @Override
     public void setRadius(float radius) {
-        ((FaceCircleShape.FaceCircleTransformer) this.transformer).setRadius(radius);
+        ((FaceCircleShape.FaceCircleTransformer) getTransformer()).setRadius(radius);
     }
 
     @Override
     public void setSegments(int segments) {
-        ((FaceCircleShape.FaceCircleTransformer) this.transformer).setSegment(segments);
+        ((FaceCircleShape.FaceCircleTransformer) getTransformer()).setSegment(segments);
     }
 
     @Override
     public float getRadius(boolean lerp) {
-        return ((FaceCircleShape.FaceCircleTransformer) this.transformer).getRadius(lerp);
+        return ((FaceCircleShape.FaceCircleTransformer) getTransformer()).getRadius(lerp);
     }
 
     @Override
     public int getSegments(boolean lerp) {
-        return ((FaceCircleShape.FaceCircleTransformer) this.transformer).getSegment(lerp);
+        return ((FaceCircleShape.FaceCircleTransformer) getTransformer()).getSegment(lerp);
     }
 }

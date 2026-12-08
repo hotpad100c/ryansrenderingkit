@@ -5,7 +5,8 @@ public enum RenderHint {
     DYNAMIC,
     STATIC;
 
-    @SuppressWarnings("deprecation")
+    /** @deprecated Only for code that still uses {@link Shape.RenderingType}. */
+    @Deprecated
     public Shape.RenderingType toRenderingType() {
         return this == STATIC ? Shape.RenderingType.BUFFERED : Shape.RenderingType.BATCH;
     }

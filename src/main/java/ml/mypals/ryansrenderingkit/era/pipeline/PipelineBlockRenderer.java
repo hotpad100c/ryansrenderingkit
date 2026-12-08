@@ -59,10 +59,10 @@ public final class PipelineBlockRenderer implements BlockShapeRenderer {
         MultiBufferSource multiBufferSource = mc.renderBuffers().bufferSource();
 
         //? < 1.21.6 {
-        /*RenderSystem.setShaderColor((float) shape.baseColor.getRed() / 255,
-                (float) shape.baseColor.getGreen() / 255,
-                (float) shape.baseColor.getBlue() / 255,
-                (float) shape.baseColor.getAlpha() / 255);
+        /*RenderSystem.setShaderColor((float) shape.getBaseColor().getRed() / 255,
+                (float) shape.getBaseColor().getGreen() / 255,
+                (float) shape.getBaseColor().getBlue() / 255,
+                (float) shape.getBaseColor().getAlpha() / 255);
         *///?}
         poseStack.pushPose();
             poseStack.last().mulPose(builder.getPositionMatrix());
@@ -77,9 +77,9 @@ public final class PipelineBlockRenderer implements BlockShapeRenderer {
             BlockEntity blockEntity = blockEntityFor(shape);
 
             //? if <1.21.9 {
-            /*blockEntityRenderDispatcher.render(blockEntity, shape.transformer.getTickDelta(), poseStack, multiBufferSource);
+            /*blockEntityRenderDispatcher.render(blockEntity, shape.getTransformer().getTickDelta(), poseStack, multiBufferSource);
             *///?} else {
-            BlockEntityRenderState blockEntityRenderState = blockEntityRenderDispatcher.tryExtractRenderState(blockEntity, shape.transformer.getTickDelta(),null/*? if >=26.2 {*/, true/*?}*/);
+            BlockEntityRenderState blockEntityRenderState = blockEntityRenderDispatcher.tryExtractRenderState(blockEntity, shape.getTransformer().getTickDelta(),null/*? if >=26.2 {*/, true/*?}*/);
 
                 blockEntityRenderDispatcher.submit(blockEntityRenderState,poseStack,submitNodeCollector,cameraRenderState);
                 //?}
@@ -103,7 +103,7 @@ public final class PipelineBlockRenderer implements BlockShapeRenderer {
 
     @Override
     public void buildGeometry(BlockShape shape) {
-        shape.modelVertexes.clear();
+        shape.getModelVertexes().clear();
         Minecraft mc = Minecraft.getInstance();
         List<Integer> indices = new ArrayList<>();
         if (mc.level == null) return;
@@ -113,8 +113,8 @@ public final class PipelineBlockRenderer implements BlockShapeRenderer {
         for (BlockModelPart bakedQuads : bakedModel.collectParts(mc.level.getRandom())) {
             for(Direction direction : Direction.values()) {
                 for(BakedQuad bakedQuad : bakedQuads.getQuads(direction)) {
-                    int base = shape.modelVertexes.size();
-                    shape.modelVertexes.addAll(decodeQuad(bakedQuad));
+                    int base = shape.getModelVertexes().size();
+                    shape.getModelVertexes().addAll(decodeQuad(bakedQuad));
                     indices.add(base);
                     indices.add(base + 1);
                     indices.add(base + 2);
@@ -126,7 +126,7 @@ public final class PipelineBlockRenderer implements BlockShapeRenderer {
             }
         }
 
-        shape.indexBuffer = indices.stream().mapToInt(i -> i).toArray();
+        shape.setIndexBuffer(indices.stream().mapToInt(i -> i).toArray());
 
     }
 

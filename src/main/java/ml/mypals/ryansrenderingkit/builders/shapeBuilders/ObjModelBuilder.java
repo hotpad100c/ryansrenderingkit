@@ -16,12 +16,17 @@ public class ObjModelBuilder extends BaseBuilder<ObjModelBuilder, DefaultTransfo
 
     @Override
     public ObjModelShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public ObjModelShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new ObjModelShape(type, t, resourceLocation, center, color, seeThrough);
+        return new ObjModelShape(hint, t, resourceLocation, center, color, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public ObjModelShape build(Shape.RenderingType type) {
+        ObjModelShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

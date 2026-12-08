@@ -39,15 +39,20 @@ public class StripLineBuilder extends BaseBuilder<StripLineBuilder, LineLikeShap
 
     @Override
     public StripLineShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public StripLineShape build(Shape.RenderingType type) {
         if (vertexes.size() < 2) throw new IllegalStateException("StripLine needs at least 2 vertices");
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        StripLineShape stripLineShape = new StripLineShape(type, t, List.copyOf(vertexes), lineWidth, color, seeThrough);
+        StripLineShape stripLineShape = new StripLineShape(hint, t, List.copyOf(vertexes), lineWidth, color, seeThrough);
         stripLineShape.setVertexColors(colors);
         return stripLineShape;
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public StripLineShape build(Shape.RenderingType type) {
+        StripLineShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

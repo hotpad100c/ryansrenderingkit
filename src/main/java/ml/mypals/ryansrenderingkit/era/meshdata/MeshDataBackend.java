@@ -205,7 +205,7 @@ public final class MeshDataBackend implements Backend {
             //? if >1.21.1 {
             ByteBufferBuilder byteBufferBuilder = null;
 
-            if (shape.baseColor.getAlpha() < 255 && renderMethod.mode() == VertexFormat.Mode.TRIANGLES) {
+            if (shape.getBaseColor().getAlpha() < 255 && renderMethod.mode() == VertexFormat.Mode.TRIANGLES) {
                 int vertexCount = builtBuffer.drawState().vertexCount();
                 int bufferSize = vertexCount * Integer.BYTES;
                 byteBufferBuilder = new ByteBufferBuilder(bufferSize);
@@ -218,7 +218,7 @@ public final class MeshDataBackend implements Backend {
             //? if >1.20.6 && <=1.21.1 {
             /*ByteBufferBuilder byteBufferBuilder = null;
 
-            if (shape.baseColor.getAlpha() < 255 && renderMethod.mode() == VertexFormat.Mode.TRIANGLES) {
+            if (shape.getBaseColor().getAlpha() < 255 && renderMethod.mode() == VertexFormat.Mode.TRIANGLES) {
                 int vertexCount = builtBuffer.drawState().vertexCount();
                 int bufferSize = vertexCount * Integer.BYTES;
                 byteBufferBuilder = new ByteBufferBuilder(bufferSize);
@@ -288,8 +288,8 @@ public final class MeshDataBackend implements Backend {
         MainRender.render(
                 ctx.matrixStack(), ctx.camera(),
                 //? if > 1.20.6 {
-                /*ctx.tickCounter().getGameTimeDeltaPartialTick(true)
-                *///?} else {
+                ctx.tickCounter().getGameTimeDeltaPartialTick(true)
+                //?} else {
                 /*ctx.tickDelta()
                  *///?}
         );

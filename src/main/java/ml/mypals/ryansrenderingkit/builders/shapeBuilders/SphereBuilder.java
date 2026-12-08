@@ -21,12 +21,17 @@ public class SphereBuilder extends BaseBuilder<SphereBuilder, FaceCircleShape.Fa
 
     @Override
     public SphereShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public SphereShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new SphereShape(type, t, center, segments, radius, color, seeThrough);
+        return new SphereShape(hint, t, center, segments, radius, color, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public SphereShape build(Shape.RenderingType type) {
+        SphereShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

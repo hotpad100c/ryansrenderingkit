@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.box;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.DrawableQuad;
 import net.minecraft.world.phys.Vec3;
 
@@ -9,36 +10,48 @@ import java.util.function.Consumer;
 
 public class BoxFaceShape extends BoxShape implements DrawableQuad {
 
+    public BoxFaceShape(RenderHint hint,
+                        Consumer<BoxTransformer> transform,
+                        Vec3 min,
+                        Vec3 max,
+                        Color faceputColor,
+                        boolean seeThrough, BoxConstructionType constructionType) {
+        super(hint, transform, min, max, faceputColor, seeThrough, constructionType);
+        generateRawGeometry(false);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     public BoxFaceShape(RenderingType type,
                         Consumer<BoxTransformer> transform,
                         Vec3 min,
                         Vec3 max,
                         Color faceputColor,
                         boolean seeThrough, BoxConstructionType constructionType) {
-        super(type, transform, min, max, faceputColor, seeThrough, constructionType);
-        generateRawGeometry(false);
+        this(type.hint(), transform, min, max, faceputColor, seeThrough, constructionType);
+        this.type = type;
     }
 
     @Override
     protected void generateRawGeometry(boolean lerp) {
-        modelVertexes.clear();
+        getModelVertexes().clear();
 
-        BoxTransformer bt = (BoxTransformer) transformer;
+        BoxTransformer bt = (BoxTransformer) getTransformer();
         Vec3 d = bt.getDimension(lerp);
         double hx = d.x * 0.5;
         double hy = d.y * 0.5;
         double hz = d.z * 0.5;
 
-        modelVertexes.add(new Vec3(-hx, -hy, -hz)); // 0
-        modelVertexes.add(new Vec3(hx, -hy, -hz)); // 1
-        modelVertexes.add(new Vec3(hx, hy, -hz)); // 2
-        modelVertexes.add(new Vec3(-hx, hy, -hz)); // 3
-        modelVertexes.add(new Vec3(-hx, -hy, hz)); // 4
-        modelVertexes.add(new Vec3(hx, -hy, hz)); // 5
-        modelVertexes.add(new Vec3(hx, hy, hz)); // 6
-        modelVertexes.add(new Vec3(-hx, hy, hz)); // 7
+        getModelVertexes().add(new Vec3(-hx, -hy, -hz)); // 0
+        getModelVertexes().add(new Vec3(hx, -hy, -hz)); // 1
+        getModelVertexes().add(new Vec3(hx, hy, -hz)); // 2
+        getModelVertexes().add(new Vec3(-hx, hy, -hz)); // 3
+        getModelVertexes().add(new Vec3(-hx, -hy, hz)); // 4
+        getModelVertexes().add(new Vec3(hx, -hy, hz)); // 5
+        getModelVertexes().add(new Vec3(hx, hy, hz)); // 6
+        getModelVertexes().add(new Vec3(-hx, hy, hz)); // 7
 
-        indexBuffer = new int[]{
+        setIndexBuffer(new int[]{
                 // -Z
                 0, 1, 2, 2, 3, 0,
                 // +Z
@@ -51,6 +64,6 @@ public class BoxFaceShape extends BoxShape implements DrawableQuad {
                 0, 3, 4, 4, 3, 7,
                 // +X
                 1, 5, 2, 2, 5, 6
-        };
+        });
     }
 }

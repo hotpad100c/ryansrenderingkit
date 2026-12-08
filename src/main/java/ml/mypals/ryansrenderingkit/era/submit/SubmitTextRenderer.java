@@ -74,7 +74,7 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
         FormattedCharSequence[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
             String text = shape.contents.get(i);
-            Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.baseColor;
+            Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
 
             float x = -font.width(text) / 2f;
             float y = yOffset;
@@ -97,7 +97,7 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
             } else {
                 //? if >=26.2 {
                 submitNodeStorage.submitText(textPoseStack, x, y, renderMessages[i], shape.shadow,
-                        shape.seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
+                        shape.isSeeThrough() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
                         LightCoordsUtil.FULL_BRIGHT,
                         color.getRGB(),
                         shape.backgroundColor.getRGB(),
@@ -111,7 +111,7 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
                         shape.shadow,
                         convertToMojangIfNeeded(builder.getPositionMatrix()),
                         bufferSource,
-                        shape.seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
+                        shape.isSeeThrough() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
                         shape.backgroundColor.getRGB(),
                         LightCoordsUtil.FULL_BRIGHT
                 );

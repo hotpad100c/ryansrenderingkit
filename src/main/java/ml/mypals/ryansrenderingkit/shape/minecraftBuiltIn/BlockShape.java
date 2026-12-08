@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -27,13 +28,18 @@ public class BlockShape extends Shape implements EmptyMesh {
     public BlockShape(
             Consumer<DefaultTransformer> transform,
             Vec3 center, BlockState block, int light) {
-        super(RenderingType.BATCH, transform, Color.white, center, false);
-        this.seeThrough = false;
+        super(RenderHint.DYNAMIC, transform, Color.white, center, false);
         this.blockState = block;
         this.light = light;
-        this.transformer.setShapeWorldPivot(center);
+        getTransformer().setShapeWorldPivot(center);
         generateRawGeometry(false);
         syncLastToTarget();
+    }
+
+    /** Public so the version backends can fill in the block's geometry. */
+    @Override
+    public void setIndexBuffer(int[] indexBuffer) {
+        super.setIndexBuffer(indexBuffer);
     }
 
     @Override

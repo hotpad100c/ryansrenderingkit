@@ -22,12 +22,17 @@ public class ObjModelOutlineBuilder extends BaseBuilder<ObjModelOutlineBuilder, 
 
     @Override
     public ObjModelShapeOutline build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public ObjModelShapeOutline build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new ObjModelShapeOutline(type, t, resourceLocation, center, lineWidth, color, seeThrough);
+        return new ObjModelShapeOutline(hint, t, resourceLocation, center, lineWidth, color, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public ObjModelShapeOutline build(Shape.RenderingType type) {
+        ObjModelShapeOutline shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.model;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -26,26 +27,44 @@ public class ObjModelShape extends Shape {
     public Vec3 modelCenter = Vec3.ZERO;
     public SimpleOBJModel model;
 
+    public ObjModelShape(RenderHint hint,
+                         Consumer<DefaultTransformer> transform,
+                         Identifier resourceLocation,
+                         Vec3 center,
+                         Color color) {
+        this(hint, transform, resourceLocation, center, color, false);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     public ObjModelShape(RenderingType type,
                          Consumer<DefaultTransformer> transform,
                          Identifier resourceLocation,
                          Vec3 center,
                          Color color) {
-        this(type, transform, resourceLocation, center, color, false);
+        this(type.hint(), transform, resourceLocation, center, color);
+        this.type = type;
     }
 
 
+    protected ObjModelShape(RenderHint hint, Color color, boolean seeThrough) {
+        super(hint, color, seeThrough);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     protected ObjModelShape(RenderingType type, Color color, boolean seeThrough) {
-        super(type, color, seeThrough);
+        this(type.hint(), color, seeThrough);
+        this.type = type;
     }
 
-    public ObjModelShape(RenderingType type,
+    public ObjModelShape(RenderHint hint,
                          Consumer<DefaultTransformer> transform,
                          Identifier resourceLocation,
                          Vec3 center,
                          Color color,
                          boolean seeThrough) {
-        super(type, transform, color, center, seeThrough);
+        super(hint, transform, color, center, seeThrough);
         try {
             loadOBJ(resourceLocation);
         } catch (IOException e) {
@@ -53,10 +72,22 @@ public class ObjModelShape extends Shape {
         }
 
 
-        this.transformer.setShapeWorldPivot(center);
+        getTransformer().setShapeWorldPivot(center);
 
         syncLastToTarget();
         generateRawGeometry(false);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
+    public ObjModelShape(RenderingType type,
+                         Consumer<DefaultTransformer> transform,
+                         Identifier resourceLocation,
+                         Vec3 center,
+                         Color color,
+                         boolean seeThrough) {
+        this(type.hint(), transform, resourceLocation, center, color, seeThrough);
+        this.type = type;
     }
 
     public static class SimpleOBJModel {
@@ -123,10 +154,10 @@ public class ObjModelShape extends Shape {
 
     @Override
     protected void generateRawGeometry(boolean lerp) {
-        modelVertexes.clear();
+        getModelVertexes().clear();
         if (model == null) return;
 
-        modelVertexes.addAll(model.vertices);
+        getModelVertexes().addAll(model.vertices);
 
         List<Integer> indices = new ArrayList<>();
         for (int[] face : model.faces) {
@@ -138,20 +169,20 @@ public class ObjModelShape extends Shape {
             }
         }
 
-        this.indexBuffer = indices.stream().mapToInt(i -> i).toArray();
+        setIndexBuffer(indices.stream().mapToInt(i -> i).toArray());
     }
 
     @Override
     protected void drawInternal(VertexBuilder builder) {
-        if (modelVertexes.isEmpty() || indexBuffer == null || indexBuffer.length < 3)
+        if (getModelVertexes().isEmpty() || getIndexBuffer() == null || getIndexBuffer().length < 3)
             return;
 
-        builder.putColor(baseColor);
+        builder.putColor(getBaseColor());
 
-        for (int i = 0; i < indexBuffer.length; i += 3) {
-            Vec3 v0 = modelVertexes.get(indexBuffer[i]);
-            Vec3 v1 = modelVertexes.get(indexBuffer[i + 1]);
-            Vec3 v2 = modelVertexes.get(indexBuffer[i + 2]);
+        for (int i = 0; i < getIndexBuffer().length; i += 3) {
+            Vec3 v0 = getModelVertexes().get(getIndexBuffer()[i]);
+            Vec3 v1 = getModelVertexes().get(getIndexBuffer()[i + 1]);
+            Vec3 v2 = getModelVertexes().get(getIndexBuffer()[i + 2]);
 
             builder.putVertex(v0);
             builder.putVertex(v1);

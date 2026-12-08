@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shapeManagers;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.render.RenderLayer;
 import ml.mypals.ryansrenderingkit.shape.box.BoxFaceShape;
 import ml.mypals.ryansrenderingkit.shape.cylinder.CylinderWireframeShape;
@@ -17,19 +18,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShapeRegistryTest {
     abstract static class CustomLine extends LineShape {
         CustomLine() {
-            super(null, null, null, null, null, 0, false);
+            super((RenderHint) null, null, null, null, null, 0, false);
         }
     }
 
     abstract static class CustomText extends TextShape {
         CustomText() {
-            super(null, null, null, null, null, null, false, false, false);
+            super((RenderHint) null, null, null, null, null, null, false, false, false);
         }
     }
 
     abstract static class CustomBoxFace extends BoxFaceShape {
         CustomBoxFace() {
-            super(null, null, null, null, null, false, null);
+            super((RenderHint) null, null, null, null, null, false, null);
         }
     }
 

@@ -34,12 +34,17 @@ public class ConeBuilder extends BaseBuilder<ConeBuilder, CylinderShape.Cylinder
 
     @Override
     public ConeShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public ConeShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new ConeShape(type, t, circleAxis, center, segments, radius, height, color, seeThrough);
+        return new ConeShape(hint, t, circleAxis, center, segments, radius, height, color, seeThrough);
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public ConeShape build(Shape.RenderingType type) {
+        ConeShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

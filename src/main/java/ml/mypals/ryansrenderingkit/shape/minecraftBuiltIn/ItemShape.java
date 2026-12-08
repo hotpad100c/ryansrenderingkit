@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -32,10 +33,9 @@ public class ItemShape extends Shape implements EmptyMesh {
     public ItemShape(
             Consumer<DefaultTransformer> transform,
             Vec3 center, ItemStack item,/*? if >1.18.2 {*/ ItemDisplayContext/*?} else {*//*ItemTransforms.TransformType*//*?}*/ itemDisplayContext, int light) {
-        super(RenderingType.BATCH, transform, Color.white, center, false);
-        this.seeThrough = false;
+        super(RenderHint.DYNAMIC, transform, Color.white, center, false);
         this.item = item;
-        this.transformer.setShapeWorldPivot(center);
+        getTransformer().setShapeWorldPivot(center);
         this.itemDisplayContext = itemDisplayContext;
         this.light = light;
         generateRawGeometry(false);
@@ -47,23 +47,23 @@ public class ItemShape extends Shape implements EmptyMesh {
         float w = ItemEntity.DEFAULT_BB_HEIGHT / 32;
         float h = ItemEntity.DEFAULT_BB_HEIGHT / 32;
 
-        modelVertexes.add(new Vec3(-w, -h, -w));
-        modelVertexes.add(new Vec3(+w, -h, -w));
-        modelVertexes.add(new Vec3(+w, +h, -w));
-        modelVertexes.add(new Vec3(-w, +h, -w));
-        modelVertexes.add(new Vec3(-w, -h, +w));
-        modelVertexes.add(new Vec3(+w, -h, +w));
-        modelVertexes.add(new Vec3(+w, +h, +w));
-        modelVertexes.add(new Vec3(-w, +h, +w));
+        getModelVertexes().add(new Vec3(-w, -h, -w));
+        getModelVertexes().add(new Vec3(+w, -h, -w));
+        getModelVertexes().add(new Vec3(+w, +h, -w));
+        getModelVertexes().add(new Vec3(-w, +h, -w));
+        getModelVertexes().add(new Vec3(-w, -h, +w));
+        getModelVertexes().add(new Vec3(+w, -h, +w));
+        getModelVertexes().add(new Vec3(+w, +h, +w));
+        getModelVertexes().add(new Vec3(-w, +h, +w));
 
-        indexBuffer = new int[]{
+        setIndexBuffer(new int[]{
                 0, 1, 2, 2, 3, 0,
                 4, 6, 5, 6, 4, 7,
                 0, 4, 1, 1, 4, 5,
                 3, 2, 6, 6, 7, 3,
                 0, 3, 4, 4, 3, 7,
                 1, 5, 2, 2, 5, 6
-        };
+        });
 
     }
 

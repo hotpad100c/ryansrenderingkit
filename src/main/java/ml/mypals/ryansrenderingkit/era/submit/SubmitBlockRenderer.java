@@ -70,7 +70,7 @@ public final class SubmitBlockRenderer implements BlockShapeRenderer {
             BlockEntityRenderDispatcher blockEntityRenderDispatcher = mc.getBlockEntityRenderDispatcher();
             BlockEntity blockEntity = blockEntityFor(shape);
 
-            BlockEntityRenderState blockEntityRenderState = blockEntityRenderDispatcher.tryExtractRenderState(blockEntity, shape.transformer.getTickDelta(),null/*? if >=26.2 {*/, true/*?}*/);
+            BlockEntityRenderState blockEntityRenderState = blockEntityRenderDispatcher.tryExtractRenderState(blockEntity, shape.getTransformer().getTickDelta(),null/*? if >=26.2 {*/, true/*?}*/);
 
                 blockEntityRenderDispatcher.submit(blockEntityRenderState,poseStack,submitNodeCollector,cameraRenderState);
         }
@@ -96,7 +96,7 @@ public final class SubmitBlockRenderer implements BlockShapeRenderer {
 
     @Override
     public void buildGeometry(BlockShape shape) {
-        shape.modelVertexes.clear();
+        shape.getModelVertexes().clear();
         Minecraft mc = Minecraft.getInstance();
         List<Integer> indices = new ArrayList<>();
         if (mc.level == null) return;
@@ -108,8 +108,8 @@ public final class SubmitBlockRenderer implements BlockShapeRenderer {
         for (BlockStateModelPart bakedQuads : parts) {
             for(Direction direction : Direction.values()) {
                 for(BakedQuad bakedQuad : bakedQuads.getQuads(direction)) {
-                    int base = shape.modelVertexes.size();
-                    shape.modelVertexes.addAll(decodeQuad(bakedQuad));
+                    int base = shape.getModelVertexes().size();
+                    shape.getModelVertexes().addAll(decodeQuad(bakedQuad));
                     indices.add(base);
                     indices.add(base + 1);
                     indices.add(base + 2);
@@ -121,7 +121,7 @@ public final class SubmitBlockRenderer implements BlockShapeRenderer {
             }
         }
 
-        shape.indexBuffer = indices.stream().mapToInt(i -> i).toArray();
+        shape.setIndexBuffer(indices.stream().mapToInt(i -> i).toArray());
 
     }
 

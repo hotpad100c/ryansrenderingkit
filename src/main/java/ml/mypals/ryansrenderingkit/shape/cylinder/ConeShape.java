@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.cylinder;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import net.minecraft.world.phys.Vec3;
 
 import java.awt.*;
@@ -9,8 +10,15 @@ import java.util.function.Consumer;
 
 public class ConeShape extends CylinderShape {
 
+    public ConeShape(RenderHint hint, Consumer<CylinderTransformer> transform, CircleAxis circleAxis, Vec3 center, int segments, float radius, float height, Color color, boolean seeThrough) {
+        super(hint, transform, circleAxis, center, segments, radius, height, color, seeThrough);
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
     public ConeShape(RenderingType type, Consumer<CylinderTransformer> transform, CircleAxis circleAxis, Vec3 center, int segments, float radius, float height, Color color, boolean seeThrough) {
-        super(type, transform, circleAxis, center, segments, radius, height, color, seeThrough);
+        this(type.hint(), transform, circleAxis, center, segments, radius, height, color, seeThrough);
+        this.type = type;
     }
 
     private List<Vec3> generateConeVertices(double halfH, int segments, float radius, CircleAxis axis) {
@@ -48,16 +56,16 @@ public class ConeShape extends CylinderShape {
 
     @Override
     protected void generateRawGeometry(boolean lerp) {
-        modelVertexes.clear();
+        getModelVertexes().clear();
         List<Integer> indices = new ArrayList<>();
 
-        float height = ((CylinderTransformer) this.transformer).getHeight(lerp);
-        int segments = ((CylinderTransformer) this.transformer).getSegments(lerp);
-        float radius = ((CylinderTransformer) this.transformer).getRadius(lerp);
+        float height = ((CylinderTransformer) getTransformer()).getHeight(lerp);
+        int segments = ((CylinderTransformer) getTransformer()).getSegments(lerp);
+        float radius = ((CylinderTransformer) getTransformer()).getRadius(lerp);
         double halfH = height / 2.0;
 
         List<Vec3> verts = generateConeVertices(halfH, segments, radius, axis);
-        modelVertexes.addAll(verts);
+        getModelVertexes().addAll(verts);
 
         int apexIndex = segments;
         int baseCenterIndex = segments + 1;
@@ -76,7 +84,7 @@ public class ConeShape extends CylinderShape {
             indices.add(i);
         }
 
-        this.indexBuffer = indices.stream().mapToInt(Integer::intValue).toArray();
+        setIndexBuffer(indices.stream().mapToInt(Integer::intValue).toArray());
     }
 
 }

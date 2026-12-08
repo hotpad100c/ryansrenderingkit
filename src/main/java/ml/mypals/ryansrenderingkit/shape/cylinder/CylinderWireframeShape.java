@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.shape.cylinder;
 
+import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.core.LineLikeShape;
@@ -14,18 +15,27 @@ import java.util.function.Consumer;
 
 public class CylinderWireframeShape extends CylinderShape implements DrawableLine, LineLikeShape {
 
-    public CylinderWireframeShape(RenderingType type, Consumer<CylinderWireframeTransformer> transform,
+    public CylinderWireframeShape(RenderHint hint, Consumer<CylinderWireframeTransformer> transform,
                                   CircleAxis circleAxis, Vec3 center, int segments,
                                   float radius, float height, float lineWidth, Color color, boolean seeThrough) {
-        super(type, seeThrough);
-        this.baseColor = color;
-        this.transformer = new CylinderWireframeTransformer(this, segments, radius, height, lineWidth, center);
-        this.transformFunction = t -> transform.accept((CylinderWireframeTransformer) this.transformer);
+        super(hint, seeThrough);
+        setBaseColor(color);
+        setTransformer(new CylinderWireframeTransformer(this, segments, radius, height, lineWidth, center));
+        setTransformFunction(t -> transform.accept((CylinderWireframeTransformer) getTransformer()));
 
         this.setAxis(circleAxis);
         this.setWorldPosition(center);
 
         syncLastToTarget();
+    }
+
+    /** @deprecated Use the constructor that takes a {@link RenderHint}. */
+    @Deprecated
+    public CylinderWireframeShape(RenderingType type, Consumer<CylinderWireframeTransformer> transform,
+                                  CircleAxis circleAxis, Vec3 center, int segments,
+                                  float radius, float height, float lineWidth, Color color, boolean seeThrough) {
+        this(type.hint(), transform, circleAxis, center, segments, radius, height, lineWidth, color, seeThrough);
+        this.type = type;
     }
 
     @Override
@@ -55,7 +65,7 @@ public class CylinderWireframeShape extends CylinderShape implements DrawableLin
             indices.add(topStart + i);
         }
 
-        this.indexBuffer = indices.stream().mapToInt(Integer::intValue).toArray();
+        setIndexBuffer(indices.stream().mapToInt(Integer::intValue).toArray());
     }
 
     @Override
@@ -64,27 +74,27 @@ public class CylinderWireframeShape extends CylinderShape implements DrawableLin
 
         builder.putColor(this.color);
 
-        for (int i = 0; i < indexBuffer.length; i += 2) {
-            Vec3 a = modelVertexes.get(indexBuffer[i]);
-            Vec3 b = modelVertexes.get(indexBuffer[i + 1]);
+        for (int i = 0; i < getIndexBuffer().length; i += 2) {
+            Vec3 a = getModelVertexes().get(getIndexBuffer()[i]);
+            Vec3 b = getModelVertexes().get(getIndexBuffer()[i + 1]);
             addLineSegment(builder, a, b, getLineWidth(true));
         }
     }
 
     public void forceSetLineWidth(float width) {
         setLineWidth(width);
-        ((CylinderWireframeTransformer) this.transformer).lineModelInfo.widthTransformer.syncLastToTarget();
+        ((CylinderWireframeTransformer) getTransformer()).lineModelInfo.widthTransformer.syncLastToTarget();
         generateRawGeometry(false);
     }
 
     @Override
     public void setLineWidth(float width) {
-        ((CylinderWireframeTransformer) this.transformer).setWidth(width);
+        ((CylinderWireframeTransformer) getTransformer()).setWidth(width);
     }
 
     @Override
     public float getLineWidth(boolean lerp) {
-        return ((CylinderWireframeTransformer) this.transformer).getWidth(lerp);
+        return ((CylinderWireframeTransformer) getTransformer()).getWidth(lerp);
     }
 
     public static class CylinderWireframeTransformer extends CylinderTransformer {

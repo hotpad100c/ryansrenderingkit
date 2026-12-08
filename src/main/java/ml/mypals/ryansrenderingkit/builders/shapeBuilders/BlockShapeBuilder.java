@@ -24,13 +24,15 @@ public class BlockShapeBuilder extends BaseBuilder<BlockShapeBuilder, DefaultTra
     }
 
     /** @deprecated The hint is ignored; use {@link #build()}. */
+    @Override
     @Deprecated
     public BlockShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
+        return build();
     }
 
+    /** @deprecated The type is ignored; use {@link #build()}. */
     @Override
-    @Deprecated(since = "type is ignored, use build() instead")
+    @Deprecated
     public BlockShape build(Shape.RenderingType type) {
         return build();
     }

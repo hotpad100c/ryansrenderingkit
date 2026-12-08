@@ -46,17 +46,22 @@ public class BoxFaceBuilder extends BaseBuilder<BoxFaceBuilder, BoxLikeShape.Box
 
     @Override
     public BoxFaceShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
-    }
-
-    public BoxFaceShape build(Shape.RenderingType type) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
         if (constructionType == BoxShape.BoxConstructionType.CORNERS) {
-            return new BoxFaceShape(type, t, min, max, color, seeThrough, constructionType);
+            return new BoxFaceShape(hint, t, min, max, color, seeThrough, constructionType);
         } else {
-            return new BoxFaceShape(type, t, center, dim, color, seeThrough, constructionType);
+            return new BoxFaceShape(hint, t, center, dim, color, seeThrough, constructionType);
         }
 
+    }
+
+    /** @deprecated Use {@link #build(RenderHint)}. */
+    @Override
+    @Deprecated
+    public BoxFaceShape build(Shape.RenderingType type) {
+        BoxFaceShape shape = build(type.hint());
+        shape.type = type;
+        return shape;
     }
 }

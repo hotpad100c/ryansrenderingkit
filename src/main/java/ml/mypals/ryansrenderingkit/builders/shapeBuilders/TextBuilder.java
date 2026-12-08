@@ -66,13 +66,15 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
     }
 
     /** @deprecated The hint is ignored; use {@link #build()}. */
+    @Override
     @Deprecated
     public TextShape build(RenderHint hint) {
-        return build(hint.toRenderingType());
+        return build();
     }
 
+    /** @deprecated The type is ignored; use {@link #build()}. */
     @Override
-    @Deprecated(since = "type is ignored, use build() instead")
+    @Deprecated
     public TextShape build(Shape.RenderingType type) {
         return build();
     }
@@ -88,7 +90,7 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
         }
 
         return new TextShape(
-                Shape.RenderingType.IMMEDIATE,
+                RenderHint.DYNAMIC,
                 getTransformer(),
                 center,
                 Collections.unmodifiableList(texts),
