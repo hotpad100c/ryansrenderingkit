@@ -3,7 +3,7 @@ package ml.mypals.ryansrenderingkit.era.glstate;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import ml.mypals.ryansrenderingkit.RyansRenderingKit;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.BatchVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.BufferedVertexBuilder;
@@ -45,6 +45,7 @@ public final class GlStateBackend implements Backend {
     private final ItemShapeRenderer itemRenderer = new GlStateItemRenderer();
     private final EntityShapeRenderer entityRenderer = new GlStateEntityRenderer();
     private final TextShapeRenderer textRenderer = new GlStateTextRenderer();
+    private static final BufferUploader UPLOADER = new BufferUploader();
 
     @Override
     public ShapeDebugDrawer shapeDebugDrawer() {
@@ -142,7 +143,8 @@ public final class GlStateBackend implements Backend {
             // vertices are camera-relative, so sort from the origin
             GlStateTriangleSorter.sortBackToFront(bufferBuilder, renderMethod.format(), 0, 0, 0);
         }
-        Tesselator.getInstance().end();
+        bufferBuilder.end();
+        UPLOADER.end(bufferBuilder);
         builder.restoreRendererSystem();
         builder.clearBufferBuilder();
     }
