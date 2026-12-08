@@ -263,3 +263,14 @@ you need more, ask `alm` rather than guessing: `alm guide terms` (what they mean
 `alm guide goal` (the goal prompt: build an app from a description, release by release),
 `alm guide github-release` (publish a GitHub release and install it, when the approver asks),
 `alm guide move-cards` (card files: moving them in beside their tasks).
+
+## Code rules
+
+- Java 8 in every file the 1.14.4–1.16.5 builds compile (the shared code and any era those versions use):
+  they are built with Jabel and `--release 8`. Newer syntax that compiles to Java 8 bytecode is fine:
+  `switch` arrows and expressions, `var`, `instanceof` patterns, text blocks. Do not use `record`,
+  `sealed`/`permits`, or any class or method added to the JDK after Java 8 (`List.of`, `Set.of`,
+  `Map.of`, `List.copyOf`, `Stream.toList()`, `Optional.isEmpty()`, `String.isBlank()`, `strip()`,
+  `repeat()`, …); use a class, `new ArrayList<>(…)`, `Collections.unmodifiableList(…)` or
+  `collect(Collectors.toList())` instead. Code only built for 1.17 and newer (an era or a Stonecutter
+  branch the old versions never compile) may use them.
