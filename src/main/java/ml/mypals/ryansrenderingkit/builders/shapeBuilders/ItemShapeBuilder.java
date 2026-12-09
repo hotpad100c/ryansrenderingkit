@@ -49,11 +49,11 @@ public class ItemShapeBuilder extends BaseBuilder<ItemShapeBuilder, DefaultTrans
     }
 
     public ItemShape build() {
-        return new ItemShape(
+        return withTicker(new ItemShape(
                 getTransformer(),
                 center,
                 itemStack,
                 displayContext,
-                light);
+                light));
     }
 }

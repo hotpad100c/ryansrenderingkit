@@ -49,9 +49,9 @@ public class BoxFaceBuilder extends BaseBuilder<BoxFaceBuilder, BoxLikeShape.Box
         @SuppressWarnings("unchecked")
         var t = getTransformer();
         if (constructionType == BoxShape.BoxConstructionType.CORNERS) {
-            return new BoxFaceShape(hint, t, min, max, color, seeThrough, constructionType);
+            return withTicker(new BoxFaceShape(hint, t, min, max, color, seeThrough, constructionType));
         } else {
-            return new BoxFaceShape(hint, t, center, dim, color, seeThrough, constructionType);
+            return withTicker(new BoxFaceShape(hint, t, center, dim, color, seeThrough, constructionType));
         }
 
     }

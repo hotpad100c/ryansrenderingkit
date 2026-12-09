@@ -69,7 +69,7 @@ public class WireframedBoxBuilder extends BaseBuilder<WireframedBoxBuilder, BoxL
     public WireframedBoxShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new WireframedBoxShape(
+        return withTicker(new WireframedBoxShape(
                 hint, t, min, max,
                 color,
                 edgeColor,
@@ -77,7 +77,7 @@ public class WireframedBoxBuilder extends BaseBuilder<WireframedBoxBuilder, BoxL
                 seeThrough,
                 lineSeeThrough,
                 constructionType
-        );
+        ));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

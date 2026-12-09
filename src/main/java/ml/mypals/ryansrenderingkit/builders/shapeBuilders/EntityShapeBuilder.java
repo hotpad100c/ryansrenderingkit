@@ -37,12 +37,12 @@ public class EntityShapeBuilder extends BaseBuilder<EntityShapeBuilder, DefaultT
     }
 
     public EntityShape build() {
-        return new EntityShape(
+        return withTicker(new EntityShape(
                 getTransformer(),
                 center,
                 entity,
                 light
-        );
+        ));
     }
 
 }

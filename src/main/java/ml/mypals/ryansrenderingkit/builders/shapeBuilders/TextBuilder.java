@@ -89,7 +89,7 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
             textColors = colors;
         }
 
-        return new TextShape(
+        return withTicker(new TextShape(
                 RenderHint.DYNAMIC,
                 getTransformer(),
                 center,
@@ -99,7 +99,7 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
                 seeThrough,
                 shadow,
                 outline
-        );
+        ));
     }
 
 }

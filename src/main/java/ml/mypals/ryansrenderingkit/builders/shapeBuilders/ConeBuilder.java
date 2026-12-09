@@ -36,7 +36,7 @@ public class ConeBuilder extends BaseBuilder<ConeBuilder, CylinderShape.Cylinder
     public ConeShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new ConeShape(hint, t, circleAxis, center, segments, radius, height, color, seeThrough);
+        return withTicker(new ConeShape(hint, t, circleAxis, center, segments, radius, height, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

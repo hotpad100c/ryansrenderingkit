@@ -44,7 +44,7 @@ public class StripLineBuilder extends BaseBuilder<StripLineBuilder, LineLikeShap
         var t = getTransformer();
         StripLineShape stripLineShape = new StripLineShape(hint, t, java.util.Collections.unmodifiableList(new java.util.ArrayList<>(vertexes)), lineWidth, color, seeThrough);
         stripLineShape.setVertexColors(colors);
-        return stripLineShape;
+        return withTicker(stripLineShape);
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

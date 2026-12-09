@@ -29,7 +29,7 @@ public class FaceCircleBuilder extends BaseBuilder<FaceCircleBuilder, FaceCircle
     public FaceCircleShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new FaceCircleShape(hint, t, circleAxis, center, segments, radius, color, seeThrough);
+        return withTicker(new FaceCircleShape(hint, t, circleAxis, center, segments, radius, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

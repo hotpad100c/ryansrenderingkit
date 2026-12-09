@@ -55,10 +55,10 @@ public class BoxWireframeBuilder extends BaseBuilder<BoxWireframeBuilder, BoxLik
     public BoxWireframeShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new BoxWireframeShape(
+        return withTicker(new BoxWireframeShape(
                 hint, t, min, max,
                 color, seeThrough, edgeWidth, constructionType
-        );
+        ));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

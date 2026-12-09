@@ -23,7 +23,7 @@ public class SphereBuilder extends BaseBuilder<SphereBuilder, FaceCircleShape.Fa
     public SphereShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new SphereShape(hint, t, center, segments, radius, color, seeThrough);
+        return withTicker(new SphereShape(hint, t, center, segments, radius, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

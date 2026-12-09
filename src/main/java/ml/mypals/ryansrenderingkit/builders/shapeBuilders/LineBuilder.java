@@ -30,7 +30,7 @@ public class LineBuilder extends BaseBuilder<LineBuilder, TwoPointsLineShape.Two
     public LineShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new LineShape(hint, t, start, end, color, lineWidth, seeThrough);
+        return withTicker(new LineShape(hint, t, start, end, color, lineWidth, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

@@ -9,7 +9,7 @@ public class ConeWireframeBuilder extends CylinderWireframeBuilder {
     public ConeWireframeShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new ConeWireframeShape(hint, t, circleAxis, center, segments, radius, height, width, color, seeThrough);
+        return withTicker(new ConeWireframeShape(hint, t, circleAxis, center, segments, radius, height, width, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

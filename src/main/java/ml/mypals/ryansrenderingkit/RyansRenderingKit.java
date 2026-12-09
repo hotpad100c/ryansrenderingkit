@@ -52,6 +52,9 @@ public class RyansRenderingKit implements ClientModInitializer {
         RENDER_PROFILER.push("syncTransforms");
         ShapeRegistry.syncTransforms();
         RENDER_PROFILER.pop();
+        RENDER_PROFILER.push("tickShapes");
+        ShapeRegistry.tickShapes();
+        RENDER_PROFILER.pop();
     }
 
     public static boolean isEndOfWorldTick() {

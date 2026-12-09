@@ -24,7 +24,7 @@ public class ObjModelOutlineBuilder extends BaseBuilder<ObjModelOutlineBuilder, 
     public ObjModelShapeOutline build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new ObjModelShapeOutline(hint, t, resourceLocation, center, lineWidth, color, seeThrough);
+        return withTicker(new ObjModelShapeOutline(hint, t, resourceLocation, center, lineWidth, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

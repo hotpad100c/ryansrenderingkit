@@ -35,7 +35,7 @@ public class LineCircleBuilder extends BaseBuilder<LineCircleBuilder, LineCircle
     public LineCircleShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new LineCircleShape(hint, t, circleAxis, center, segments, radius, lineWidth, color, seeThrough);
+        return withTicker(new LineCircleShape(hint, t, circleAxis, center, segments, radius, lineWidth, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

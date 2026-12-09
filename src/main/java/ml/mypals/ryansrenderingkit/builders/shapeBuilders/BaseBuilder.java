@@ -12,6 +12,8 @@ public abstract class BaseBuilder<T extends BaseBuilder<T, R>, R> implements Sha
     protected Color color = Color.WHITE;
     protected boolean seeThrough = false;
 
+    private Consumer<Shape> ticker;
+
     private TransformerSupplier<R> transformerSupplier = () -> (t) -> {
     };
 
@@ -50,6 +52,17 @@ public abstract class BaseBuilder<T extends BaseBuilder<T, R>, R> implements Sha
     public T transform(TransformerSupplier<R> supplier) {
         this.transformerSupplier = supplier;
         return self();
+    }
+
+    /** Called once per client tick while the built shape is added; see {@link Shape#setTicker}. */
+    public T ticker(Consumer<Shape> ticker) {
+        this.ticker = ticker;
+        return self();
+    }
+
+    protected <S extends Shape> S withTicker(S shape) {
+        if (ticker != null) shape.setTicker(ticker);
+        return shape;
     }
 
     protected Consumer<R> getTransformer() {

@@ -18,7 +18,7 @@ public class ObjModelBuilder extends BaseBuilder<ObjModelBuilder, DefaultTransfo
     public ObjModelShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new ObjModelShape(hint, t, resourceLocation, center, color, seeThrough);
+        return withTicker(new ObjModelShape(hint, t, resourceLocation, center, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

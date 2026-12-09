@@ -41,7 +41,7 @@ public class CylinderWireframeBuilder extends BaseBuilder<CylinderWireframeBuild
     public CylinderWireframeShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new CylinderWireframeShape(hint, t, circleAxis, center, segments, radius, height, width, color, seeThrough);
+        return withTicker(new CylinderWireframeShape(hint, t, circleAxis, center, segments, radius, height, width, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

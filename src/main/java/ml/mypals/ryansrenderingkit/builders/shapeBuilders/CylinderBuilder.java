@@ -35,7 +35,7 @@ public class CylinderBuilder extends BaseBuilder<CylinderBuilder, CylinderShape.
     public CylinderShape build(RenderHint hint) {
         @SuppressWarnings("unchecked")
         var t = getTransformer();
-        return new CylinderShape(hint, t, circleAxis, center, segments, radius, height, color, seeThrough);
+        return withTicker(new CylinderShape(hint, t, circleAxis, center, segments, radius, height, color, seeThrough));
     }
 
     /** @deprecated Use {@link #build(RenderHint)}. */

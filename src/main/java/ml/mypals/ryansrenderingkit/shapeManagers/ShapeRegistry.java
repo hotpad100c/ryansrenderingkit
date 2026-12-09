@@ -25,9 +25,14 @@ import ml.mypals.ryansrenderingkit.shape.round.SphereShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static ml.mypals.ryansrenderingkit.RyansRenderingKit.LOGGER;
 import static ml.mypals.ryansrenderingkit.utils.Helpers.generateUniqueId;
 
 /**
@@ -43,6 +48,8 @@ public final class ShapeRegistry {
     private static final String SHAPE_ID_PREFIX = "shape";
     private static final String TRANSIENT_ID_PREFIX = "transient_shape";
     private static final Map<Class<? extends Shape>, RenderLayer> LAYERS = new ConcurrentHashMap<>();
+    private static final Map<Identifier, Shape> ADDED = new HashMap<>();
+    private static final Map<Identifier, Shape> TICKING = new LinkedHashMap<>();
 
     private ShapeRegistry() {
     }
@@ -92,6 +99,7 @@ public final class ShapeRegistry {
         requireClientThread();
         shape.setId(identifier);
         route(identifier, shape);
+        track(identifier, shape);
         return new ShapeHandle(identifier, shape);
     }
 
@@ -107,6 +115,7 @@ public final class ShapeRegistry {
         shape.setId(identifier);
         shape.setTransient(true);
         route(identifier, shape);
+        track(identifier, shape);
         return new ShapeHandle(identifier, shape);
     }
 
@@ -125,8 +134,42 @@ public final class ShapeRegistry {
         }
     }
 
+    private static void track(Identifier identifier, Shape shape) {
+        ADDED.put(identifier, shape);
+        if (shape.getTicker() != null) TICKING.put(identifier, shape);
+    }
+
+    /** Called by {@link Shape#setTicker} so an added shape starts or stops being ticked. */
+    public static void tickerChanged(Shape shape) {
+        Identifier id = shape.getId();
+        if (id == null || ADDED.get(id) != shape) return;
+        requireClientThread();
+        if (shape.getTicker() != null) {
+            TICKING.put(id, shape);
+        } else {
+            TICKING.remove(id);
+        }
+    }
+
+    /** Runs the tickers of added shapes in the order they were added; a failing ticker is logged and skipped. */
+    public static void tickShapes() {
+        if (TICKING.isEmpty()) return;
+        requireClientThread();
+        List<Shape> shapes = new ArrayList<>(TICKING.values());
+        for (Shape shape : shapes) {
+            if (TICKING.get(shape.getId()) != shape) continue;
+            try {
+                shape.getTicker().accept(shape);
+            } catch (RuntimeException e) {
+                LOGGER.error("Ticker of shape {} failed", shape.getId(), e);
+            }
+        }
+    }
+
     public static void remove(Identifier identifier) {
         requireClientThread();
+        ADDED.remove(identifier);
+        TICKING.remove(identifier);
         ShapeManagers.managers.forEach(manager -> manager.removeShape(identifier));
         ShapeManagers.emptyManagers.forEach(manager -> manager.removeShape(identifier));
     }
@@ -139,6 +182,8 @@ public final class ShapeRegistry {
 
     public static void removeAll(Identifier root) {
         requireClientThread();
+        ADDED.keySet().removeIf(id -> isUnder(id, root));
+        TICKING.keySet().removeIf(id -> isUnder(id, root));
         ShapeManagers.managers.forEach(manager -> manager.removeShapes(root));
         ShapeManagers.emptyManagers.forEach(manager -> manager.removeShapes(root));
     }

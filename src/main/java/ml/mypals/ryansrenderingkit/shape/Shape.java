@@ -104,6 +104,8 @@ public abstract class Shape {
     @Deprecated
     public Map<String, Object> customData = new HashMap<>();
 
+    private Consumer<Shape> ticker;
+
     public boolean isTransient() {
         return isTemp;
     }
@@ -130,6 +132,20 @@ public abstract class Shape {
 
     public void setTransformFunction(Consumer<DefaultTransformer> transformFunction) {
         this.transformFunction = transformFunction;
+    }
+
+    public Consumer<Shape> getTicker() {
+        return ticker;
+    }
+
+    /**
+     * Runs {@code ticker} at the start of every client world tick while this shape is added, after last tick's
+     * targets became the starting values, so targets it sets are interpolated over the tick; {@code null} stops it.
+     * Shapes without a ticker are not ticked.
+     */
+    public void setTicker(Consumer<Shape> ticker) {
+        this.ticker = ticker;
+        ShapeRegistry.tickerChanged(this);
     }
 
     public Shape getParent() {

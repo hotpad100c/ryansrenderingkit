@@ -38,11 +38,11 @@ public class BlockShapeBuilder extends BaseBuilder<BlockShapeBuilder, DefaultTra
     }
 
     public BlockShape build() {
-        return new BlockShape(
+        return withTicker(new BlockShape(
                 getTransformer(),
                 center,
                 blockState,
-                light);
+                light));
     }
 
 }
