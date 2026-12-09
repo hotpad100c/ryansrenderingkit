@@ -104,8 +104,6 @@ public abstract class Shape {
     @Deprecated
     public Map<String, Object> customData = new HashMap<>();
 
-    private boolean warnedBufferedMutation = false;
-
     public boolean isTransient() {
         return isTemp;
     }
@@ -215,25 +213,31 @@ public abstract class Shape {
         }
     }
 
-    // BUFFERED shapes bake their geometry into a VBO at add-time; a transform change made after
-    // that point has no visible effect until the shape is removed and re-added to force a rebuild.
-    private void warnIfBufferedAndAdded() {
-        if (!warnedBufferedMutation && id != null && type == RenderingType.BUFFERED) {
-            warnedBufferedMutation = true;
-            LOGGER.warn("Shape {} is BUFFERED and already added; transform changes will not be " +
-                    "visible until it is removed and re-added to rebuild its VBO.", id);
+    /**
+     * Redraws this shape and its STATIC children on the next frame, at their target values and in the region they
+     * now fall in. The setters here and in the shape classes do this themselves; call it after changing the
+     * transformer or the model's parameters directly. Only STATIC shapes need it, and calls within a frame cost
+     * one rebuild.
+     */
+    public void refresh() {
+        if (renderHint() == RenderHint.STATIC) {
+            geometryChanged = true;
+            if (id != null) ShapeRegistry.refresh(id);
+        }
+        for (Shape child : children) {
+            child.refresh();
         }
     }
 
-    public void setLocalPosition(Vec3 pos)          { warnIfBufferedAndAdded(); transformer.setShapeLocalPivot(pos); }
-    public void setLocalRotation(Vector3f rot)       { warnIfBufferedAndAdded(); transformer.setShapeLocalRotationDegrees(rot.x(), rot.y(), rot.z()); }
-    public void setLocalScale(Vec3 scale)            { warnIfBufferedAndAdded(); transformer.setShapeLocalScale(scale); }
-    public void setWorldPosition(Vec3 pos)           { warnIfBufferedAndAdded(); transformer.setShapeWorldPivot(pos); }
-    public void setWorldRotation(Vector3f rot)       { warnIfBufferedAndAdded(); transformer.setShapeWorldRotationDegrees(rot.x(), rot.y(), rot.z()); }
-    public void setWorldScale(Vec3 scale)            { warnIfBufferedAndAdded(); transformer.setShapeWorldScale(scale); }
-    public void setRenderPivot(Vec3 pos)             { warnIfBufferedAndAdded(); transformer.setShapeMatrixPivot(pos); }
-    public void setRenderRotation(Vector3f rot)      { warnIfBufferedAndAdded(); transformer.setShapeMatrixRotationDegrees(rot.x(), rot.y(), rot.z()); }
-    public void setRenderScale(Vec3 scale)           { warnIfBufferedAndAdded(); transformer.setShapeMatrixScale(scale); }
+    public void setLocalPosition(Vec3 pos)          { transformer.setShapeLocalPivot(pos); refresh(); }
+    public void setLocalRotation(Vector3f rot)       { transformer.setShapeLocalRotationDegrees(rot.x(), rot.y(), rot.z()); refresh(); }
+    public void setLocalScale(Vec3 scale)            { transformer.setShapeLocalScale(scale); refresh(); }
+    public void setWorldPosition(Vec3 pos)           { transformer.setShapeWorldPivot(pos); refresh(); }
+    public void setWorldRotation(Vector3f rot)       { transformer.setShapeWorldRotationDegrees(rot.x(), rot.y(), rot.z()); refresh(); }
+    public void setWorldScale(Vec3 scale)            { transformer.setShapeWorldScale(scale); refresh(); }
+    public void setRenderPivot(Vec3 pos)             { transformer.setShapeMatrixPivot(pos); refresh(); }
+    public void setRenderRotation(Vector3f rot)      { transformer.setShapeMatrixRotationDegrees(rot.x(), rot.y(), rot.z()); refresh(); }
+    public void setRenderScale(Vec3 scale)           { transformer.setShapeMatrixScale(scale); refresh(); }
 
     public void forceSetLocalPosition(Vec3 pos)     { setLocalPosition(pos);   transformer.local.position.syncLastToTarget(); }
     public void forceSetLocalRotation(Vector3f rot)  { setLocalRotation(rot);   transformer.local.rotation.syncLastToTarget(); }
@@ -250,10 +254,12 @@ public abstract class Shape {
     // Geometry built from interpolated values must be rebuilt once more after the animation settles,
     // because asyncModelInfo() is already false by then.
     private boolean geometryBuiltMidAnimation = false;
+    private boolean geometryChanged = false;
 
     private void refreshGeometryIfNeeded(boolean lerp) {
         boolean animating = transformer.asyncModelInfo();
-        if (animating || geometryBuiltMidAnimation) {
+        if (animating || geometryBuiltMidAnimation || geometryChanged) {
+            geometryChanged = false;
             modelVertexes.clear();
             generateRawGeometry(lerp);
             geometryBuiltMidAnimation = animating && lerp;
@@ -382,10 +388,10 @@ public abstract class Shape {
         }
     }
 
-    public void setBaseColor(Color color) { this.baseColor = color; }
+    public void setBaseColor(Color color) { this.baseColor = color; refresh(); }
     public Color getBaseColor() { return this.baseColor; }
-    public void disable() { this.enabled = false; }
-    public void enable() { this.enabled = true; }
+    public void disable() { this.enabled = false; refresh(); }
+    public void enable() { this.enabled = true; refresh(); }
 
     public void setId(Identifier id) {
         this.id = id;

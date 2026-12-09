@@ -81,7 +81,7 @@ public class BoxShape extends Shape implements BoxLikeShape {
         BoxTransformer bt = (BoxTransformer) getTransformer();
         bt.setShapeWorldPivot(center);
         bt.setDimension(dims);
-
+        refresh();
     }
 
     @Override
@@ -92,7 +92,7 @@ public class BoxShape extends Shape implements BoxLikeShape {
         BoxTransformer bt = (BoxTransformer) getTransformer();
         bt.setShapeWorldPivot(center);
         bt.setDimension(dims);
-
+        refresh();
     }
 
 
@@ -100,7 +100,7 @@ public class BoxShape extends Shape implements BoxLikeShape {
         ((BoxTransformer) getTransformer()).setDimension(
                 new Vec3(Math.abs(dimensions.x), Math.abs(dimensions.y), Math.abs(dimensions.z))
         );
-
+        refresh();
     }
 
     public void setCorners(Vec3 corner1, Vec3 corner2) {
@@ -111,7 +111,7 @@ public class BoxShape extends Shape implements BoxLikeShape {
         BoxTransformer bt = (BoxTransformer) getTransformer();
         bt.setShapeWorldPivot(center);
         bt.setDimension(dims);
-
+        refresh();
     }
 
     public void forceSetMax(Vec3 max) {

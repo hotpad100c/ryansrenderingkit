@@ -48,6 +48,7 @@ public class BoxWireframeShape extends BoxShape implements DrawableLine {
 
     public void setLineWidth(float width) {
         this.edgeWidth = Math.max(0.1f, width);
+        refresh();
     }
 
     @Override

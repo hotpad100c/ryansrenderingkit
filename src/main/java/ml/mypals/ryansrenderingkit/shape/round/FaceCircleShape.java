@@ -92,11 +92,13 @@ public class FaceCircleShape extends Shape implements CircleLikeShape {
     @Override
     public void setRadius(float radius) {
         ((FaceCircleTransformer) getTransformer()).setRadius(radius);
+        refresh();
     }
 
     @Override
     public void setSegments(int segments) {
         ((FaceCircleTransformer) getTransformer()).setSegment(segments);
+        refresh();
     }
 
     public void forceSetRadius(float radius) {

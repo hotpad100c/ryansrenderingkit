@@ -92,6 +92,7 @@ public class LineCircleShape extends Shape implements CircleLikeShape, LineLikeS
     @Override
     public void setRadius(float radius) {
         ((LineCircleTransformer) getTransformer()).setRadius(radius);
+        refresh();
     }
 
     public void forceSetRadius(float radius) {
@@ -115,6 +116,7 @@ public class LineCircleShape extends Shape implements CircleLikeShape, LineLikeS
     @Override
     public void setSegments(int segments) {
         ((LineCircleTransformer) getTransformer()).setSegment(segments);
+        refresh();
     }
 
     @Override
@@ -130,6 +132,7 @@ public class LineCircleShape extends Shape implements CircleLikeShape, LineLikeS
     @Override
     public void setLineWidth(float width) {
         ((LineCircleTransformer) getTransformer()).setWidth(width);
+        refresh();
     }
 
     @Override

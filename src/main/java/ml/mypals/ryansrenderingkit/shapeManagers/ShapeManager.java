@@ -70,6 +70,15 @@ public class ShapeManager {
         bufferedRegions.remove(identifier);
     }
 
+    /** Rebuilds the STATIC shape {@code identifier} at its current place on the next frame; other shapes need no refresh. */
+    public void refreshShape(Identifier identifier) {
+        bufferedRegions.refresh(identifier);
+    }
+
+    BufferedRegions bufferedRegions() {
+        return bufferedRegions;
+    }
+
     public void removeShapes(Identifier root) {
         immediateShapeGroup.removeShapes(root);
         batchShapeGroup.removeShapes(root);

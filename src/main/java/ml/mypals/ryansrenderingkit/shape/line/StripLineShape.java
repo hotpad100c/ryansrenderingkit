@@ -98,6 +98,7 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
     public void setVertexes(List<Vec3> vertexes) {
         this.vertexes = new ArrayList<>(vertexes);
         generateRawGeometry(false);
+        refresh();
     }
 
     @Override
@@ -107,6 +108,7 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
 
     public void setVertexColors(List<Color> colors) {
         this.vertexColors = new ArrayList<>(colors);
+        refresh();
     }
     public List<Color> getVertexColors() {return vertexColors;}
 
@@ -119,6 +121,7 @@ public class StripLineShape extends Shape implements StripLineLikeShape {
     @Override
     public void setLineWidth(float width) {
         ((SimpleLineTransformer) getTransformer()).setWidth(width);
+        refresh();
     }
 
     @Override

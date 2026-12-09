@@ -68,16 +68,19 @@ public class LineShape extends Shape implements TwoPointsLineShape {
     @Override
     public void setStart(Vec3 start) {
         ((TwoPointsLineTransformer) getTransformer()).setStart(start);
+        refresh();
     }
 
     @Override
     public void setEnd(Vec3 end) {
         ((TwoPointsLineTransformer) getTransformer()).setEnd(end);
+        refresh();
     }
 
     @Override
     public void setLineWidth(float width) {
         ((TwoPointsLineTransformer) getTransformer()).setWidth(width);
+        refresh();
     }
 
     @Override

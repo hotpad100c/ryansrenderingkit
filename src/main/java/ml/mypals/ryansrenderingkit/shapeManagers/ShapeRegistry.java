@@ -131,6 +131,12 @@ public final class ShapeRegistry {
         ShapeManagers.emptyManagers.forEach(manager -> manager.removeShape(identifier));
     }
 
+    /** Redraws the STATIC shape {@code identifier} where it now is on the next frame; see {@link Shape#refresh()}. */
+    public static void refresh(Identifier identifier) {
+        requireClientThread();
+        ShapeManagers.managers.forEach(manager -> manager.refreshShape(identifier));
+    }
+
     public static void removeAll(Identifier root) {
         requireClientThread();
         ShapeManagers.managers.forEach(manager -> manager.removeShapes(root));

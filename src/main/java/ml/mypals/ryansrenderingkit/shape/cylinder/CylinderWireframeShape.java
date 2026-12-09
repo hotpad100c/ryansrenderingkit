@@ -90,6 +90,7 @@ public class CylinderWireframeShape extends CylinderShape implements DrawableLin
     @Override
     public void setLineWidth(float width) {
         ((CylinderWireframeTransformer) getTransformer()).setWidth(width);
+        refresh();
     }
 
     @Override

@@ -84,11 +84,13 @@ public class SphereShape extends Shape implements CircleLikeShape, DrawableTrian
     @Override
     public void setRadius(float radius) {
         ((FaceCircleShape.FaceCircleTransformer) getTransformer()).setRadius(radius);
+        refresh();
     }
 
     @Override
     public void setSegments(int segments) {
         ((FaceCircleShape.FaceCircleTransformer) getTransformer()).setSegment(segments);
+        refresh();
     }
 
     @Override

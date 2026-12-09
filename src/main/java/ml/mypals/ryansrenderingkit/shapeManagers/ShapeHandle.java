@@ -21,6 +21,11 @@ public final class ShapeHandle {
         return shape;
     }
 
+    /** See {@link Shape#refresh()}. */
+    public void refresh() {
+        shape.refresh();
+    }
+
     public void remove() {
         shape.discard();
     }

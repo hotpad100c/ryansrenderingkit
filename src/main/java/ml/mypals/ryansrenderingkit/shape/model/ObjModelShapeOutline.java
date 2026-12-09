@@ -54,6 +54,7 @@ public class ObjModelShapeOutline extends ObjModelShape implements LineLikeShape
         if (getTransformer() instanceof SimpleLineTransformer slt) {
             slt.setWidth(width);
         }
+        refresh();
     }
 
     @Override

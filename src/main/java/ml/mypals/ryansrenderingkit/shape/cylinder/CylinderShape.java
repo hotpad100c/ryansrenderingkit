@@ -146,6 +146,7 @@ public class CylinderShape extends Shape implements CircleLikeShape, DrawableTri
     public void setAxis(CircleAxis circleAxis) {
         this.axis = circleAxis;
         generateRawGeometry(true);
+        refresh();
     }
 
     public static class CylinderTransformer extends DefaultTransformer {
@@ -199,15 +200,18 @@ public class CylinderShape extends Shape implements CircleLikeShape, DrawableTri
     @Override
     public void setRadius(float radius) {
         ((CylinderTransformer) getTransformer()).setRadius(radius);
+        refresh();
     }
 
     public void setHeight(float height) {
         ((CylinderTransformer) getTransformer()).setHeight(height);
+        refresh();
     }
 
     @Override
     public void setSegments(int segments) {
         ((CylinderTransformer) getTransformer()).setSegment(segments);
+        refresh();
     }
 
     @Override

@@ -14,8 +14,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.LOGGER;
@@ -76,9 +78,23 @@ final class BufferedRegions {
             return normal.isEmpty() && seeThrough.isEmpty();
         }
 
+        void put(Identifier id, Shape shape) {
+            if (shape.isSeeThrough()) {
+                seeThrough.put(id, shape);
+                seeThroughDirty = true;
+            } else {
+                normal.put(id, shape);
+                normalDirty = true;
+            }
+        }
+
         void remove(Identifier id) {
             if (normal.remove(id) != null) normalDirty = true;
             if (seeThrough.remove(id) != null) seeThroughDirty = true;
+        }
+
+        boolean isDirty() {
+            return normalDirty || seeThroughDirty;
         }
 
         void rebuild() {
@@ -121,6 +137,8 @@ final class BufferedRegions {
     private final RenderMethod renderMethod;
     private final Map<Key, Region> regions = new HashMap<>();
     private final Map<Identifier, Key> regionOf = new HashMap<>();
+    private final Set<Identifier> pendingRefresh = new LinkedHashSet<>();
+    private boolean rebuilding;
 
     BufferedRegions(String managerId, RenderMethod renderMethod) {
         this.managerId = managerId;
@@ -129,19 +147,25 @@ final class BufferedRegions {
 
     void add(Identifier id, Shape shape) {
         remove(id);
-        Key key = Key.of(shape.getTransformer().getWorldPivot());
-        Region region = regions.computeIfAbsent(key, Region::new);
-        if (shape.isSeeThrough()) {
-            region.seeThrough.put(id, shape);
-            region.seeThroughDirty = true;
-        } else {
-            region.normal.put(id, shape);
-            region.normalDirty = true;
-        }
+        Key key = keyOf(shape);
+        regions.computeIfAbsent(key, Region::new).put(id, shape);
         regionOf.put(id, key);
     }
 
+    private static Key keyOf(Shape shape) {
+        return Key.of(shape.getTransformer().getShapeWorldPivot(false));
+    }
+
+    /**
+     * Rebuilds the shape at its current place on the next frame; calls before then add up to one rebuild. Calls made
+     * while drawing into a region (from a transform function) are already part of that rebuild and are ignored.
+     */
+    void refresh(Identifier id) {
+        if (!rebuilding && regionOf.containsKey(id)) pendingRefresh.add(id);
+    }
+
     void remove(Identifier id) {
+        pendingRefresh.remove(id);
         Key key = regionOf.remove(id);
         if (key != null) {
             Region region = regions.get(key);
@@ -158,15 +182,58 @@ final class BufferedRegions {
     }
 
     void rebuildDirty() {
+        applyRefreshes();
+        rebuilding = true;
+        try {
+            for (Region region : regions.values()) {
+                region.rebuild();
+            }
+        } finally {
+            rebuilding = false;
+        }
+    }
+
+    /** Moves refreshed shapes to the region they now fall in, marking old and new regions dirty, and drops empty regions. */
+    void applyRefreshes() {
+        for (Identifier id : pendingRefresh) {
+            Key oldKey = regionOf.get(id);
+            Region oldRegion = regions.get(oldKey);
+            Shape shape = oldRegion.normal.containsKey(id) ? oldRegion.normal.get(id) : oldRegion.seeThrough.get(id);
+            oldRegion.remove(id);
+            Key key = keyOf(shape);
+            regions.computeIfAbsent(key, Region::new).put(id, shape);
+            regionOf.put(id, key);
+        }
+        pendingRefresh.clear();
         Iterator<Region> it = regions.values().iterator();
         while (it.hasNext()) {
             Region region = it.next();
-            region.rebuild();
             if (region.isEmpty()) {
                 region.close();
                 it.remove();
             }
         }
+    }
+
+    int regionCount() {
+        return regions.size();
+    }
+
+    int pendingRefreshCount() {
+        return pendingRefresh.size();
+    }
+
+    int dirtyRegionCount() {
+        int n = 0;
+        for (Region region : regions.values()) {
+            if (region.isDirty()) n++;
+        }
+        return n;
+    }
+
+    boolean isInRegionAt(Identifier id, Vec3 pos) {
+        Key key = regionOf.get(id);
+        return key != null && key.equals(Key.of(pos));
     }
 
     void draw() {
