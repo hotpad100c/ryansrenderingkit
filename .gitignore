@@ -53,3 +53,7 @@ target/
 
 # test runs
 /versions/*/logs/
+
+# agent instructions, kept local
+/AGENTS.md
+/CLAUDE.md
