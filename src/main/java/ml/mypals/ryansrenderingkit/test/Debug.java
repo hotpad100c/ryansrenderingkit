@@ -50,6 +50,7 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.Consumer;
 
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.MOD_ID;
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.RENDER_PROFILER;
@@ -595,9 +596,85 @@ public class Debug {
                     Compat.id(MOD_ID, "test/demo_entity_shape"),
                     entityShape
             );
+            addTickerDemos();
 
             added = true;
         });
+    }
+
+    private static int nextTick(Shape shape) {
+        int tick = shape.getCustomData("ticks", 0) + 1;
+        shape.putCustomData("ticks", tick);
+        return tick;
+    }
+
+    private static double pingPong(int tick, double speed, double length) {
+        double d = (tick * speed) % (2 * length);
+        return d <= length ? d : 2 * length - d;
+    }
+
+    private static Shape tickerBox(double forward, Color color, Consumer<Shape> ticker, RenderHint hint) {
+        return ShapeGenerator.generateBoxFace()
+                .pos(at(0, 0.5, forward))
+                .size(new Vec3(1, 1, 1))
+                .color(color)
+                .construction(BoxShape.BoxConstructionType.CENTER_AND_DIMENSIONS)
+                .ticker(ticker)
+                .build(hint);
+    }
+
+    private static TextShape tickerLabel(double forward, String... lines) {
+        return ShapeGenerator.generateText()
+                .pos(at(-2, 2, forward))
+                .billBoardMode(TextShape.BillBoardMode.ALL)
+                .seeThrough(true)
+                .shadow(true)
+                .texts(lines)
+                .build();
+    }
+
+    // Checks for A03-gear116: each row shows one thing a ticker must get right.
+    private static void addTickerDemos() {
+        double smoothRow = 14;
+        ShapeRegistry.add(Compat.id(MOD_ID, "test/ticker_smooth"), tickerBox(smoothRow, new Color(0, 200, 255, 200),
+                s -> s.setWorldPosition(at(pingPong(nextTick(s), 0.2, 10), 0.5, smoothRow)), RenderHint.DYNAMIC));
+        ShapeRegistry.add(Compat.id(MOD_ID, "test/ticker_smooth_label"), tickerLabel(smoothRow,
+                "§bDYNAMIC + ticker: 0.2 blocks per tick", "should glide smoothly, no stutter"));
+
+        double staticRow = 20;
+        ShapeRegistry.add(Compat.id(MOD_ID, "test/ticker_static"), tickerBox(staticRow, new Color(255, 170, 0, 200),
+                s -> s.setWorldPosition(at(pingPong(nextTick(s), 1, 80), 0.5, staticRow)), RenderHint.STATIC));
+        ShapeRegistry.add(Compat.id(MOD_ID, "test/ticker_static_label"), tickerLabel(staticRow,
+                "§6STATIC + ticker: 1 block per tick over 80 blocks", "jumps each tick; no copy left behind"));
+
+        double stopRow = 26;
+        Identifier stoppingId = Compat.id(MOD_ID, "test/ticker_stopping");
+        Consumer<Shape> move = s -> s.setWorldPosition(at(pingPong(nextTick(s), 0.2, 10), 0.5, stopRow));
+        Shape stopping = tickerBox(stopRow, new Color(120, 255, 120, 200), move, RenderHint.DYNAMIC);
+        ShapeRegistry.add(stoppingId, stopping);
+
+        TextShape stopLabel = tickerLabel(stopRow, "", "");
+        stopLabel.setTicker(label -> {
+            int phase = (nextTick(label) / 60) % 3;
+            if (label.getCustomData("phase", -1) == phase) return;
+            label.putCustomData("phase", phase);
+            TextShape text = (TextShape) label;
+            if (phase == 0) {
+                ShapeRegistry.add(stoppingId, stopping);
+                text.setText(0, "§aticker running");
+                text.setText(1, "moves; after removal it resumes where it vanished");
+            } else if (phase == 1) {
+                stopping.setTicker(null);
+                text.setText(0, "§eticker set to null");
+                text.setText(1, "must stand still");
+            } else {
+                stopping.setTicker(move);
+                ShapeRegistry.remove(stoppingId);
+                text.setText(0, "§cshape removed");
+                text.setText(1, "gone; its ticker must not run");
+            }
+        });
+        ShapeRegistry.add(Compat.id(MOD_ID, "test/ticker_stopping_label"), stopLabel);
     }
 
     private static ArrayList<Vec3> generateSpiral(float centerX, int segments, float radius, float height, float offset) {
