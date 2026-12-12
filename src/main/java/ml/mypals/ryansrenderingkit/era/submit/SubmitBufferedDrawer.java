@@ -15,6 +15,9 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 //? if >=26.2 {
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.commands.RenderPass;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+*///?}
 //?}
 
 import org.joml.Vector3f;
@@ -194,6 +197,7 @@ public final class SubmitBufferedDrawer implements BufferedDrawer {
                  .createRenderPass(()->"RenderPass_"
                  +bufferedRenderMethod.normalRenderType().toString()
                  +this.getClass(),
+                 /*? if >=26.4 {*//*RenderPassLayouts.COLOR_DEPTH,*//*?}*/
                  gpuTextureView,
                  /*? if <26.2 {*//*OptionalInt.empty()*//*?} else {*/Optional.empty()/*?}*/,
                  gpuTextureView2,
@@ -204,22 +208,24 @@ public final class SubmitBufferedDrawer implements BufferedDrawer {
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
             if(owner.isSeeThrough()){
                 //? if >=26.3 {
-                renderPass.setPipeline(RenderSystem.getCompiledPipeline(bufferedRenderMethod.seeThroughType().pipeline()));
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(/*? if >=26.4 {*//*bufferedRenderMethod.seeThroughType().state.pipelineProvider.apply(null), renderPass.activeSubpass()*//*?} else {*/bufferedRenderMethod.seeThroughType().pipeline()/*?}*/));
                 //?} else if >=1.21.11 {
                 /*renderPass.setPipeline(bufferedRenderMethod.seeThroughType().pipeline());
                 *///?}
             }else{
                 //? if >=26.3 {
-                renderPass.setPipeline(RenderSystem.getCompiledPipeline(bufferedRenderMethod.normalRenderType().pipeline()));
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(/*? if >=26.4 {*//*bufferedRenderMethod.normalRenderType().state.pipelineProvider.apply(null), renderPass.activeSubpass()*//*?} else {*/bufferedRenderMethod.normalRenderType().pipeline()/*?}*/));
                 //?} else if >=1.21.11 {
                 /*renderPass.setPipeline(bufferedRenderMethod.normalRenderType().pipeline());
                 *///?}
             }
             renderPass.setVertexBuffer(0, vertexBuffer/*? if >=26.2 {*/.slice()/*?}*/);
+            //? if <26.4 {
             ScissorState scissorState = RenderSystem.getScissorStateForRenderTypeDraws();
             if (scissorState.enabled()) {
                 renderPass.enableScissor(scissorState.x(), scissorState.y(), scissorState.width(), scissorState.height());
             }
+            //?}
 
             RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer
                     = RenderSystem.getSequentialBuffer(bufferedRenderMethod.mode());

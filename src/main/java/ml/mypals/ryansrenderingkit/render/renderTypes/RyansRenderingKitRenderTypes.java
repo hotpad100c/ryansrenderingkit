@@ -18,6 +18,9 @@ import java.util.Optional;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.BindGroupLayouts;
+*///?}
 //? if < 1.21.11 {
 /*import net.minecraft.client.renderer.RenderStateShard;
 import static net.minecraft.client.renderer.RenderStateShard.VIEW_OFFSET_Z_LAYERING;
@@ -37,6 +40,34 @@ import static ml.mypals.ryansrenderingkit.RyansRenderingKit.MOD_ID;
 public class RyansRenderingKitRenderTypes {
 
     //? >= 1.21.5 {
+    //? if >=26.4 {
+    /*private static final RenderPipeline.Snippet DEBUG_FILLED_SNIPPET = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withVertexShader("core/position_color")
+            .withFragmentShader("core/position_color")
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .buildSnippet();
+    private static final RenderPipeline.Snippet LINES_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withVertexShader("core/rendertype_lines")
+            .withFragmentShader("core/rendertype_lines")
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .buildSnippet();
+
+    // 26.4 compiles pipelines on first use; static precompilation closes before this class loads.
+    private static RenderPipeline register(RenderPipeline pipeline) {
+        return pipeline;
+    }
+    *///?} else {
+    private static final RenderPipeline.Snippet DEBUG_FILLED_SNIPPET = RenderPipelines.DEBUG_FILLED_SNIPPET;
+    private static final RenderPipeline.Snippet LINES_SNIPPET = RenderPipelines.LINES_SNIPPET;
+
+    private static RenderPipeline register(RenderPipeline pipeline) {
+        return RenderPipelines.register(pipeline);
+    }
+    //?}
+
     public static final RenderType/*? if <1.21.11 {*//*.CompositeRenderType*//*?}*/ TRIANGLE;
     public static final RenderPipeline TRIANGLE_PIPELINE;
     /** @deprecated misspelled; use {@link #TRIANGLE_PIPELINE}. */
@@ -44,9 +75,8 @@ public class RyansRenderingKitRenderTypes {
     public static final RenderPipeline TRIANGLE_PIPLINE;
     static{
 
-        TRIANGLE_PIPELINE = RenderPipelines
-                .register(RenderPipeline.builder(
-                                RenderPipelines.DEBUG_FILLED_SNIPPET)
+        TRIANGLE_PIPELINE = register(RenderPipeline.builder(
+                                DEBUG_FILLED_SNIPPET)
                         .withLocation(Compat.id(MOD_ID, "pipeline/debug_triangle"))
                         .withCull(false)
                         //? if <26.2 {
@@ -59,7 +89,7 @@ public class RyansRenderingKitRenderTypes {
         TRIANGLE_PIPLINE = TRIANGLE_PIPELINE;
         //? if >=1.21.11 {
         TRIANGLE = RenderType.create("r_triangle",
-                RenderSetup.builder(TRIANGLE_PIPELINE).createRenderSetup());
+                RenderSetup./*? if >=26.4 {*//*nonOitBuilder*//*?} else {*/builder/*?}*/(TRIANGLE_PIPELINE).createRenderSetup());
         //?} else {
         /*TRIANGLE = RenderType.create("r_triangle",
                 1536,
@@ -71,7 +101,7 @@ public class RyansRenderingKitRenderTypes {
     //?}
 
     //? if >= 1.21.5 {
-    private static final RenderPipeline noDepthTriangles = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+    private static final RenderPipeline noDepthTriangles = register(RenderPipeline.builder(DEBUG_FILLED_SNIPPET)
             .withLocation(Compat.id(MOD_ID, "no_depth_quads"))
 
             //?if<26.1{
@@ -94,7 +124,7 @@ public class RyansRenderingKitRenderTypes {
             public static final RenderType SEE_THROUGH_TRIANGLES =
             RenderType.create(
                     "see_through_triangle",
-                    RenderSetup.builder(noDepthTriangles)
+                    RenderSetup./*? if >=26.4 {*//*nonOitBuilder*//*?} else {*/builder/*?}*/(noDepthTriangles)
                             /*? if <26.2 {*//*.sortOnUpload()*//*?}*/.createRenderSetup()
             );
      //?} else {
@@ -111,7 +141,7 @@ public class RyansRenderingKitRenderTypes {
     *///?}
 
 
-    private static final RenderPipeline noDepthLines = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+    private static final RenderPipeline noDepthLines = register(RenderPipeline.builder(LINES_SNIPPET)
             .withLocation(Compat.id(MOD_ID, "no_depth_lines"))
             //? < 26.1{
             /*.withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
@@ -137,7 +167,7 @@ public class RyansRenderingKitRenderTypes {
     public static final RenderType SEE_THROUGH_LINES =
             RenderType.create(
                     "see_through_lines",
-                    RenderSetup.builder(noDepthLines).createRenderSetup()
+                    RenderSetup./*? if >=26.4 {*//*nonOitBuilder*//*?} else {*/builder/*?}*/(noDepthLines).createRenderSetup()
             );
     //?} else {
 
@@ -157,7 +187,7 @@ public class RyansRenderingKitRenderTypes {
     *///?}
 
     //? if >=1.21.11 {
-    private static final RenderPipeline lines = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
+    private static final RenderPipeline lines = register(RenderPipeline.builder(LINES_SNIPPET)
             .withLocation(Compat.id(MOD_ID, "lines"))
             .withCull(false)
             //? if >=26.3 {
@@ -173,7 +203,7 @@ public class RyansRenderingKitRenderTypes {
 
     public static final RenderType LINES =
             RenderType.create("lines",
-                    RenderSetup.builder(lines).setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING).createRenderSetup());
+                    RenderSetup./*? if >=26.4 {*//*nonOitBuilder*//*?} else {*/builder/*?}*/(lines).setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING).createRenderSetup());
     //?}
     //?}
 }

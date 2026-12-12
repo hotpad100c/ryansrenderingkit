@@ -289,7 +289,7 @@ public class Debug {
                                 transformer.setShapeWorldRotationDegrees(0, time * 5, 0);
                                 Shape shape = transformer.getShape();
                                 if (shape.isPlayerLookingAt().hit) {
-                                    if (Minecraft.getInstance().mouseHandler.isLeftPressed()) {
+                                    if (Minecraft.getInstance()./*? if >=26.4 {*//*options.keyAttack.isDown()*//*?} else {*/mouseHandler.isLeftPressed()/*?}*/) {
                                         Player player = Minecraft.getInstance().player;
                                         if (!shape.getCustomData("isHolding", false)) {
                                             shape.putCustomData("isHolding", true);
@@ -759,7 +759,7 @@ public class Debug {
                     }
                     Vec3 toEye = eyePos.subtract(start);
                     double proj = toEye.dot(lineDir) / (lineLength * lineLength);
-                    proj = Mth.clamp(proj, 0.0, 1.0);
+                    proj = Math.max(0.0, Math.min(1.0, proj));
                     Vec3 closestPoint = start.add(lineDir.scale(proj));
                     Vec3 labelOffset = new Vec3(0, 0.3, 0);
                     Vec3 towardsPlayer = eyePos.subtract(closestPoint).normalize().scale(0.15);
@@ -791,7 +791,7 @@ public class Debug {
 
     public static void handleMouseGrab(Player player, Shape shape, DefaultTransformer transformer) {
         Minecraft mc = Minecraft.getInstance();
-        boolean isLeftPressed = mc.mouseHandler.isLeftPressed();
+        boolean isLeftPressed = mc./*? if >=26.4 {*//*options.keyAttack.isDown()*//*?} else {*/mouseHandler.isLeftPressed()/*?}*/;
         boolean wasHolding = shape.getCustomData("isHolding", false);
         boolean isLookingAt = shape.isPlayerLookingAt().hit;
         if (!wasHolding) shape.putCustomData("color", shape.getBaseColor());

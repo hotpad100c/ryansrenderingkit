@@ -61,18 +61,29 @@ stonecutter parameters {
             replace("MeshData.class", "BufferBuilder.class")
         }
 
+        // RenderPipeline and VertexFormat sat in RenderPearl only in 26.3; 26.4 moved them back to Blaze3D.
+        string(eval(current.version, "<26.3") || eval(current.version, ">=26.4")) {
+            replace("com.mojang.renderpearl.api.pipeline.RenderPipeline", "com.mojang.blaze3d.pipeline.RenderPipeline")
+            replace("com.mojang.renderpearl.api.vertex.VertexFormatElement", "com.mojang.blaze3d.vertex.VertexFormatElement")
+            replace("com.mojang.renderpearl.api.vertex.VertexFormat", "com.mojang.blaze3d.vertex.VertexFormat")
+        }
+
+        string(eval(current.version, ">=26.4")) {
+            replace("import net.minecraft.client.renderer.RenderPipelines;", "import net.minecraft.client.renderer.pipeline.RenderPipelines;")
+        }
+        string(eval(current.version, ">=26.4")) {
+            replace("LevelRenderContext", "LevelSubmitContext")
+        }
+
         // 26.3 -> 26.2 RenderPearl API 降级为 Blaze3D
         string(eval(current.version, "<26.3")) {
             // Pipeline & State
             replace("com.mojang.renderpearl.api.pipeline.PrimitiveTopology", "com.mojang.blaze3d.PrimitiveTopology")
             replace("com.mojang.renderpearl.api.pipeline.IndexType", "com.mojang.blaze3d.IndexType")
-            replace("com.mojang.renderpearl.api.pipeline.RenderPipeline", "com.mojang.blaze3d.pipeline.RenderPipeline")
             replace("com.mojang.renderpearl.api.pipeline.DepthStencilState", "com.mojang.blaze3d.pipeline.DepthStencilState")
             replace("com.mojang.renderpearl.api.pipeline.CompareOp", "com.mojang.blaze3d.platform.CompareOp")
 
             // Vertex Formats
-            replace("com.mojang.renderpearl.api.vertex.VertexFormatElement", "com.mojang.blaze3d.vertex.VertexFormatElement")
-            replace("com.mojang.renderpearl.api.vertex.VertexFormat", "com.mojang.blaze3d.vertex.VertexFormat")
 
             // Buffers & Textures
             replace("com.mojang.renderpearl.api.buffers.GpuBufferSlice", "com.mojang.blaze3d.buffers.GpuBufferSlice")

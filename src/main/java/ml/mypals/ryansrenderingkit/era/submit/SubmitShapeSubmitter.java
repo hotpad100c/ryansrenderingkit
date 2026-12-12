@@ -6,6 +6,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.commands.RenderPass;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+*///?}
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.BatchVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.ImmediateVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
@@ -100,6 +103,7 @@ public final class SubmitShapeSubmitter implements ShapeSubmitter {
             RenderTarget renderTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
             try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                     () -> "RyansRenderingKit_BuilderManager",
+                    /*? if >=26.4 {*//*RenderPassLayouts.COLOR_DEPTH,*//*?}*/
                     renderTarget.getColorTextureView(),
                     Optional.empty(),
                     renderTarget.hasDepth() ? renderTarget.getDepthTextureView() : null,

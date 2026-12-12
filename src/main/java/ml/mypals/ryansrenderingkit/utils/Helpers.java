@@ -21,6 +21,9 @@ import net.minecraft.gizmos.SimpleGizmoCollector;
 //? if >=26.2 {
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.RenderPassLayouts;
+*///?}
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import java.util.Optional;
@@ -240,6 +243,7 @@ public class Helpers {
                 assert renderTarget.getColorTextureView() != null;
                 try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                         () -> "RyansRenderingKit_Features",
+                        /*? if >=26.4 {*//*RenderPassLayouts.COLOR_DEPTH,*//*?}*/
                         renderTarget.getColorTextureView(),
                         Optional.empty(),
                         renderTarget.hasDepth() ? renderTarget.getDepthTextureView() : null,

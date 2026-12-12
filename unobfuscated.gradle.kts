@@ -11,7 +11,8 @@ val requiredJava = JavaVersion.VERSION_25
 
 val accesswidener = when {
     stonecutter.eval(minecraft, "<=26.2") -> "26.1.accesswidener"
-    else -> "26.3.accesswidener"
+    stonecutter.eval(minecraft, "<=26.3") -> "26.3.accesswidener"
+    else -> "26.4.accesswidener"
 }
 
 val era = when {
@@ -37,6 +38,26 @@ if (minecraft == "26.2") {
             setUrl("https://libraries.minecraft.net/")
         }
     }
+}
+
+// From 26.4 every org.lwjgl:lwjgl version ends in -mojang, which Loom 1.15's LWJGL upgrade check cannot parse.
+// Mojang's own LWJGL already supports current Java, so that processor is replaced by one that never applies.
+// Fixed in Loom 1.19.7; drop this when upgrading.
+if (stonecutter.eval(minecraft, ">=26.4")) {
+    val loomExt = extensions.getByName("loom") as net.fabricmc.loom.LoomGradleExtension
+    loomExt.libraryProcessors.set(
+        net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager.DEFAULT_LIBRARY_PROCESSORS.map { factory ->
+            net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager.LibraryProcessorFactory { platform, context ->
+                val processor = factory.apply(platform, context)
+                if (processor is net.fabricmc.loom.configuration.providers.minecraft.library.processors.LWJGL3UpgradeLibraryProcessor) {
+                    object : net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor(platform, context) {
+                        override fun getApplicationResult() =
+                            net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor.ApplicationResult.DONT_APPLY
+                    }
+                } else processor
+            }
+        }
+    )
 }
 
 dependencies {

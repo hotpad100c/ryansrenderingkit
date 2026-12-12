@@ -86,7 +86,7 @@ public abstract class MeshDataMixin implements MeshDataExt {
         RENDER_PROFILER.push("sortMesh");
         CompactVectorArray
 
-                compactVectorArray = unpackTriangleCentroids(this.vertexBuffer.byteBuffer(), this.drawState.vertexCount(), this.drawState.format());
+                compactVectorArray = unpackTriangleCentroids(this.vertexBuffer.byteBuffer(), this.drawState.vertexCount(), /*? if >=26.4 {*//*DefaultVertexFormat.POSITION_COLOR*//*?} else {*/this.drawState.format()/*?}*/);
 
         MeshData.SortState sortState = new MeshData.SortState(compactVectorArray, this.drawState.indexType());
         this.indexBuffer = ((BufferBuilderSortableExt) (Object) sortState).ryansrenderingkit$buildSortedIndexBufferTriangles(byteBufferBuilder, vertexSorting);
