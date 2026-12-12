@@ -192,6 +192,12 @@ public final class SubmitBufferedDrawer implements BufferedDrawer {
         GpuTextureView gpuTextureView2 = renderTarget.useDepth ? (RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : renderTarget.getDepthTextureView()) : null;
         *///?}
 
+        // The shared sequential buffer is recreated whenever any draw needs more indices, so a handle cached at build
+        // time can be stale by now; fetch it before the pass opens, since growing it uploads a new buffer.
+        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer
+                = RenderSystem.getSequentialBuffer(bufferedRenderMethod.mode());
+        GpuBuffer drawIndexBuffer = ownsIndexBuffer ? indexBuffer : autoStorageIndexBuffer.getBuffer(indexCount);
+
         try (RenderPass renderPass =
             RenderSystem.getDevice().createCommandEncoder()
                  .createRenderPass(()->"RenderPass_"
@@ -227,10 +233,8 @@ public final class SubmitBufferedDrawer implements BufferedDrawer {
             }
             //?}
 
-            RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer
-                    = RenderSystem.getSequentialBuffer(bufferedRenderMethod.mode());
 
-            renderPass.setIndexBuffer(indexBuffer, autoStorageIndexBuffer.type());
+            renderPass.setIndexBuffer(drawIndexBuffer, autoStorageIndexBuffer.type());
             renderPass.drawIndexed(/*? if <26.2 {*//*0, 0, indexCount, 1*//*?} else {*/indexCount, 1, 0, 0, 0/*?}*/);
 
         }

@@ -102,7 +102,8 @@ public class TextShape extends Shape implements EmptyMesh {
             this.renderMessages = new FormattedCharSequence[contents.size()];
             MutableComponent[] components = this.getMessages();
             for (int i = 0; i < components.length; i++) {
-                this.renderMessages[i] = font.split(components[i], Integer.MAX_VALUE).get(0);
+                List<FormattedCharSequence> lines = font.split(components[i], Integer.MAX_VALUE);
+                this.renderMessages[i] = lines.isEmpty() ? FormattedCharSequence.EMPTY : lines.get(0);
             }
             //?} else {
             /*this.renderMessages = contents.toArray(new String[0]);

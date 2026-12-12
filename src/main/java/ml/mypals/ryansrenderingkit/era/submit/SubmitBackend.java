@@ -360,7 +360,7 @@ public final class SubmitBackend implements Backend {
     public void registerHooks() {
         //? if >=26.2 {
         LevelRenderEvents.COLLECT_SUBMITS.register(this::collectSubmits);
-        LevelRenderEvents.END_MAIN.register(context -> SubmitFrame.drawPendingBuffered());
+        LevelRenderEvents./*? if >=26.4 {*//*AFTER_RENDER_PASS*//*?} else {*/END_MAIN/*?}*/.register(context -> SubmitFrame.drawPendingBuffered());
         //?} else {
         /*LevelRenderEvents.END_MAIN.register(this::renderFromEvent);
         *///?}
