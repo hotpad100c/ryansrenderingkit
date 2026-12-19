@@ -18,6 +18,23 @@
 - Enable `maven-publish` in `build.gradle.kts` and the corresponding code block
   to publish releases to a personal maven repository.
 
+## Use it from JitPack
+Pick the tag for your Minecraft version, `<mod version>-mc<Minecraft version>`:
+```groovy
+repositories {
+    maven { url = "https://jitpack.io" }
+}
+
+dependencies {
+    modImplementation "com.github.hotpad100c:ryansrenderingkit:2.0.0-mc1.21.11"
+    // Minecraft 26.1 and newer: implementation instead of modImplementation
+}
+```
+The first request for a tag makes JitPack build it, which can take several minutes.
+
+To release: set `mod.version`, commit, then run `scripts/jitpack_tags.sh` (every version) or
+`scripts/jitpack_tags.sh 1.21.11 26.3` (only these), and push the tags it prints.
+
 ## Useful links
 - [Stonecutter beginner's guide](https://stonecutter.kikugie.dev/wiki/start/): *spoiler: you* ***need*** *to understand how it works!*
 - [Fabric Discord server](https://discord.gg/v6v4pMv): for mod development help.

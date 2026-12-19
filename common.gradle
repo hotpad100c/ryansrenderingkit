@@ -86,6 +86,8 @@ tasks.named("processResources") {
     otherEras.each { exclude("ryansrenderingkit.${it}.mixins.json") }
 }
 
+def modrinthToken = (findProperty("modrinthToken") ?: "").toString()
+
 // Publishes builds to Modrinth with changelog from the CHANGELOG.md file
 publishMods {
     displayName = "${property("mod.name")} ${property("mod.version")} for ${property("mod.mc_title")}"
@@ -95,11 +97,11 @@ publishMods {
     type = STABLE
     modLoaders.add("fabric")
 
-    dryRun = property("modrinthToken").toString() == ""
+    dryRun = modrinthToken == ""
 
     modrinth {
         projectId = "CdJaAf0y"
-        accessToken = property("modrinthToken").toString()
+        accessToken = modrinthToken
         minecraftVersions.addAll(property("mod.mc_targets").toString().split(' '))
         requires("fabric-api")
     }
@@ -107,12 +109,20 @@ publishMods {
 
 mavenPublishing {
     publishToMavenCentral()
-    signAllPublications()
-    coordinates(
-        "io.github.hotpad100c",
-        "ryansrenderingkit",
-        project.version.toString()
-    )
+    if (System.getenv("JITPACK") == "true") {
+        coordinates(
+            System.getenv("GROUP"),
+            System.getenv("ARTIFACT"),
+            System.getenv("VERSION")
+        )
+    } else {
+        signAllPublications()
+        coordinates(
+            "io.github.hotpad100c",
+            "ryansrenderingkit",
+            project.version.toString()
+        )
+    }
     pom {
         name.set("Ryans Rendering Kit")
         description.set("A Fabric rendering utility library for Minecraft mods.")
