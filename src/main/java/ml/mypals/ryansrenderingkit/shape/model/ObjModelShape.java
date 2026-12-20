@@ -12,6 +12,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.awt.*;
 import java.io.BufferedReader;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -95,12 +96,23 @@ public class ObjModelShape extends Shape {
         public final ArrayList<int[]> faces = new ArrayList<>();
     }
 
+    private static InputStream open(ResourceManager manager, Identifier location) throws IOException {
+        try {
+            Optional<InputStream> resource = Era.BACKEND.openResource(manager, location);
+            if (resource.isPresent()) return resource.get();
+        } catch (FileNotFoundException ignored) {
+        }
+        // Without Fabric API, assets inside mod jars are not in the resource manager.
+        String path = "/assets/" + location.getNamespace() + "/" + location.getPath();
+        InputStream bundled = ObjModelShape.class.getResourceAsStream(path);
+        if (bundled == null) throw new FileNotFoundException(location.toString());
+        return bundled;
+    }
+
     public void loadOBJ(Identifier location) throws IOException {
         ResourceManager manager = Minecraft.getInstance().getResourceManager();
-        Optional<InputStream> optional = Era.BACKEND.openResource(manager, location);
-        if (!optional.isPresent()) return;
 
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(optional.get()))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(open(manager, location)))) {
             SimpleOBJModel m = new SimpleOBJModel();
             String line;
             while ((line = reader.readLine()) != null) {
