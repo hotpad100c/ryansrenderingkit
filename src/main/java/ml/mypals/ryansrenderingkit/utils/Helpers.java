@@ -38,15 +38,16 @@ import org.joml.Vector3f;
 
 import java.awt.*;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.MOD_ID;
 
 public class Helpers {
+    private static final AtomicLong ID_COUNTER = new AtomicLong();
+
     public static Identifier generateUniqueId(String prefix) {
         long timestamp = System.currentTimeMillis();
-        int randomNum = ThreadLocalRandom.current().nextInt(10000);
-        return Compat.id(MOD_ID, prefix.toLowerCase() + "_" + timestamp + "_" + randomNum);
+        return Compat.id(MOD_ID, prefix.toLowerCase() + "_" + timestamp + "_" + ID_COUNTER.incrementAndGet());
     }
 
     public static Vec3 max(Vec3 a, Vec3 b) {

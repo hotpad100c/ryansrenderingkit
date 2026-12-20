@@ -12,7 +12,15 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import java.util.function.Consumer;
 
 public class BatchVertexBuilder extends VertexBuilder {
+    //? if <1.21.11 {
+    /*private static final boolean GLOBAL_LINE_WIDTH = true;
+    *///?} else {
+    private static final boolean GLOBAL_LINE_WIDTH = false;
+    //?}
     private boolean isBuilding = false;
+    private RenderMethod batchMethod;
+    private float batchLineWidth = Float.NaN;
+    private int batchLineVertices = 0;
 
     public BatchVertexBuilder(Matrix4f modelViewMatrix, boolean seeThrough) {
         super(modelViewMatrix, seeThrough);
@@ -22,6 +30,24 @@ public class BatchVertexBuilder extends VertexBuilder {
         begin(renderMethod);
         Era.BACKEND.prepareBatch(renderMethod);
         isBuilding = true;
+        batchMethod = renderMethod;
+        batchLineWidth = Float.NaN;
+        batchLineVertices = 0;
+    }
+
+    @Override
+    protected void beforeLineVertex(float width) {
+        if (!GLOBAL_LINE_WIDTH || !isBuilding || width == batchLineWidth) {
+            batchLineVertices++;
+            return;
+        }
+        if (batchLineVertices > 0) {
+            RenderMethod method = batchMethod;
+            drawBatch(method);
+            beginBatch(method);
+        }
+        batchLineWidth = width;
+        batchLineVertices++;
     }
 
     public void push(Consumer<BatchVertexBuilder> builder) {
@@ -43,6 +69,9 @@ public class BatchVertexBuilder extends VertexBuilder {
     }
 
     public void drawBatch(RenderMethod renderMethod) {
+        if (GLOBAL_LINE_WIDTH && !Float.isNaN(batchLineWidth)) {
+            Era.BACKEND.applyLineWidth(batchLineWidth);
+        }
         if (Era.BACKEND.flushBatch(this, renderMethod)) {
             isBuilding = false;
         }

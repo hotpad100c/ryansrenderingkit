@@ -108,11 +108,15 @@ public abstract class VertexBuilder {
 
     private void emit(float x, float y, float z, float r, float g, float b, float a,
                       float nx, float ny, float nz, float width) {
+        beforeLineVertex(width);
         sink().vertex(positionMatrix, x, y, z)
                 .color(r, g, b, a)
                 .normal(nx, ny, nz)
                 .lineWidth(width)
                 .endVertex();
+    }
+
+    protected void beforeLineVertex(float width) {
     }
 
     private static float alpha(int argb) { return ((argb >> 24) & 0xFF) / 255f; }
