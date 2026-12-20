@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.TextComponent;
 //? if >=1.16 {
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.FormattedCharSequence;
 //?} else {
 /*import net.minecraft.network.chat.Component;
@@ -48,14 +49,13 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
         float yOffset = -totalHeight / 2f;
         /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
-            String text = shape.contents.get(i);
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
-            float x = -font.width(text) / 2f;
+            float x = -font.width(renderMessages[i]) / 2f;
             float y = yOffset;
             if (shape.outline) {
                 drawOutlined(font, renderMessages[i], x, y, color.getRGB(), multiplyRGB(color.getRGB(), 0.8f), matrix, bufferSource);
             } else {
-                font.drawInBatch(text, x, y, color.getRGB(), shape.shadow, matrix, bufferSource,
+                font.drawInBatch(renderMessages[i], x, y, color.getRGB(), shape.shadow, matrix, bufferSource,
                         shape.isSeeThrough(), shape.backgroundColor.getRGB(), Compat.FULL_BRIGHT);
             }
             yOffset += lineHeights[i];
@@ -65,10 +65,17 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
     // Font.drawInBatch8xOutline arrived in 1.17; this draws the same eight offset copies under the text.
     private static void drawOutlined(Font font, /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/ text, float x, float y, int color, int outlineColor,
                                      Matrix4f matrix, MultiBufferSource bufferSource) {
+        //? if >=1.16 {
+        TextColor styleColor = TextColor.fromRgb(outlineColor & 0xFFFFFF);
+        FormattedCharSequence outlineText = sink -> text.accept((index, style, codePoint) ->
+                sink.accept(index, style.withColor(styleColor), codePoint));
+        //?} else {
+        /*String outlineText = text.replaceAll("\u00a7[0-9a-fA-F]", "\u00a7r");
+        *///?}
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
                 if (dx == 0 && dy == 0) continue;
-                font.drawInBatch(text, x + dx, y + dy, outlineColor, false, matrix, bufferSource, false, 0, Compat.FULL_BRIGHT);
+                font.drawInBatch(outlineText, x + dx, y + dy, outlineColor, false, matrix, bufferSource, false, 0, Compat.FULL_BRIGHT);
             }
         }
         Matrix4f front = matrix.copy();

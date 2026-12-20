@@ -73,10 +73,9 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
 
         FormattedCharSequence[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
-            String text = shape.contents.get(i);
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
 
-            float x = -font.width(text) / 2f;
+            float x = -font.width(renderMessages[i]) / 2f;
             float y = yOffset;
             if (shape.outline) {
                 //? if >=26.2 {
@@ -105,7 +104,7 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
                 );
                 //?} else if >1.18.2 {
                 /*font.drawInBatch(
-                        text,
+                        renderMessages[i],
                         x, y,
                         color.getRGB(),
                         shape.shadow,

@@ -41,8 +41,9 @@ public final class GlStateTextRenderer implements TextShapeRenderer {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
         float yOffset = -totalHeight / 2f;
+        String[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
-            String text = shape.contents.get(i);
+            String text = renderMessages[i];
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
             float x = -font.width(text) / 2f;
             if (shape.backgroundColor.getAlpha() > 0) {
@@ -66,10 +67,11 @@ public final class GlStateTextRenderer implements TextShapeRenderer {
 
     // Font in 1.14 has no outline drawing; this draws the eight offset copies under the text, like 1.16.
     private static void drawOutlined(Font font, String text, float x, float y, int color, int outlineColor) {
+        String outlineText = text.replaceAll("\u00a7[0-9a-fA-F]", "\u00a7r");
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
                 if (dx == 0 && dy == 0) continue;
-                font.draw(text, x + dx, y + dy, outlineColor);
+                font.draw(outlineText, x + dx, y + dy, outlineColor);
             }
         }
         GlStateManager.translatef(0, 0, -0.001F);

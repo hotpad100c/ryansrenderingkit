@@ -1,5 +1,6 @@
 package ml.mypals.ryansrenderingkit.test;
 
+import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shapeManagers.ShapeRegistry;
 import ml.mypals.ryansrenderingkit.utils.Compat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -20,6 +21,7 @@ import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransforme
 //? if >1.18.2 {
 import net.minecraft.world.item.ItemDisplayContext;
 //?}
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
@@ -493,6 +495,8 @@ public class Debug {
                         .outline(true)
                         .texts("§b§l!TEST!", "§e你好", "§aAWA", "§dBillBoardMode.ALL")
                         .textColors(Color.CYAN, Color.YELLOW, Color.GREEN, Color.MAGENTA)
+                        .addText(Era.BACKEND.textRenderer().literal("Component: ")
+                                .append(Era.BACKEND.textRenderer().literal("styled").withStyle(ChatFormatting.RED, ChatFormatting.BOLD, ChatFormatting.UNDERLINE)))
 
                         .transform(t -> t.setShapeMatrixPivot(
                                 new Vec3(0, Math.sin(Minecraft.getInstance().level.getGameTime() * 0.05) * 0.3, 0)

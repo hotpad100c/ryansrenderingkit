@@ -4,15 +4,19 @@ import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.TextShape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
+import net.minecraft.network.chat.Component;
 
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
     private List<String> texts = new ArrayList<>();
+    private final Map<Integer, Component> styledTexts = new HashMap<>();
     private List<Color> textColors = new ArrayList<>();
     private TextShape.BillBoardMode billBoardMode = TextShape.BillBoardMode.FIXED;
     private boolean shadow = true;
@@ -21,12 +25,33 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
 
     public TextBuilder texts(List<String> texts) {
         this.texts = new ArrayList<>(texts);
+        this.styledTexts.clear();
         return this;
     }
 
     public TextBuilder texts(String... texts) {
-        this.texts = Arrays.asList(texts);
+        return texts(Arrays.asList(texts));
+    }
+
+    public TextBuilder texts(Component... texts) {
+        return components(Arrays.asList(texts));
+    }
+
+    public TextBuilder components(List<? extends Component> texts) {
+        texts(Collections.emptyList());
+        texts.forEach(this::addText);
         return this;
+    }
+
+    /** The component's own color wins over the line color. */
+    public TextBuilder addText(Component text) {
+        this.styledTexts.put(this.texts.size(), text);
+        return addText(text.getString());
+    }
+
+    public TextBuilder addText(Component text, Color color) {
+        this.styledTexts.put(this.texts.size(), text);
+        return addText(text.getString(), color);
     }
 
     public TextBuilder addText(String text) {
@@ -35,6 +60,7 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
     }
 
     public TextBuilder addText(String text, Color color) {
+        while (this.textColors.size() < this.texts.size()) this.textColors.add(Color.WHITE);
         this.texts.add(text);
         this.textColors.add(color);
         return this;
@@ -46,7 +72,7 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
     }
 
     public TextBuilder textColors(Color... colors) {
-        this.textColors = Arrays.asList(colors);
+        this.textColors = new ArrayList<>(Arrays.asList(colors));
         return this;
     }
 
@@ -89,7 +115,7 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
             textColors = colors;
         }
 
-        return withTicker(new TextShape(
+        TextShape shape = new TextShape(
                 RenderHint.DYNAMIC,
                 getTransformer(),
                 center,
@@ -99,7 +125,9 @@ public class TextBuilder extends BaseBuilder<TextBuilder, DefaultTransformer> {
                 seeThrough,
                 shadow,
                 outline
-        ));
+        );
+        styledTexts.forEach(shape::setText);
+        return withTicker(shape);
     }
 
 }

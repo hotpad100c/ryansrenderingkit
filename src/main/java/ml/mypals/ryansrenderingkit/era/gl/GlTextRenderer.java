@@ -61,10 +61,9 @@ public final class GlTextRenderer implements TextShapeRenderer {
 
         FormattedCharSequence[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
-            String text = shape.contents.get(i);
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
 
-            float x = -font.width(text) / 2f;
+            float x = -font.width(renderMessages[i]) / 2f;
             float y = yOffset;
             if (shape.outline) {
                 font.drawInBatch8xOutline(renderMessages[i], x, y,
@@ -75,7 +74,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
             } else {
                 //? if >1.18.2 {
                 /*font.drawInBatch(
-                        text,
+                        renderMessages[i],
                         x, y,
                         color.getRGB(),
                         shape.shadow,
@@ -87,7 +86,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
                 );
                 *///?} else {
                 /*font.drawInBatch(
-                        text,
+                        renderMessages[i],
                         x, y,
                         color.getRGB(),
                         shape.shadow,
@@ -95,8 +94,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         bufferSource,
                         shape.isSeeThrough(),
                         shape.backgroundColor.getRGB(),
-                        Compat.FULL_BRIGHT,
-                        false
+                        Compat.FULL_BRIGHT
                 );
                 *///?}
             }

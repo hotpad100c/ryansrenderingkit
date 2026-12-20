@@ -7,20 +7,19 @@ import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.shape.Shape;
 import ml.mypals.ryansrenderingkit.shape.basics.tags.EmptyMesh;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 //? if >=1.16 {
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-//?} else {
-/*import net.minecraft.network.chat.Component;
-*///?}
+//?}
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 public class TextShape extends Shape implements EmptyMesh {
@@ -34,6 +33,9 @@ public class TextShape extends Shape implements EmptyMesh {
     public BillBoardMode billBoardMode = BillBoardMode.ALL;
     @Nullable
     private /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[] renderMessages;
+    private List<String> renderedContents = new ArrayList<>();
+    // Keyed by the String instance in contents, so a line keeps its style when callers edit that public list.
+    private final Map<String, Component> styledLines = new IdentityHashMap<>();
 
 
     public enum BillBoardMode {
@@ -95,19 +97,13 @@ public class TextShape extends Shape implements EmptyMesh {
     }
 
     public /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[] getRenderMessages() {
-        if (this.renderMessages == null || this.renderMessages.length != contents.size()) {
-            //? if >=1.16 {
-            Minecraft mc = Minecraft.getInstance();
-            Font font = mc.font;
-            this.renderMessages = new FormattedCharSequence[contents.size()];
-            MutableComponent[] components = this.getMessages();
+        if (this.renderMessages == null || !this.renderedContents.equals(contents)) {
+            Component[] components = this.getMessages();
+            this.renderMessages = new /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[components.length];
             for (int i = 0; i < components.length; i++) {
-                List<FormattedCharSequence> lines = font.split(components[i], Integer.MAX_VALUE);
-                this.renderMessages[i] = lines.isEmpty() ? FormattedCharSequence.EMPTY : lines.get(0);
+                this.renderMessages[i] = components[i]./*? if >=1.16 {*/getVisualOrderText()/*?} else {*//*getColoredString()*//*?}*/;
             }
-            //?} else {
-            /*this.renderMessages = contents.toArray(new String[0]);
-            *///?}
+            this.renderedContents = new ArrayList<>(contents);
         }
 
         return this.renderMessages;
@@ -116,7 +112,10 @@ public class TextShape extends Shape implements EmptyMesh {
     public /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/[] getMessages() {
         /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/[] components = new /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/[contents.size()];
         for (int i = 0; i < contents.size(); i++) {
-            components[i] = Era.BACKEND.textRenderer().literal(contents.get(i));
+            Component styled = styledLines.get(contents.get(i));
+            components[i] = styled == null
+                    ? Era.BACKEND.textRenderer().literal(contents.get(i))
+                    : styled/*? if >=1.16 {*/.copy()/*?}*/;
         }
         return components;
     }
@@ -135,8 +134,17 @@ public class TextShape extends Shape implements EmptyMesh {
     /** Lines are numbered from 0, like {@link #setColor}. */
     public void setText(int line, String text) {
         if (line >= 0 && line < contents.size()) {
-            contents.set(line, text);
+            styledLines.remove(contents.set(line, text));
             renderMessages = null;
+        }
+    }
+
+    /** Draws the line with the component's own style; {@link #setColor} applies where it sets no color. */
+    public void setText(int line, Component text) {
+        if (line >= 0 && line < contents.size()) {
+            String plain = new String(text.getString());
+            setText(line, plain);
+            styledLines.put(plain, text);
         }
     }
 

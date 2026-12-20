@@ -62,10 +62,9 @@ public final class MeshDataTextRenderer implements TextShapeRenderer {
 
         FormattedCharSequence[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
-            String text = shape.contents.get(i);
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
 
-            float x = -font.width(text) / 2f;
+            float x = -font.width(renderMessages[i]) / 2f;
             float y = yOffset;
             if (shape.outline) {
                 font.drawInBatch8xOutline(renderMessages[i], x, y,
@@ -75,7 +74,7 @@ public final class MeshDataTextRenderer implements TextShapeRenderer {
                         bufferSource, LightCoordsUtil.FULL_BRIGHT);
             } else {
                 font.drawInBatch(
-                        text,
+                        renderMessages[i],
                         x, y,
                         color.getRGB(),
                         shape.shadow,
