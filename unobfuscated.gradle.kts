@@ -25,8 +25,6 @@ val era = when {
 extra["era"] = era
 extra["requiredJava"] = requiredJava
 extra["accesswidener"] = accesswidener
-extra["renderingApi"] = "fabric-rendering-v1"
-extra["commandApi"] = "fabric-command-api-v2"
 apply(from = rootProject.file("common.gradle"))
 
 // 26.2's version manifest lists org.lwjgl:lwjgl only with natives classifiers, so Loom 1.15 takes its LWJGL for an
@@ -61,17 +59,13 @@ if (stonecutter.eval(minecraft, ">=26.4")) {
 }
 
 dependencies {
-    /**
-     * Fetches only the required Fabric API modules to not waste time downloading all of them for each version.
-     * @see <a href="https://github.com/FabricMC/fabric">List of Fabric API modules</a>
-     */
-    fun fapi(vararg modules: String) {
-        for (it in modules) implementation(fabricApi.module(it, property("deps.fabric_api") as String))
-    }
-
     minecraft("com.mojang:minecraft:${property("minecraft")}")
     implementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-    fapi("fabric-lifecycle-events-v1","fabric-rendering-v1", "fabric-resource-loader-v0", "fabric-content-registries-v0", "fabric-command-api-v2")
+    // Fabric API is optional for players: only the debug commands use it, and only when it is installed.
+    fabricApi.module("fabric-command-api-v2", property("deps.fabric_api") as String).let {
+        compileOnly(it)
+        localRuntime(it)
+    }
 }
 
 loom {

@@ -4,14 +4,12 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.BufferUploader;
-import ml.mypals.ryansrenderingkit.RyansRenderingKit;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.BatchVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.BufferedVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.ImmediateVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.compat.BufferSlot;
 import ml.mypals.ryansrenderingkit.compat.ConsumerVertexSink;
-import ml.mypals.ryansrenderingkit.era.glstate.command.LegacyCommands;
 import ml.mypals.ryansrenderingkit.render.RenderMethod;
 import ml.mypals.ryansrenderingkit.render.backend.Backend;
 import ml.mypals.ryansrenderingkit.render.backend.BlockShapeRenderer;
@@ -23,7 +21,6 @@ import ml.mypals.ryansrenderingkit.render.backend.ShapeDebugDrawer;
 import ml.mypals.ryansrenderingkit.render.backend.ShapeSubmitter;
 import ml.mypals.ryansrenderingkit.render.backend.TextShapeRenderer;
 import ml.mypals.ryansrenderingkit.shape.Shape;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -36,7 +33,6 @@ import java.io.InputStream;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import static ml.mypals.ryansrenderingkit.test.Debug.registerDebugCommands;
 
 // 1.14: no PoseStack or RenderSystem; the camera rotation lives in the GL model-view matrix and state goes through GlStateManager.
 public final class GlStateBackend implements Backend {
@@ -176,18 +172,6 @@ public final class GlStateBackend implements Backend {
     @Override
     public Vec3 cameraPosition(Camera camera) {
         return camera.getPosition();
-    }
-
-    @Override
-    public void registerHooks() {
-        ClientTickEvents.END_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickEnd(c.getGameTime()));
-        ClientTickEvents.START_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickStart());
-        registerDebugCommands(LegacyCommands.DISPATCHER);
-    }
-
-    @Override
-    public void renderFromEvent(Object context) {
-        throw new UnsupportedOperationException("1.14 renders from LevelRendererMixin");
     }
 
     @Override

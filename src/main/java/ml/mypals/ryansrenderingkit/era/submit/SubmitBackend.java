@@ -26,8 +26,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import ml.mypals.ryansrenderingkit.RyansRenderingKit;
-import ml.mypals.ryansrenderingkit.render.MainRender;
 //? >= 26.2 {
 import ml.mypals.ryansrenderingkit.builderManager.BuilderManagers;
 //?}
@@ -35,13 +33,6 @@ import ml.mypals.ryansrenderingkit.builderManager.BuilderManagers;
 /*import org.lwjgl.opengl.GL11;
 *///?}
 
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-
-import static ml.mypals.ryansrenderingkit.test.Debug.registerDebugCommands;
 
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.resources.Identifier;
@@ -354,44 +345,6 @@ public final class SubmitBackend implements Backend {
     @Override
     public Vec3 cameraPosition(Camera camera) {
         return camera .position();
-    }
-
-    @Override
-    public void registerHooks() {
-        //? if >=26.2 {
-        LevelRenderEvents.COLLECT_SUBMITS.register(this::collectSubmits);
-        LevelRenderEvents./*? if >=26.4 {*//*AFTER_RENDER_PASS*//*?} else {*/END_MAIN/*?}*/.register(context -> SubmitFrame.drawPendingBuffered());
-        //?} else {
-        /*LevelRenderEvents.END_MAIN.register(this::renderFromEvent);
-        *///?}
-
-        ClientTickEvents.END_LEVEL_TICK.register(c -> RyansRenderingKit.onLevelTickEnd(c.getGameTime()));
-        ClientTickEvents.START_LEVEL_TICK.register(c -> RyansRenderingKit.onLevelTickStart());
-
-        ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) ->
-                        registerDebugCommands(dispatcher)
-        );
-    }
-
-    //? if >=26.2 {
-    private void collectSubmits(LevelRenderContext context) {
-        SubmitFrame.begin(context.submitNodeCollector());
-        try {
-            renderFromEvent(context);
-        } finally {
-            SubmitFrame.end();
-        }
-    }
-    //?}
-
-    @Override
-    public void renderFromEvent(Object context) {
-        LevelRenderContext ctx = (LevelRenderContext) context;
-        MainRender.render(
-                ctx.poseStack(), ctx.gameRenderer().mainCamera(),
-                Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true)
-        );
     }
 
     @Override

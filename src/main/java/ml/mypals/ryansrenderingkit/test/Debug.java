@@ -3,9 +3,6 @@ package ml.mypals.ryansrenderingkit.test;
 import ml.mypals.ryansrenderingkit.shapeManagers.ShapeRegistry;
 import ml.mypals.ryansrenderingkit.utils.Compat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import ml.mypals.ryansrenderingkit.era.Era;
 import ml.mypals.ryansrenderingkit.builders.shapeBuilders.ShapeGenerator;
 import ml.mypals.ryansrenderingkit.shape.RenderHint;
 import ml.mypals.ryansrenderingkit.shape.Shape;
@@ -21,17 +18,8 @@ import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.ItemShape;
 import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.TextShape;
 import ml.mypals.ryansrenderingkit.transform.shapeTransformers.DefaultTransformer;
 //? if >1.18.2 {
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.world.item.ItemDisplayContext;
-//?} else if >=1.16 {
-/*import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
-*///?} else if >=1.15 {
-/*import ml.mypals.ryansrenderingkit.era.legacy.command.LegacyCommandSource;
-*///?} else {
-/*import ml.mypals.ryansrenderingkit.era.glstate.command.LegacyCommandSource;
-*///?}
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+//?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
@@ -43,6 +31,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -53,7 +42,6 @@ import java.util.Random;
 import java.util.function.Consumer;
 
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.MOD_ID;
-import static ml.mypals.ryansrenderingkit.RyansRenderingKit.RENDER_PROFILER;
 
 public class Debug {
     public static boolean added = true;
@@ -100,43 +88,7 @@ public class Debug {
         return new Vec3(Math.max(a.x, b.x), Math.max(a.y, b.y), Math.max(a.z, b.z));
     }
 
-    private static LiteralArgumentBuilder</*? if >=1.16 {*/FabricClientCommandSource/*?} else {*//*LegacyCommandSource*//*?}*/> literal(String name) {
-        return LiteralArgumentBuilder.literal(name);
-    }
-
-    public static void registerDebugCommands(CommandDispatcher</*? if >=1.16 {*/FabricClientCommandSource/*?} else {*//*LegacyCommandSource*//*?}*/> dispatcher) {
-
-        var root = literal("ryansRenderingKit_DEBUG")
-                .then(literal("toggle")
-                        .executes(ctx -> {
-                            boolean newValue = toggleDebugMode();
-                            ctx.getSource().sendFeedback(
-                                    Era.BACKEND.textRenderer().literal("Ryan's Rendering Kit Debug Mode: " + (newValue ?
-                                            "§aENABLED"
-                                            : "§cDISABLED")));
-                            return 1;
-                        })
-                ).then(literal("profile")
-                        .executes(ctx -> {
-                            RENDER_PROFILER.print();
-                            RENDER_PROFILER.reset();
-                            ctx.getSource().sendFeedback(
-                                    Era.BACKEND.textRenderer().literal("Ryan's Rendering Kit Profile printed to the console."));
-                            return 0;
-                        })
-                );
-        root.then(literal("reload")
-                .executes(ctx -> {
-                    added = false;
-                    ctx.getSource().sendFeedback(
-                            Era.BACKEND.textRenderer().literal("Ryan's Rendering Kit Debug Shapes Reloaded."));
-                    return 0;
-                })
-        );
-        dispatcher.register(root);
-    }
-
-    private static boolean toggleDebugMode() {
+    static boolean toggleDebugMode() {
         ENABLE_DEBUG = !ENABLE_DEBUG;
         if (!ENABLE_DEBUG) {
             added = true;
@@ -149,457 +101,451 @@ public class Debug {
         return ENABLE_DEBUG;
     }
 
-    public static void init() {
-        //? if >= 26.1 {
-        ClientTickEvents.START_LEVEL_TICK.register(client -> {
-         //?} else {
-        /*ClientTickEvents.START_WORLD_TICK.register(client -> {
-            *///?}
-            if (added || !ENABLE_DEBUG) return;
-            Player scenePlayer = Minecraft.getInstance().player;
-            if (scenePlayer == null) return;
-            placeSceneInFrontOf(scenePlayer);
-            index = 0;
-            ShapeRegistry.removeAll(
-                    Compat.id(MOD_ID, "test")
-            );
+    public static void onLevelTickStart(Level client) {
+        if (added || !ENABLE_DEBUG) return;
+        Player scenePlayer = Minecraft.getInstance().player;
+        if (scenePlayer == null) return;
+        placeSceneInFrontOf(scenePlayer);
+        index = 0;
+        ShapeRegistry.removeAll(
+                Compat.id(MOD_ID, "test")
+        );
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_face_circle"),
-                    ShapeGenerator.generateFaceCircle()
-                            .pos(new Vec3(29999984, 0, 0))
-                            .radius(2.0f)
-                            .segments(64)
-                            .axis(CircleLikeShape.CircleAxis.Y)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(0, time * 3, 0);
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
-            float circleX = xPos();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_line_circle"),
-                    ShapeGenerator.generateLineCircle()
-                            .pos(at(circleX, 0, 0))
-                            .radius(2.0f)
-                            .segments(64)
-                            .axis(CircleLikeShape.CircleAxis.Y)
-                            .lineWidth(3.0f)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_face_circle"),
+                ShapeGenerator.generateFaceCircle()
+                        .pos(new Vec3(29999984, 0, 0))
+                        .radius(2.0f)
+                        .segments(64)
+                        .axis(CircleLikeShape.CircleAxis.Y)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(0, time * 3, 0);
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
+        float circleX = xPos();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_line_circle"),
+                ShapeGenerator.generateLineCircle()
+                        .pos(at(circleX, 0, 0))
+                        .radius(2.0f)
+                        .segments(64)
+                        .axis(CircleLikeShape.CircleAxis.Y)
+                        .lineWidth(3.0f)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
 
-                                double offset = (Math.sin(time * 0.05));
-                                t.setShapeLocalRotationDegrees(0, time * 4, 0);
-                                t.setShapeWorldRotationDegrees(time * 4, 0, 0);
-                                t.setShapeWorldPivot(at(circleX, 0, offset * 1));
-                            })
-                            .build(RenderHint.STATIC)
-            );
+                            double offset = (Math.sin(time * 0.05));
+                            t.setShapeLocalRotationDegrees(0, time * 4, 0);
+                            t.setShapeWorldRotationDegrees(time * 4, 0, 0);
+                            t.setShapeWorldPivot(at(circleX, 0, offset * 1));
+                        })
+                        .build(RenderHint.STATIC)
+        );
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_sphere"),
-                    ShapeGenerator.generateSphere()
-                            .pos(at(xPos(), 0, 0))
-                            .radius(2.0f)
-                            .segments(32)
-                            .color(randomColor())
-                            .seeThrough(true)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(time * 2, time * 3, 0);
-                            })
-                            .build(RenderHint.STATIC)
-            );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_sphere"),
+                ShapeGenerator.generateSphere()
+                        .pos(at(xPos(), 0, 0))
+                        .radius(2.0f)
+                        .segments(32)
+                        .color(randomColor())
+                        .seeThrough(true)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(time * 2, time * 3, 0);
+                        })
+                        .build(RenderHint.STATIC)
+        );
 
-            Vec3 spos = at(xPos(), 0, 20);
-            Shape s1 = ShapeGenerator.generateSphere()
-                    .pos(spos)
-                    .radius(2.0f)
-                    .segments(6)
-                    .color(randomColor())
-                    .seeThrough(false)
-                    .transform((t) -> {
-                        float time = client.getGameTime();
-                        t.setShapeWorldRotationDegrees(0, time * 3, 0);
+        Vec3 spos = at(xPos(), 0, 20);
+        Shape s1 = ShapeGenerator.generateSphere()
+                .pos(spos)
+                .radius(2.0f)
+                .segments(6)
+                .color(randomColor())
+                .seeThrough(false)
+                .transform((t) -> {
+                    float time = client.getGameTime();
+                    t.setShapeWorldRotationDegrees(0, time * 3, 0);
 
-                        float yOffset = (float) Math.sin(time * 0.1) * 2f;
-                        Vec3 worldPivot = t.getShapeWorldPivot(false);
-                        t.setShapeWorldPivot(new Vec3(worldPivot.x, spos.y + yOffset, worldPivot.z));
-                    })
-                    .build(RenderHint.DYNAMIC);
+                    float yOffset = (float) Math.sin(time * 0.1) * 2f;
+                    Vec3 worldPivot = t.getShapeWorldPivot(false);
+                    t.setShapeWorldPivot(new Vec3(worldPivot.x, spos.y + yOffset, worldPivot.z));
+                })
+                .build(RenderHint.DYNAMIC);
 
-            Shape s2 = ShapeGenerator.generateSphere()
-                    .pos(new Vec3(15, 0, 0))
-                    .radius(1.0f)
-                    .segments(3)
-                    .color(randomColor())
-                    .seeThrough(false)
-                    .transform((t) -> {
-                        float time = client.getGameTime();
-                        t.setShapeWorldRotationDegrees(0, time * 6, 0);
-                    })
-                    .build(RenderHint.DYNAMIC);
+        Shape s2 = ShapeGenerator.generateSphere()
+                .pos(new Vec3(15, 0, 0))
+                .radius(1.0f)
+                .segments(3)
+                .color(randomColor())
+                .seeThrough(false)
+                .transform((t) -> {
+                    float time = client.getGameTime();
+                    t.setShapeWorldRotationDegrees(0, time * 6, 0);
+                })
+                .build(RenderHint.DYNAMIC);
 
-            Shape s3 = ShapeGenerator.generateSphere()
-                    .pos(new Vec3(7, 0, 0))
-                    .radius(0.3f)
-                    .segments(5)
-                    .color(randomColor())
-                    .seeThrough(true)
-                    .transform((t) -> {
-                        float time = client.getGameTime();
-                        if (t.getShape().isPlayerLookingAt().hit) {
-                            t.getShape().setBaseColor(new Color(255, 234, 0, 100));
-                        } else {
-                            t.getShape().setBaseColor(new Color(255, 0, 251, 100));
-                        }
-                    })
-                    .build(RenderHint.DYNAMIC);
+        Shape s3 = ShapeGenerator.generateSphere()
+                .pos(new Vec3(7, 0, 0))
+                .radius(0.3f)
+                .segments(5)
+                .color(randomColor())
+                .seeThrough(true)
+                .transform((t) -> {
+                    float time = client.getGameTime();
+                    if (t.getShape().isPlayerLookingAt().hit) {
+                        t.getShape().setBaseColor(new Color(255, 234, 0, 100));
+                    } else {
+                        t.getShape().setBaseColor(new Color(255, 0, 251, 100));
+                    }
+                })
+                .build(RenderHint.DYNAMIC);
 
-            s2.addChild(s3);
-            s1.addChild(s2);
+        s2.addChild(s3);
+        s1.addChild(s2);
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_sphere_2"),
-                    s1
-            );
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_sphere_2_child"),
-                    s2
-            );
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_sphere_3_child"),
-                    s3
-            );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_sphere_2"),
+                s1
+        );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_sphere_2_child"),
+                s2
+        );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_sphere_3_child"),
+                s3
+        );
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_obj_model"),
-                    ShapeGenerator.generateObjModel()
-                            .pos(at(xPos(), 0, 0))
-                            .model(Compat.id(MOD_ID, "models/monkey.obj"))
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((transformer) -> {
-                                float time = client.getGameTime();
-                                transformer.setShapeWorldRotationDegrees(0, time * 5, 0);
-                                Shape shape = transformer.getShape();
-                                if (shape.isPlayerLookingAt().hit) {
-                                    if (Minecraft.getInstance()./*? if >=26.4 {*//*options.keyAttack.isDown()*//*?} else {*/mouseHandler.isLeftPressed()/*?}*/) {
-                                        Player player = Minecraft.getInstance().player;
-                                        if (!shape.getCustomData("isHolding", false)) {
-                                            shape.putCustomData("isHolding", true);
-                                            double distance = transformer
-                                                    .getShapeWorldPivot(true)
-                                                    .distanceTo(player.getEyePosition(1.0F));
-                                            shape.putCustomData("distance", distance);
-                                        }
-                                        transformer.setShapeWorldPivot(
-                                                player.getEyePosition(transformer.getTickDelta())
-                                                        .add(player.getLookAngle().scale(shape.getCustomData("distance", 5.0)))
-                                                        .add(0, -1, 0)
-                                        );
-                                        transformer.world.position.syncLastToTarget();
-                                    } else {
-                                        if (shape.getCustomData("isHolding", false))
-                                            shape.putCustomData("isHolding", false);
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_obj_model"),
+                ShapeGenerator.generateObjModel()
+                        .pos(at(xPos(), 0, 0))
+                        .model(Compat.id(MOD_ID, "models/monkey.obj"))
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((transformer) -> {
+                            float time = client.getGameTime();
+                            transformer.setShapeWorldRotationDegrees(0, time * 5, 0);
+                            Shape shape = transformer.getShape();
+                            if (shape.isPlayerLookingAt().hit) {
+                                if (Minecraft.getInstance()./*? if >=26.4 {*//*options.keyAttack.isDown()*//*?} else {*/mouseHandler.isLeftPressed()/*?}*/) {
+                                    Player player = Minecraft.getInstance().player;
+                                    if (!shape.getCustomData("isHolding", false)) {
+                                        shape.putCustomData("isHolding", true);
+                                        double distance = transformer
+                                                .getShapeWorldPivot(true)
+                                                .distanceTo(player.getEyePosition(1.0F));
+                                        shape.putCustomData("distance", distance);
                                     }
-
-                                    shape.setBaseColor(new Color(255, 0, 72, 100));
+                                    transformer.setShapeWorldPivot(
+                                            player.getEyePosition(transformer.getTickDelta())
+                                                    .add(player.getLookAngle().scale(shape.getCustomData("distance", 5.0)))
+                                                    .add(0, -1, 0)
+                                    );
+                                    transformer.world.position.syncLastToTarget();
                                 } else {
                                     if (shape.getCustomData("isHolding", false))
                                         shape.putCustomData("isHolding", false);
-                                    shape.setBaseColor(new Color(0, 255, 72, 100));
                                 }
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_obj_outline"),
-                    ShapeGenerator.generateObjModelOutline()
-                            .pos(at(xPos(), 0, 0))
-                            .model(Compat.id(MOD_ID, "models/monkey.obj"))
-                            .lineWidth(4.0f)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(0, time * 5, 0);
-                                if (t.getShape().isPlayerLookingAt().hit) {
-                                    t.getShape().setBaseColor(new Color(255, 0, 72, 100));
-                                } else {
-                                    t.getShape().setBaseColor(new Color(0, 255, 72, 100));
-                                }
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+                                shape.setBaseColor(new Color(255, 0, 72, 100));
+                            } else {
+                                if (shape.getCustomData("isHolding", false))
+                                    shape.putCustomData("isHolding", false);
+                                shape.setBaseColor(new Color(0, 255, 72, 100));
+                            }
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_cone"),
-                    ShapeGenerator.generateCone()
-                            .pos(at(xPos(), 0, 0))
-                            .radius(2.0f)
-                            .height(4.0f)
-                            .segments(32)
-                            .axis(CircleLikeShape.CircleAxis.Y)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(time, 0, 0);
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_obj_outline"),
+                ShapeGenerator.generateObjModelOutline()
+                        .pos(at(xPos(), 0, 0))
+                        .model(Compat.id(MOD_ID, "models/monkey.obj"))
+                        .lineWidth(4.0f)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(0, time * 5, 0);
+                            if (t.getShape().isPlayerLookingAt().hit) {
+                                t.getShape().setBaseColor(new Color(255, 0, 72, 100));
+                            } else {
+                                t.getShape().setBaseColor(new Color(0, 255, 72, 100));
+                            }
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-                                double f = (Math.sin(time * 0.1) + 1) / 2;
-                                int seg = (int) (3 + f * 20 - 3);
-                                if (t.getShape().isPlayerLookingAt().hit) {
-                                    t.getShape().setBaseColor(new Color(0, 255, 149, 100));
-                                } else {
-                                    t.getShape().setBaseColor(new Color(136, 136, 136, 100));
-                                }
-                                t.setSegment(Math.max(3, seg));
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_cone"),
+                ShapeGenerator.generateCone()
+                        .pos(at(xPos(), 0, 0))
+                        .radius(2.0f)
+                        .height(4.0f)
+                        .segments(32)
+                        .axis(CircleLikeShape.CircleAxis.Y)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(time, 0, 0);
 
-            float fixedCylX = xPos();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_cylinder"),
-                    ShapeGenerator.generateCylinder()
-                            .pos(at(fixedCylX, 0, 0))
-                            .radius(1.5f)
-                            .height(4.0f)
-                            .segments(32)
-                            .axis(CircleLikeShape.CircleAxis.Z)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
+                            double f = (Math.sin(time * 0.1) + 1) / 2;
+                            int seg = (int) (3 + f * 20 - 3);
+                            if (t.getShape().isPlayerLookingAt().hit) {
+                                t.getShape().setBaseColor(new Color(0, 255, 149, 100));
+                            } else {
+                                t.getShape().setBaseColor(new Color(136, 136, 136, 100));
+                            }
+                            t.setSegment(Math.max(3, seg));
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-                                double offset = (Math.sin(time * 0.05));
-                                t.setShapeLocalPivot(new Vec3(offset * 3, 0, 0));
-                                t.setShapeMatrixPivot(new Vec3(0, offset * -2, 0));
-                                t.setShapeWorldPivot(at(fixedCylX, 0, offset * 1));
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+        float fixedCylX = xPos();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_cylinder"),
+                ShapeGenerator.generateCylinder()
+                        .pos(at(fixedCylX, 0, 0))
+                        .radius(1.5f)
+                        .height(4.0f)
+                        .segments(32)
+                        .axis(CircleLikeShape.CircleAxis.Z)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_cone_wire"),
-                    ShapeGenerator.generateConeWireframe()
-                            .pos(at(xPos(), 0, 0))
-                            .radius(2.0f)
-                            .height(4.0f)
-                            .segments(32)
-                            .axis(CircleLikeShape.CircleAxis.Y)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .width(3)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(time, 0, 0);
+                            double offset = (Math.sin(time * 0.05));
+                            t.setShapeLocalPivot(new Vec3(offset * 3, 0, 0));
+                            t.setShapeMatrixPivot(new Vec3(0, offset * -2, 0));
+                            t.setShapeWorldPivot(at(fixedCylX, 0, offset * 1));
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-                                double f = (Math.sin(time * 0.1) + 1) / 2;
-                                int seg = (int) (3 + f * 20 - 3);
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_cone_wire"),
+                ShapeGenerator.generateConeWireframe()
+                        .pos(at(xPos(), 0, 0))
+                        .radius(2.0f)
+                        .height(4.0f)
+                        .segments(32)
+                        .axis(CircleLikeShape.CircleAxis.Y)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .width(3)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(time, 0, 0);
 
-                                t.setSegment(Math.max(3, seg));
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+                            double f = (Math.sin(time * 0.1) + 1) / 2;
+                            int seg = (int) (3 + f * 20 - 3);
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_cylinder_wire"),
-                    ShapeGenerator.generateCylinderWireframe()
-                            .pos(at(xPos(), 0, 0))
-                            .radius(1.5f)
-                            .height(4.0f)
-                            .segments(32)
-                            .axis(CircleLikeShape.CircleAxis.Z)
-                            .color(randomColor())
-                            .seeThrough(true)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(time * 2, time * 5, 0);
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+                            t.setSegment(Math.max(3, seg));
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-            float linex = xPos();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_line"),
-                    ShapeGenerator.generateLine()
-                            .start(at(linex - 2, 0, 0))
-                            .end(at(linex + 2, 4, 0))
-                            .lineWidth(3.0f)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setStart(at(linex - 2, 0, 0));
-                                t.setEnd(at(linex + 2, 4 + (float) Math.sin(time * 0.1) * 2, 0));
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_cylinder_wire"),
+                ShapeGenerator.generateCylinderWireframe()
+                        .pos(at(xPos(), 0, 0))
+                        .radius(1.5f)
+                        .height(4.0f)
+                        .segments(32)
+                        .axis(CircleLikeShape.CircleAxis.Z)
+                        .color(randomColor())
+                        .seeThrough(true)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(time * 2, time * 5, 0);
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-            float cx = xPos();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_strip_line"),
-                    ShapeGenerator.generateStripLine()
-                            .vertexes(generateSpiral(cx, 100, 2.0f, 5.0f))
-                            .lineWidth(2.0f)
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                ((StripLineShape) t.getShape()).setVertexes(generateSpiral(cx, 100, 2.0f, 5.0f, time * 0.05f));
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+        float linex = xPos();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_line"),
+                ShapeGenerator.generateLine()
+                        .start(at(linex - 2, 0, 0))
+                        .end(at(linex + 2, 4, 0))
+                        .lineWidth(3.0f)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setStart(at(linex - 2, 0, 0));
+                            t.setEnd(at(linex + 2, 4 + (float) Math.sin(time * 0.1) * 2, 0));
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_box_face"),
-                    ShapeGenerator.generateBoxFace()
-                            .pos(at(xPos(), 0, 0))
-                            .size(new Vec3(2, 2, 2))
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .construction(BoxShape.BoxConstructionType.CENTER_AND_DIMENSIONS)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(time * 2, time * 3, time * 1.5f);
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+        float cx = xPos();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_strip_line"),
+                ShapeGenerator.generateStripLine()
+                        .vertexes(generateSpiral(cx, 100, 2.0f, 5.0f))
+                        .lineWidth(2.0f)
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            ((StripLineShape) t.getShape()).setVertexes(generateSpiral(cx, 100, 2.0f, 5.0f, time * 0.05f));
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-            float growingBoxX = xPos();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_box_growing"),
-                    ShapeGenerator.generateBoxFace()
-                            .pos(at(growingBoxX, 2, 0))
-                            .size(new Vec3(2, 2, 2))
-                            .color(randomColor())
-                            .seeThrough(false)
-                            .construction(BoxShape.BoxConstructionType.CENTER_AND_DIMENSIONS)
-                            .transform((t) -> {
-                                boolean big = (client.getGameTime() / 40) % 2 == 0;
-                                t.setDimension(big ? new Vec3(4, 4, 4) : new Vec3(2, 2, 2));
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_box_growing_target"),
-                    ShapeGenerator.generateBoxWireframe()
-                            .pos(at(growingBoxX, 2, 0))
-                            .size(new Vec3(4, 4, 4))
-                            .edgeWidth(2.0f)
-                            .color(new Color(255, 255, 255, 255))
-                            .seeThrough(false)
-                            .construction(BoxShape.BoxConstructionType.CENTER_AND_DIMENSIONS)
-                            .build(RenderHint.DYNAMIC)
-            );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_box_face"),
+                ShapeGenerator.generateBoxFace()
+                        .pos(at(xPos(), 0, 0))
+                        .size(new Vec3(2, 2, 2))
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .construction(BoxShape.BoxConstructionType.CENTER_AND_DIMENSIONS)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(time * 2, time * 3, time * 1.5f);
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-            float boxWireX = xPos();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_box_wire"),
-                    ShapeGenerator.generateBoxWireframe()
-                            .aabb(minCorner(at(boxWireX - 2, 0, -2), at(boxWireX + 2, 4, 2)),
-                                    maxCorner(at(boxWireX - 2, 0, -2), at(boxWireX + 2, 4, 2)))
-                            .edgeWidth(3.0f)
-                            .color(randomColor())
-                            .seeThrough(true)
-                            .construction(BoxShape.BoxConstructionType.CORNERS)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(0, time * 4, 0);
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
+        float growingBoxX = xPos();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_box_growing"),
+                ShapeGenerator.generateBoxFace()
+                        .pos(at(growingBoxX, 2, 0))
+                        .size(new Vec3(2, 2, 2))
+                        .color(randomColor())
+                        .seeThrough(false)
+                        .construction(BoxShape.BoxConstructionType.CENTER_AND_DIMENSIONS)
+                        .transform((t) -> {
+                            boolean big = (client.getGameTime() / 40) % 2 == 0;
+                            t.setDimension(big ? new Vec3(4, 4, 4) : new Vec3(2, 2, 2));
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_box_growing_target"),
+                ShapeGenerator.generateBoxWireframe()
+                        .pos(at(growingBoxX, 2, 0))
+                        .size(new Vec3(4, 4, 4))
+                        .edgeWidth(2.0f)
+                        .color(new Color(255, 255, 255, 255))
+                        .seeThrough(false)
+                        .construction(BoxShape.BoxConstructionType.CENTER_AND_DIMENSIONS)
+                        .build(RenderHint.DYNAMIC)
+        );
 
-            float wireframedBoxX = xPos();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_wireframed_box"),
-                    ShapeGenerator.generateWireframedBox()
-                            .aabb(minCorner(at(wireframedBoxX - 2, 0, -2), at(wireframedBoxX + 2, 4, 2)),
-                                    maxCorner(at(wireframedBoxX - 2, 0, -2), at(wireframedBoxX + 2, 4, 2)))
-                            .color(randomColor())
-                            .edgeColor(new Color(255, 255, 255, 200))
-                            .edgeWidth(2.0f)
-                            .seeThrough(false)
-                            .lineSeeThrough(false)
-                            .construction(BoxShape.BoxConstructionType.CORNERS)
-                            .transform((t) -> {
-                                float time = client.getGameTime();
-                                t.setShapeWorldRotationDegrees(time * 1.5f, time * 2.5f, time * 0.5f);
-                            })
-                            .build(RenderHint.DYNAMIC)
-            );
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_text1"),
-                    ShapeGenerator.generateText()
-                            .pos(at(xPos(), 0, 0))
-                            .billBoardMode(TextShape.BillBoardMode.ALL)
-                            .seeThrough(true)
-                            .shadow(true)
-                            .outline(true)
-                            .texts("§b§l!TEST!", "§e你好", "§aAWA", "§dBillBoardMode.ALL")
-                            .textColors(Color.CYAN, Color.YELLOW, Color.GREEN, Color.MAGENTA)
+        float boxWireX = xPos();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_box_wire"),
+                ShapeGenerator.generateBoxWireframe()
+                        .aabb(minCorner(at(boxWireX - 2, 0, -2), at(boxWireX + 2, 4, 2)),
+                                maxCorner(at(boxWireX - 2, 0, -2), at(boxWireX + 2, 4, 2)))
+                        .edgeWidth(3.0f)
+                        .color(randomColor())
+                        .seeThrough(true)
+                        .construction(BoxShape.BoxConstructionType.CORNERS)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(0, time * 4, 0);
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
 
-                            .transform(t -> t.setShapeMatrixPivot(
-                                    new Vec3(0, Math.sin(Minecraft.getInstance().level.getGameTime() * 0.05) * 0.3, 0)
-                            ))
+        float wireframedBoxX = xPos();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_wireframed_box"),
+                ShapeGenerator.generateWireframedBox()
+                        .aabb(minCorner(at(wireframedBoxX - 2, 0, -2), at(wireframedBoxX + 2, 4, 2)),
+                                maxCorner(at(wireframedBoxX - 2, 0, -2), at(wireframedBoxX + 2, 4, 2)))
+                        .color(randomColor())
+                        .edgeColor(new Color(255, 255, 255, 200))
+                        .edgeWidth(2.0f)
+                        .seeThrough(false)
+                        .lineSeeThrough(false)
+                        .construction(BoxShape.BoxConstructionType.CORNERS)
+                        .transform((t) -> {
+                            float time = client.getGameTime();
+                            t.setShapeWorldRotationDegrees(time * 1.5f, time * 2.5f, time * 0.5f);
+                        })
+                        .build(RenderHint.DYNAMIC)
+        );
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_text1"),
+                ShapeGenerator.generateText()
+                        .pos(at(xPos(), 0, 0))
+                        .billBoardMode(TextShape.BillBoardMode.ALL)
+                        .seeThrough(true)
+                        .shadow(true)
+                        .outline(true)
+                        .texts("§b§l!TEST!", "§e你好", "§aAWA", "§dBillBoardMode.ALL")
+                        .textColors(Color.CYAN, Color.YELLOW, Color.GREEN, Color.MAGENTA)
 
-                            .build()
-            );
-            generateLineTracker();
+                        .transform(t -> t.setShapeMatrixPivot(
+                                new Vec3(0, Math.sin(Minecraft.getInstance().level.getGameTime() * 0.05) * 0.3, 0)
+                        ))
 
-            BlockShape blockShape = ShapeGenerator.generateBlock()
-                    .pos(at(xPos(), 0, 0))
-                    .transform(
-                            (t) -> {
-                                handleMouseGrab(Minecraft.getInstance().player,
-                                        t.getShape(), t);
-                            })
-                    .block(Blocks.GLASS.defaultBlockState())
-                    .light(240)
-                    .build();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_block_shape"),
-                    blockShape
-            );
+                        .build()
+        );
+        generateLineTracker();
 
-            ItemShape itemShape = ShapeGenerator.generateItem()
-                    .pos(at(xPos(), 0, 0))
-                    .transform((t) -> handleMouseGrab(Minecraft.getInstance().player, t.getShape(), t))
-                    .itemStack(Items.DRAGON_EGG.getDefaultInstance())
-                    .displayMode(/*? if >1.18.2 {*/ ItemDisplayContext/*?} else {*//*ItemTransforms.TransformType*//*?}*/ .FIXED)
-                    .light(240)
-                    .build();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_item_shape"),
-                    itemShape
-            );
+        BlockShape blockShape = ShapeGenerator.generateBlock()
+                .pos(at(xPos(), 0, 0))
+                .transform(
+                        (t) -> {
+                            handleMouseGrab(Minecraft.getInstance().player,
+                                    t.getShape(), t);
+                        })
+                .block(Blocks.GLASS.defaultBlockState())
+                .light(240)
+                .build();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_block_shape"),
+                blockShape
+        );
 
-            EntityShape entityShape = ShapeGenerator.generateEntity()
-                    .pos(at(xPos(), 0, 0))
-                    .transform((t) -> {
-                        handleMouseGrab(Minecraft.getInstance().player, t.getShape(), t);
-                        float time = client.getGameTime();
-                        t.setShapeWorldRotationDegrees(time * 2, time * 3, time * 1.5f);
-                    })
-                    .entity(Minecraft.getInstance().player)
-                    .light(240)
-                    .build();
-            ShapeRegistry.add(
-                    Compat.id(MOD_ID, "test/demo_entity_shape"),
-                    entityShape
-            );
-            addTickerDemos();
+        ItemShape itemShape = ShapeGenerator.generateItem()
+                .pos(at(xPos(), 0, 0))
+                .transform((t) -> handleMouseGrab(Minecraft.getInstance().player, t.getShape(), t))
+                .itemStack(Items.DRAGON_EGG.getDefaultInstance())
+                .displayMode(/*? if >1.18.2 {*/ ItemDisplayContext/*?} else {*//*ItemTransforms.TransformType*//*?}*/ .FIXED)
+                .light(240)
+                .build();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_item_shape"),
+                itemShape
+        );
 
-            added = true;
-        });
+        EntityShape entityShape = ShapeGenerator.generateEntity()
+                .pos(at(xPos(), 0, 0))
+                .transform((t) -> {
+                    handleMouseGrab(Minecraft.getInstance().player, t.getShape(), t);
+                    float time = client.getGameTime();
+                    t.setShapeWorldRotationDegrees(time * 2, time * 3, time * 1.5f);
+                })
+                .entity(Minecraft.getInstance().player)
+                .light(240)
+                .build();
+        ShapeRegistry.add(
+                Compat.id(MOD_ID, "test/demo_entity_shape"),
+                entityShape
+        );
+        addTickerDemos();
+
+        added = true;
     }
 
     private static int nextTick(Shape shape) {

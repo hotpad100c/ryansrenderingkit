@@ -25,16 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import ml.mypals.ryansrenderingkit.RyansRenderingKit;
-import ml.mypals.ryansrenderingkit.render.MainRender;
 
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-
-import static ml.mypals.ryansrenderingkit.test.Debug.registerDebugCommands;
 //?if>1.21.1{
 import net.minecraft.util.profiling.Profiler;
 //?}
@@ -263,36 +254,6 @@ public final class MeshDataBackend implements Backend {
     @Override
     public Vec3 cameraPosition(Camera camera) {
         return camera .getPosition();
-    }
-
-    @Override
-    public void registerHooks() {
-        //? if > 1.21.1 && < 1.21.9 {
-        /*WorldRenderEvents.LAST.register(this::renderFromEvent);
-        *///?} else if <= 1.21.1 {
-        /*WorldRenderEvents.AFTER_ENTITIES.register(this::renderFromEvent);
-        *///?}
-
-        ClientTickEvents.END_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickEnd(c.getGameTime()));
-        ClientTickEvents.START_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickStart());
-
-        ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) ->
-                        registerDebugCommands(dispatcher)
-        );
-    }
-
-    @Override
-    public void renderFromEvent(Object context) {
-        WorldRenderContext ctx = (WorldRenderContext) context;
-        MainRender.render(
-                ctx.matrixStack(), ctx.camera(),
-                //? if > 1.20.6 {
-                /*ctx.tickCounter().getGameTimeDeltaPartialTick(true)
-                *///?} else {
-                /*ctx.tickDelta()
-                 *///?}
-        );
     }
 
     @Override

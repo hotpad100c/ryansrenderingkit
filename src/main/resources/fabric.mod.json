@@ -20,15 +20,13 @@
     ]
   },
   "mixins": [
+    "ryansrenderingkit.mixins.json",
     "ryansrenderingkit.${era}.mixins.json"
   ],
   "accessWidener": "accesswideners/${aw_file}",
   "depends": {
     "fabricloader": "*",
     "java": ">=${java}",
-    "minecraft": "${minecraft}",
-    "fabric-lifecycle-events-v1": "*",
-    "${rendering_api}": "*",
-    "${command_api}": "*"
+    "minecraft": "${minecraft}"
   }
 }

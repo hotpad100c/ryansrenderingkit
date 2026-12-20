@@ -25,19 +25,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import ml.mypals.ryansrenderingkit.RyansRenderingKit;
-import ml.mypals.ryansrenderingkit.render.MainRender;
-//? if >1.18.2 {
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-//?} else {
-/*import net.fabricmc.fabric.api.client.command.v1.ClientCommands;
- *///?}
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-
-import static ml.mypals.ryansrenderingkit.test.Debug.registerDebugCommands;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -223,32 +210,6 @@ public final class GlBackend implements Backend {
     @Override
     public Vec3 cameraPosition(Camera camera) {
         return camera .getPosition();
-    }
-
-    @Override
-    public void registerHooks() {
-        WorldRenderEvents.AFTER_ENTITIES.register(this::renderFromEvent);
-
-        ClientTickEvents.END_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickEnd(c.getGameTime()));
-        ClientTickEvents.START_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickStart());
-
-        //? if >1.18.2 {
-        ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) ->
-                        registerDebugCommands(dispatcher)
-        );
-        //?} else {
-        /*registerDebugCommands(ClientCommands.DISPATCHER);
-         *///?}
-    }
-
-    @Override
-    public void renderFromEvent(Object context) {
-        WorldRenderContext ctx = (WorldRenderContext) context;
-        MainRender.render(
-                ctx.matrixStack(), ctx.camera(),
-                ctx.tickDelta()
-        );
     }
 
     @Override

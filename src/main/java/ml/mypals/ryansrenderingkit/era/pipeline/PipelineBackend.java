@@ -26,24 +26,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import ml.mypals.ryansrenderingkit.RyansRenderingKit;
-import ml.mypals.ryansrenderingkit.render.MainRender;
 
 import org.lwjgl.opengl.GL11;
 
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-//? if >=1.21.10 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-*///?} else if =1.21.9 {
-/*import ml.mypals.ryansrenderingkit.render.nine.WorldRenderContext;
- *///?} else {
-/*import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-*///?}
-
-import static ml.mypals.ryansrenderingkit.test.Debug.registerDebugCommands;
 
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.resources.Identifier;
@@ -228,40 +213,6 @@ public final class PipelineBackend implements Backend {
     @Override
     public Vec3 cameraPosition(Camera camera) {
         return camera/*? if >=1.21.11 {*/.position()/*?} else {*//*.getPosition()*//*?}*/;
-    }
-
-    @Override
-    public void registerHooks() {
-        //? if >= 1.21.10 {
-        /*WorldRenderEvents.END_MAIN.register(this::renderFromEvent);
-        *///?} else if > 1.21.1 && < 1.21.9 {
-        /*WorldRenderEvents.LAST.register(this::renderFromEvent);
-        *///?}
-
-        ClientTickEvents.END_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickEnd(c.getGameTime()));
-        ClientTickEvents.START_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickStart());
-
-        ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) ->
-                        registerDebugCommands(dispatcher)
-        );
-    }
-
-    @Override
-    public void renderFromEvent(Object context) {
-        WorldRenderContext ctx = (WorldRenderContext) context;
-        MainRender.render(
-                //? >=1.21.9 {
-                /*? if >= 26.1 {*/ctx.poseStack()/*?} else {*//*ctx.matrices()*//*?}*/, /*? if != 1.21.9 {*/ctx.gameRenderer().mainCamera()/*?} else {*//*ctx.camera()*//*?}*/,
-                //?} else {
-                /*ctx.matrixStack(), ctx.camera(),
-                 *///?}
-                //? if >= 1.21.6 {
-                Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true)
-                 //?} else if > 1.20.6 {
-                /*ctx.tickCounter().getGameTimeDeltaPartialTick(true)
-                *///?}
-        );
     }
 
     @Override

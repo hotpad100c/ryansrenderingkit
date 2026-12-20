@@ -3,14 +3,12 @@ package ml.mypals.ryansrenderingkit.era.legacy;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
-import ml.mypals.ryansrenderingkit.RyansRenderingKit;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.BatchVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.BufferedVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.ImmediateVertexBuilder;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
 import ml.mypals.ryansrenderingkit.compat.BufferSlot;
 import ml.mypals.ryansrenderingkit.compat.ConsumerVertexSink;
-import ml.mypals.ryansrenderingkit.render.MainRender;
 import ml.mypals.ryansrenderingkit.render.RenderMethod;
 import ml.mypals.ryansrenderingkit.render.backend.Backend;
 import ml.mypals.ryansrenderingkit.render.backend.BlockShapeRenderer;
@@ -22,14 +20,6 @@ import ml.mypals.ryansrenderingkit.render.backend.ShapeDebugDrawer;
 import ml.mypals.ryansrenderingkit.render.backend.ShapeSubmitter;
 import ml.mypals.ryansrenderingkit.render.backend.TextShapeRenderer;
 import ml.mypals.ryansrenderingkit.shape.Shape;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-//? if >=1.16 {
-import net.fabricmc.fabric.api.client.command.v1.ClientCommandManager;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-//?} else {
-/*import ml.mypals.ryansrenderingkit.era.legacy.command.LegacyCommands;
-*///?}
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -42,7 +32,6 @@ import java.io.InputStream;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-import static ml.mypals.ryansrenderingkit.test.Debug.registerDebugCommands;
 
 public final class LegacyBackend implements Backend {
     private final ShapeDebugDrawer shapeDebugDrawer = new LegacyShapeDebugDrawer();
@@ -180,28 +169,6 @@ public final class LegacyBackend implements Backend {
     @Override
     public Vec3 cameraPosition(Camera camera) {
         return camera.getPosition();
-    }
-
-    @Override
-    public void registerHooks() {
-        ClientTickEvents.END_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickEnd(c.getGameTime()));
-        ClientTickEvents.START_WORLD_TICK.register(c -> RyansRenderingKit.onLevelTickStart());
-        //? if >=1.16 {
-        WorldRenderEvents.AFTER_ENTITIES.register(this::renderFromEvent);
-        registerDebugCommands(ClientCommandManager.DISPATCHER);
-        //?} else {
-        /*registerDebugCommands(LegacyCommands.DISPATCHER);
-        *///?}
-    }
-
-    @Override
-    public void renderFromEvent(Object context) {
-        //? if >=1.16 {
-        WorldRenderContext ctx = (WorldRenderContext) context;
-        MainRender.render(ctx.matrixStack(), ctx.camera(), ctx.tickDelta());
-        //?} else {
-        /*throw new UnsupportedOperationException("1.15 renders from LevelRendererMixin");
-        *///?}
     }
 
     @Override

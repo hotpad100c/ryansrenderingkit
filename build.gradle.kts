@@ -36,28 +36,25 @@ val era = when {
 extra["era"] = era
 extra["requiredJava"] = requiredJava
 extra["accesswidener"] = accesswidener
-// Fabric API for 1.14 has no fabric-rendering-v1.
-extra["renderingApi"] = if (stonecutter.eval(minecraft, ">=1.15")) "fabric-rendering-v1" else "fabric-api-base"
-extra["commandApi"] = if (stonecutter.eval(minecraft, ">1.18.2")) "fabric-command-api-v2" else "fabric-command-api-v1"
 apply(from = rootProject.file("common.gradle"))
 
 dependencies {
-    /**
-     * Fetches only the required Fabric API modules to not waste time downloading all of them for each version.
-     * @see <a href="https://github.com/FabricMC/fabric">List of Fabric API modules</a>
-     */
-    fun fapi(vararg modules: String) {
-        for (it in modules) modImplementation(fabricApi.module(it, property("deps.fabric_api") as String))
-    }
-
     minecraft("com.mojang:minecraft:$minecraft")
     mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
-    fapi("fabric-api-base", "fabric-lifecycle-events-v1", project.extra["renderingApi"] as String, "fabric-resource-loader-v0", "fabric-content-registries-v0")
-    if (stonecutter.eval(minecraft, ">1.18.2")) {
-        fapi("fabric-command-api-v2")
-    } else {
-        fapi("fabric-command-api-v1")
+    // Fabric API is optional for players: only the debug commands use it, and only when it is installed.
+    if (stonecutter.eval(minecraft, ">=1.16")) {
+        val commandApi = if (stonecutter.eval(minecraft, ">1.18.2")) "fabric-command-api-v2" else "fabric-command-api-v1"
+        fabricApi.module(commandApi, property("deps.fabric_api") as String).let {
+            modCompileOnly(it)
+            modLocalRuntime(it)
+        }
+        // Old Fabric API modules depend on an old loader, which would end up on the classpath twice.
+        for (name in listOf("modCompileOnly", "modLocalRuntime")) {
+            configurations.named(name) { exclude(group = "net.fabricmc", module = "fabric-loader") }
+        }
+    }
+    if (stonecutter.eval(minecraft, "<=1.18.2")) {
         implementation("org.joml:joml:1.10.5")
         include("org.joml:joml:1.10.5")
     }

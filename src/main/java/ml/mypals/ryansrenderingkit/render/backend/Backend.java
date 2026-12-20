@@ -52,11 +52,6 @@ public interface Backend {
 
     Vec3 cameraForward(Camera camera);
 
-    void registerHooks();
-
-    /** Receives this version's level-render event context. */
-    void renderFromEvent(Object context);
-
     void beginShapeRendering();
 
     void endShapeRendering();
