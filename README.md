@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation "com.github.hotpad100c:ryansrenderingkit:2.0.1-mc1.21.11"
+    modImplementation "com.github.hotpad100c:ryansrenderingkit:2.1.0-mc1.21.11"
     // Minecraft 26.1 and newer: implementation instead of modImplementation
 }
 ```
