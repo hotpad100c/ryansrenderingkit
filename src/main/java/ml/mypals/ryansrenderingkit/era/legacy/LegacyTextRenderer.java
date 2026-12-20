@@ -1,10 +1,14 @@
 package ml.mypals.ryansrenderingkit.era.legacy;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
+import com.mojang.math.Vector4f;
 import ml.mypals.ryansrenderingkit.builders.vertexBuilders.VertexBuilder;
+import ml.mypals.ryansrenderingkit.era.legacy.mixin.FontInvoker;
 import ml.mypals.ryansrenderingkit.render.backend.TextShapeRenderer;
 import ml.mypals.ryansrenderingkit.shape.minecraftBuiltIn.TextShape;
 import ml.mypals.ryansrenderingkit.utils.Compat;
@@ -27,6 +31,9 @@ import static ml.mypals.ryansrenderingkit.utils.Helpers.convertToMojangIfNeeded;
 import static ml.mypals.ryansrenderingkit.utils.Helpers.multiplyRGB;
 
 public final class LegacyTextRenderer implements TextShapeRenderer {
+    private static final float TEXT_OVER_SHADOW = 0.002F;
+    private MultiBufferSource.BufferSource seeThroughBuffer;
+
     @Override
     public /*? if >=1.16 {*/MutableComponent/*?} else {*//*Component*//*?}*/ literal(String text) {
         return new TextComponent(text);
@@ -35,9 +42,16 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
     @Override
     public void draw(TextShape shape, VertexBuilder builder) {
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
+        boolean seeThrough = shape.isSeeThrough();
+        // Vanilla's see-through text type keeps whatever depth test is on and writes no depth: flush it here with
+        // the test off, shadow first, then draw again with depth like name tags so later clouds stay behind it.
+        if (seeThrough && seeThroughBuffer == null) {
+            seeThroughBuffer = MultiBufferSource.immediate(new BufferBuilder(256));
+        }
+        MultiBufferSource.BufferSource bufferSource = seeThrough ? seeThroughBuffer : mc.renderBuffers().bufferSource();
         Font font = mc.font;
         Matrix4f matrix = convertToMojangIfNeeded(builder.getPositionMatrix());
+        Matrix4f front = towardCamera(matrix);
         float totalHeight = 0f;
         float[] lineHeights = new float[shape.contents.size()];
 
@@ -50,16 +64,54 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
         /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
+            int rgb = color.getRGB();
             float x = -font.width(renderMessages[i]) / 2f;
             float y = yOffset;
-            if (shape.outline) {
-                drawOutlined(font, renderMessages[i], x, y, color.getRGB(), multiplyRGB(color.getRGB(), 0.8f), matrix, bufferSource);
-            } else {
-                font.drawInBatch(renderMessages[i], x, y, color.getRGB(), shape.shadow, matrix, bufferSource,
-                        shape.isSeeThrough(), shape.backgroundColor.getRGB(), Compat.FULL_BRIGHT);
-            }
             yOffset += lineHeights[i];
+            if (shape.outline) {
+                drawOutlined(font, renderMessages[i], x, y, rgb, multiplyRGB(rgb, 0.8f), matrix, bufferSource);
+                continue;
+            }
+            int background = shape.backgroundColor.getRGB();
+            if (seeThrough) {
+                if (shape.shadow) {
+                    drawShadow(font, renderMessages[i], x, y, rgb, matrix, bufferSource, true);
+                    flushSeeThrough(bufferSource);
+                }
+                font.drawInBatch(renderMessages[i], x, y, rgb, false, front, bufferSource, true, background, Compat.FULL_BRIGHT);
+                flushSeeThrough(bufferSource);
+                background = 0;
+            }
+            if (shape.shadow) {
+                drawShadow(font, renderMessages[i], x, y, rgb, matrix, bufferSource, false);
+            }
+            font.drawInBatch(renderMessages[i], x, y, rgb, false, front, bufferSource, false, background, Compat.FULL_BRIGHT);
+            if (seeThrough) {
+                bufferSource.endBatch();
+            }
         }
+    }
+
+    // Font's own shadow offset assumes GUI depth and ends up in front of world text: draw the shadow ourselves
+    // and move the text toward the camera, which is +z here since Matrix4f.translate works in camera space.
+    private static Matrix4f towardCamera(Matrix4f matrix) {
+        Vector4f origin = new Vector4f(0.0F, 0.0F, 0.0F, 1.0F);
+        origin.transform(matrix);
+        Matrix4f front = matrix.copy();
+        front.translate(new Vector3f(0.0F, 0.0F, Math.max(0.01F, Math.abs(origin.z())) * TEXT_OVER_SHADOW));
+        return front;
+    }
+
+    private static void drawShadow(Font font, /*? if >=1.16 {*/FormattedCharSequence/*?} else {*//*String*//*?}*/ text, float x, float y, int rgb,
+                                   Matrix4f matrix, MultiBufferSource bufferSource, boolean seeThrough) {
+        ((FontInvoker) font).ryansrenderingkit$renderText(text, x, y, (rgb & 0xFC000000) == 0 ? rgb | 0xFF000000 : rgb,
+                true, matrix, bufferSource, seeThrough, 0, Compat.FULL_BRIGHT);
+    }
+
+    private static void flushSeeThrough(MultiBufferSource.BufferSource bufferSource) {
+        RenderSystem.disableDepthTest();
+        bufferSource.endBatch();
+        RenderSystem.enableDepthTest();
     }
 
     // Font.drawInBatch8xOutline arrived in 1.17; this draws the same eight offset copies under the text.

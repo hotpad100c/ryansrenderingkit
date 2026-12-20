@@ -12,6 +12,7 @@
   },
   "client": [
     "BlockEntityAccessor",
+    "FontInvoker",
     "LevelRendererMixin",
     "LocalPlayerMixin"
   ]
