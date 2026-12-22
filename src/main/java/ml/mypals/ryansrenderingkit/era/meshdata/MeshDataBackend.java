@@ -314,6 +314,10 @@ public final class MeshDataBackend implements Backend {
 
     @Override
     public void endFrame() {
+        //? if >1.21.1 && <1.21.4 {
+        /*// Shapes are drawn after the last time vanilla flushes this buffer with the world's view matrix.
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+        *///?}
     }
 
     @Override
