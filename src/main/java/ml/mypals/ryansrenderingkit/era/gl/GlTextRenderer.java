@@ -48,7 +48,7 @@ public final class GlTextRenderer implements TextShapeRenderer {
 
         Minecraft mc = Minecraft.getInstance();
         if (!shape.isSeeThrough() || shape.outline) {
-            drawLines(shape, builder, mc.font, mc.renderBuffers().bufferSource());
+            drawLines(shape, builder, mc.font, mc.renderBuffers().bufferSource(), false, shape.shadow, shape.backgroundColor.getRGB());
             return;
         }
         // Vanilla's see-through text type keeps whatever depth test is on, so it is drawn here with the test off.
@@ -64,7 +64,10 @@ public final class GlTextRenderer implements TextShapeRenderer {
             }
             *///?}
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(tesselator);
-            drawLines(shape, builder, mc.font, bufferSource);
+            drawLines(shape, builder, mc.font, bufferSource, true, shape.shadow, shape.backgroundColor.getRGB());
+            bufferSource.endBatch();
+            // Again with depth, like name tags, so water and clouds drawn later stay behind it.
+            drawLines(shape, builder, mc.font, bufferSource, false, false, 0);
             bufferSource.endBatch();
         } finally {
             if (depthTest) {
@@ -73,7 +76,8 @@ public final class GlTextRenderer implements TextShapeRenderer {
         }
     }
 
-    private static void drawLines(TextShape shape, VertexBuilder builder, Font font, MultiBufferSource.BufferSource bufferSource) {
+    private static void drawLines(TextShape shape, VertexBuilder builder, Font font, MultiBufferSource.BufferSource bufferSource,
+                                  boolean seeThrough, boolean shadow, int background) {
         float totalHeight = 0f;
         float[] lineHeights = new float[shape.contents.size()];
 
@@ -94,6 +98,11 @@ public final class GlTextRenderer implements TextShapeRenderer {
 
             float x = -font.width(renderMessages[i]) / 2f;
             float y = yOffset;
+            yOffset += lineHeights[i];
+            boolean secondPass = shape.isSeeThrough() && !shape.outline && !seeThrough;
+            if (secondPass && color.getAlpha() < 255) {
+                continue;
+            }
             if (shape.outline) {
                 font.drawInBatch8xOutline(renderMessages[i], x, y,
                         color.getRGB(),
@@ -106,11 +115,11 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         renderMessages[i],
                         x, y,
                         color.getRGB(),
-                        shape.shadow,
+                        shadow,
                         convertToMojangIfNeeded(builder.getPositionMatrix()),
                         bufferSource,
-                        shape.isSeeThrough() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
-                        shape.backgroundColor.getRGB(),
+                        seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
+                        background,
                         Compat.FULL_BRIGHT
                 );
                 *///?} else {
@@ -118,17 +127,15 @@ public final class GlTextRenderer implements TextShapeRenderer {
                         renderMessages[i],
                         x, y,
                         color.getRGB(),
-                        shape.shadow,
+                        shadow,
                         convertToMojangIfNeeded(builder.getPositionMatrix()),
                         bufferSource,
-                        shape.isSeeThrough(),
-                        shape.backgroundColor.getRGB(),
+                        seeThrough,
+                        background,
                         Compat.FULL_BRIGHT
                 );
                 *///?}
             }
-
-            yOffset += lineHeights[i];
         }
     }
 
