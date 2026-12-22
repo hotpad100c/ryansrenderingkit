@@ -95,7 +95,8 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
                 *///?}
             } else {
                 //? if >=26.2 {
-                submitNodeStorage.submitText(textPoseStack, x, y, renderMessages[i], shape.shadow,
+                // 26.2 draws translucent fills after the texts of the same order.
+                submitNodeStorage/*? if <26.3 {*//*.order(shape.isSeeThrough() ? 1 : 0)*//*?}*/.submitText(textPoseStack, x, y, renderMessages[i], shape.shadow,
                         shape.isSeeThrough() ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
                         LightCoordsUtil.FULL_BRIGHT,
                         color.getRGB(),
