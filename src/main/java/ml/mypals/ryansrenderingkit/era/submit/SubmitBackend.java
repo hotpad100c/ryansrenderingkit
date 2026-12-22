@@ -362,7 +362,10 @@ public final class SubmitBackend implements Backend {
         //? if >= 26.3 {
         ml.mypals.ryansrenderingkit.utils.Helpers.endFrame();
         //?}
-        //?}
+        //?} else {
+        /*// Shapes are drawn after the last time vanilla flushes this buffer with the world's view matrix.
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+        *///?}
     }
 
     @Override
