@@ -284,7 +284,10 @@ public final class PipelineBackend implements Backend {
 
     @Override
     public void flushObjects() {
-        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+        //? if >=1.21.9 {
+        ml.mypals.ryansrenderingkit.utils.Helpers.flushFeatures(Minecraft.getInstance());
+        //?} else
+        //Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
     }
 
     @Override

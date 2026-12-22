@@ -388,7 +388,7 @@ public final class SubmitBackend implements Backend {
     @Override
     public void flushObjects() {
         //? if <26.2 {
-        /*Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+        /*ml.mypals.ryansrenderingkit.utils.Helpers.flushFeatures(Minecraft.getInstance());
         *///?}
     }
 
