@@ -101,6 +101,13 @@ public final class GlTextRenderer implements TextShapeRenderer {
             if (secondPass && color.getAlpha() < 255) {
                 continue;
             }
+            //? if >1.18.2 && <=1.21.1 {
+            /*if (!shape.isSeeThrough() && !shape.outline && (shadow || background >>> 24 != 0)) {
+                drawLayers(font, renderMessages[i], x, y, color.getRGB(), shadow, background,
+                        convertToMojangIfNeeded(builder.getPositionMatrix()), bufferSource);
+                continue;
+            }
+            *///?}
             if (shape.outline) {
                 font.drawInBatch8xOutline(renderMessages[i], x, y,
                         color.getRGB(),
@@ -148,6 +155,32 @@ public final class GlTextRenderer implements TextShapeRenderer {
                     (rgb & 0xFC000000) == 0 ? rgb | 0xFF000000 : rgb, true, convertToMojangIfNeeded(builder.getPositionMatrix()),
                     bufferSource, Font.DisplayMode.SEE_THROUGH, background, Compat.FULL_BRIGHT);
         }
+    }
+    *///?}
+
+    //? if >1.18.2 && <=1.21.1 {
+    /*// Font's own depth offsets suit the GUI and can put the shadow or background over world text.
+    private static void drawLayers(Font font, FormattedCharSequence text, float x, float y, int rgb, boolean shadow, int background,
+                                   Matrix4f matrix, MultiBufferSource bufferSource) {
+        FontInvoker invoker = (FontInvoker) font;
+        // as Font does: an alpha this low counts as opaque
+        int color = (rgb & 0xFC000000) == 0 ? rgb | 0xFF000000 : rgb;
+        if (background >>> 24 != 0) {
+            // only the background: the text shader discards fully transparent glyphs
+            invoker.ryansrenderingkit$renderText(text, x, y, 0, false, matrix,
+                    bufferSource, Font.DisplayMode.POLYGON_OFFSET, background, Compat.FULL_BRIGHT);
+        }
+        if (shadow) {
+            invoker.ryansrenderingkit$renderText(text, x, y, color, true, towardCamera(matrix, 1),
+                    bufferSource, Font.DisplayMode.POLYGON_OFFSET, 0, Compat.FULL_BRIGHT);
+        }
+        invoker.ryansrenderingkit$renderText(text, x, y, color, false, towardCamera(matrix, 2),
+                bufferSource, Font.DisplayMode.POLYGON_OFFSET, 0, Compat.FULL_BRIGHT);
+    }
+
+    // The camera is the origin, so scaling moves text closer without changing where it is on screen.
+    private static Matrix4f towardCamera(Matrix4f matrix, int layers) {
+        return new Matrix4f().scaling(1 - 0.002f * layers).mul(matrix);
     }
     *///?}
 
