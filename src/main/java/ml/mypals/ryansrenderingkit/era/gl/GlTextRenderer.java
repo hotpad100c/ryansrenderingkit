@@ -101,13 +101,11 @@ public final class GlTextRenderer implements TextShapeRenderer {
             if (secondPass && color.getAlpha() < 255) {
                 continue;
             }
-            //? if >1.18.2 && <=1.21.1 {
-            /*if (!shape.isSeeThrough() && !shape.outline && (shadow || background >>> 24 != 0)) {
+            if (!shape.isSeeThrough() && !shape.outline && (shadow || background >>> 24 != 0)) {
                 drawLayers(font, renderMessages[i], x, y, color.getRGB(), shadow, background,
-                        convertToMojangIfNeeded(builder.getPositionMatrix()), bufferSource);
+                        builder.getPositionMatrix(), bufferSource);
                 continue;
             }
-            *///?}
             if (shape.outline) {
                 font.drawInBatch8xOutline(renderMessages[i], x, y,
                         color.getRGB(),
@@ -177,12 +175,31 @@ public final class GlTextRenderer implements TextShapeRenderer {
         invoker.ryansrenderingkit$renderText(text, x, y, color, false, towardCamera(matrix, 2),
                 bufferSource, Font.DisplayMode.POLYGON_OFFSET, 0, Compat.FULL_BRIGHT);
     }
+    *///?} else {
+    /*// Font's own depth gaps are too small for world text far away: layer the text here.
+    private static void drawLayers(Font font, FormattedCharSequence text, float x, float y, int rgb, boolean shadow, int background,
+                                   Matrix4f matrix, MultiBufferSource bufferSource) {
+        if (background >>> 24 != 0) {
+            // only the background: the text shader discards glyphs this transparent, and Font would make alpha 0 opaque
+            font.drawInBatch(text, x, y, 0x04000000, false, convertToMojangIfNeeded(matrix), bufferSource,
+                    false, background, Compat.FULL_BRIGHT);
+        }
+        if (shadow) {
+            font.drawInBatch(text, x, y, rgb, true, convertToMojangIfNeeded(towardCamera(matrix, 1)), bufferSource,
+                    false, 0, Compat.FULL_BRIGHT);
+            if (rgb >>> 24 != 255) {
+                return;
+            }
+        }
+        font.drawInBatch(text, x, y, rgb, false, convertToMojangIfNeeded(towardCamera(matrix, 2)), bufferSource,
+                false, 0, Compat.FULL_BRIGHT);
+    }
+    *///?}
 
     // The camera is the origin, so scaling moves text closer without changing where it is on screen.
     private static Matrix4f towardCamera(Matrix4f matrix, int layers) {
         return new Matrix4f().scaling(1 - 0.002f * layers).mul(matrix);
     }
-    *///?}
 
     private static float[] lineTops(TextShape shape, Font font) {
         float[] tops = new float[shape.contents.size()];

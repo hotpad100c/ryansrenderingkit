@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.lwjgl.opengl.GL11;
 
@@ -46,6 +47,7 @@ public final class GlStateTextRenderer implements TextShapeRenderer {
             String text = renderMessages[i];
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
             float x = -font.width(text) / 2f;
+            float top = yOffset;
             // Again with depth, like name tags, so water and clouds drawn later stay behind it.
             boolean again = shape.isSeeThrough() && color.getAlpha() == 255;
             if (shape.backgroundColor.getAlpha() > 0) {
@@ -57,6 +59,13 @@ public final class GlStateTextRenderer implements TextShapeRenderer {
                     GlStateManager.enableDepthTest();
                     drawOutlined(font, text, x, yOffset, color.getRGB(), multiplyRGB(color.getRGB(), 0.8f));
                     GlStateManager.disableDepthTest();
+                }
+            } else if (!shape.isSeeThrough() && (shape.shadow || shape.backgroundColor.getAlpha() > 0)) {
+                if (shape.shadow) {
+                    drawTowardCamera(1, () -> font.drawShadow(text, x, top, color.getRGB()));
+                }
+                if (!shape.shadow || color.getAlpha() == 255) {
+                    drawTowardCamera(2, () -> font.draw(text, x, top, color.getRGB()));
                 }
             } else {
                 GlStateManager.translatef(0, 0, -0.001F);
@@ -75,6 +84,16 @@ public final class GlStateTextRenderer implements TextShapeRenderer {
             yOffset += lineHeights[i];
         }
         GlStateVanillaDraw.end();
+    }
+
+    // The camera is the origin, so scaling moves text closer without changing where it is on screen.
+    private static void drawTowardCamera(int layers, Runnable draw) {
+        float[] matrix = new float[16];
+        GL11.glGetFloatv(GL11.GL_MODELVIEW_MATRIX, matrix);
+        GlStateManager.pushMatrix();
+        GL11.glLoadMatrixf(new Matrix4f().scaling(1 - 0.002F * layers).mul(new Matrix4f().set(matrix)).get(matrix));
+        draw.run();
+        GlStateManager.popMatrix();
     }
 
     // Font in 1.14 has no outline drawing; this draws the eight offset copies under the text, like 1.16.
