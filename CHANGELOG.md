@@ -1,4 +1,4 @@
-# Unreleased
+# 2.2.0
 
 New API.
 
@@ -7,6 +7,12 @@ New API.
   - When exactly it is drawn differs between Minecraft versions; only "after opaque terrain" is certain.
   - Each shape is flushed separately, so using it on many shapes is slow.
   - Since 1.21.5 the render pipeline decides blending, depth and so on, so changing GL state in it mostly does nothing, and on 26.2 and newer GL must not be called. Use it to switch passes or output targets.
+
+Fixes.
+
+- Block shapes of block entities, such as chests, are drawn on 1.21.9 and newer.
+- Item, block and entity shapes on 26.1 are in the right place at any viewing angle and are hidden by walls.
+- The 26.4 build also lists Minecraft 26.4.1.
 
 # 2.1.2
 
