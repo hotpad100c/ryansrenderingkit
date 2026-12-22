@@ -23,6 +23,8 @@ import ml.mypals.ryansrenderingkit.shape.Shape;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -84,8 +86,28 @@ public final class MeshDataBackend implements Backend {
         return new MeshDataBufferSlot();
     }
 
+    private boolean depthTest;
+    private boolean cull;
+    private boolean polygonOffset;
+    private float polygonOffsetFactor;
+    private float polygonOffsetUnits;
+    private float[] shaderColor = {1, 1, 1, 1};
+    private boolean blend;
+    private int blendSrcRgb;
+    private int blendDstRgb;
+    private int blendSrcAlpha;
+    private int blendDstAlpha;
+    private float lineWidth = 1.0f;
+
     @Override
     public void setUpRenderSystem(boolean seeThrough) {
+        depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        polygonOffset = GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
+        polygonOffsetFactor = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_FACTOR);
+        polygonOffsetUnits = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
+        shaderColor = RenderSystem.getShaderColor().clone();
+
         if (seeThrough) {
             RenderSystem.disableDepthTest();
         } else {
@@ -100,13 +122,23 @@ public final class MeshDataBackend implements Backend {
 
     @Override
     public void restoreRenderSystem() {
-        RenderSystem.lineWidth(1.0f);
+        // Not when set up: a batch's own width is already applied by then.
+        RenderSystem.lineWidth(lineWidth);
 
-        RenderSystem.enableDepthTest();
-        RenderSystem.disablePolygonOffset();
-        RenderSystem.enableCull();
+        if (depthTest) {
+            RenderSystem.enableDepthTest();
+        } else {
+            RenderSystem.disableDepthTest();
+        }
+        RenderSystem.polygonOffset(polygonOffsetFactor, polygonOffsetUnits);
+        if (!polygonOffset) {
+            RenderSystem.disablePolygonOffset();
+        }
+        if (cull) {
+            RenderSystem.enableCull();
+        }
 
-        RenderSystem.setShaderColor(1,1,1,1);
+        RenderSystem.setShaderColor(shaderColor[0], shaderColor[1], shaderColor[2], shaderColor[3]);
     }
 
     @Override
@@ -258,13 +290,25 @@ public final class MeshDataBackend implements Backend {
 
     @Override
     public void beginShapeRendering() {
+            lineWidth = RenderSystem.getShaderLineWidth();
+            blend = GL11.glIsEnabled(GL11.GL_BLEND);
+            blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+            blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+            blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+            blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
     }
 
     @Override
     public void endShapeRendering() {
-            RenderSystem.disableBlend();
+            RenderSystem.lineWidth(lineWidth);
+            RenderSystem.blendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
+            if (blend) {
+                RenderSystem.enableBlend();
+            } else {
+                RenderSystem.disableBlend();
+            }
     }
 
     @Override
