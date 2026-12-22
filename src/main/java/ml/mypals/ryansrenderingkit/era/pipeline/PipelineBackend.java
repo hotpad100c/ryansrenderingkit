@@ -86,6 +86,10 @@ public final class PipelineBackend implements Backend {
         return new PipelineBufferSlot();
     }
 
+    //? if <1.21.11 {
+    /*private float lineWidth = 1.0f;
+    *///?}
+
     @Override
     public void setUpRenderSystem(boolean seeThrough) {
         if (seeThrough) {
@@ -105,7 +109,7 @@ public final class PipelineBackend implements Backend {
     @Override
     public void restoreRenderSystem() {
         //? if <1.21.11 {
-        /*RenderSystem.lineWidth(1.0f);
+        /*RenderSystem.lineWidth(lineWidth);
         *///?}
 
         GlStateManager._enableDepthTest();
@@ -217,6 +221,9 @@ public final class PipelineBackend implements Backend {
 
     @Override
     public void beginShapeRendering() {
+            //? if <1.21.11 {
+            /*lineWidth = RenderSystem.getShaderLineWidth();
+            *///?}
             GlStateManager._enableBlend();
             GlStateManager._blendFuncSeparate(
                     GL11.GL_SRC_ALPHA,

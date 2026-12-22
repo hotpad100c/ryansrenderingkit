@@ -22,7 +22,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 /*import net.minecraft.client.renderer.BindGroupLayouts;
 *///?}
 //? if < 1.21.11 {
-/*import net.minecraft.client.renderer.RenderStateShard;
+/*import static net.minecraft.client.renderer.RenderStateShard.ITEM_ENTITY_TARGET;
 import static net.minecraft.client.renderer.RenderStateShard.VIEW_OFFSET_Z_LAYERING;
 *///?} else {
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
@@ -32,8 +32,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import ml.mypals.ryansrenderingkit.utils.Compat;
-
-import java.util.OptionalDouble;
 
 import static ml.mypals.ryansrenderingkit.RyansRenderingKit.MOD_ID;
 //?}
@@ -180,7 +178,6 @@ public class RyansRenderingKitRenderTypes {
             true,
     noDepthLines,
             RenderType.CompositeState.builder()
-            .setLineState(new RenderStateShard.LineStateShard(OptionalDouble.empty()))
             .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                             .createCompositeState(false)
     );
@@ -204,6 +201,20 @@ public class RyansRenderingKitRenderTypes {
     public static final RenderType LINES =
             RenderType.create("lines",
                     RenderSetup./*? if >=26.4 {*//*nonOitBuilder*//*?} else {*/builder/*?}*/(lines).setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING).createRenderSetup());
-    //?}
+    //?} else {
+    /*// Vanilla's LINES without its line state, which would replace the width set for the draw with the default one.
+    public static final RenderType.CompositeRenderType LINES =
+            RenderType.create(
+                    "lines",
+                    1536,
+                    false,
+                    false,
+                    RenderPipelines.LINES,
+                    RenderType.CompositeState.builder()
+                            .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                            .setOutputState(ITEM_ENTITY_TARGET)
+                            .createCompositeState(false)
+            );
+    *///?}
     //?}
 }
