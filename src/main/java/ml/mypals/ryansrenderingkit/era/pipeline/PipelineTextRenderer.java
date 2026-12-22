@@ -84,6 +84,12 @@ public final class PipelineTextRenderer implements TextShapeRenderer {
                         shape.backgroundColor.getRGB(),
                         LightCoordsUtil.FULL_BRIGHT
                 );
+                if (shape.isSeeThrough() && color.getAlpha() == 255) {
+                    // Again with depth, like name tags, so water and clouds drawn later stay behind it.
+                    font.drawInBatch(renderMessages[i], x, y, color.getRGB(), false,
+                            convertToMojangIfNeeded(builder.getPositionMatrix()), bufferSource,
+                            Font.DisplayMode.POLYGON_OFFSET, 0, LightCoordsUtil.FULL_BRIGHT);
+                }
             }
 
             yOffset += lineHeights[i];

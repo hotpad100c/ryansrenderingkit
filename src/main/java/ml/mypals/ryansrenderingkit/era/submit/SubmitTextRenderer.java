@@ -103,6 +103,13 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
                         shape.backgroundColor.getRGB(),
                         0
                 );
+                //? if <26.3 {
+                /*if (shape.isSeeThrough() && color.getAlpha() == 255) {
+                    // Again with depth, like name tags, so water and clouds drawn later stay behind it.
+                    submitNodeStorage.order(1).submitText(textPoseStack, x, y, renderMessages[i], false,
+                            Font.DisplayMode.POLYGON_OFFSET, LightCoordsUtil.FULL_BRIGHT, color.getRGB(), 0, 0);
+                }
+                *///?}
                 //?} else if >1.18.2 {
                 /*font.drawInBatch(
                         renderMessages[i],
@@ -115,6 +122,12 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
                         shape.backgroundColor.getRGB(),
                         LightCoordsUtil.FULL_BRIGHT
                 );
+                if (shape.isSeeThrough() && color.getAlpha() == 255) {
+                    // Again with depth, like name tags, so water and clouds drawn later stay behind it.
+                    font.drawInBatch(renderMessages[i], x, y, color.getRGB(), false,
+                            convertToMojangIfNeeded(builder.getPositionMatrix()), bufferSource,
+                            Font.DisplayMode.POLYGON_OFFSET, 0, LightCoordsUtil.FULL_BRIGHT);
+                }
                 *///?}
             }
 

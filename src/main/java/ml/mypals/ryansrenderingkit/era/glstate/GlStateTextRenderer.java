@@ -46,17 +46,29 @@ public final class GlStateTextRenderer implements TextShapeRenderer {
             String text = renderMessages[i];
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
             float x = -font.width(text) / 2f;
+            // Again with depth, like name tags, so water and clouds drawn later stay behind it.
+            boolean again = shape.isSeeThrough() && color.getAlpha() == 255;
             if (shape.backgroundColor.getAlpha() > 0) {
                 drawBackground(x - 1, yOffset - 1, x + font.width(text), yOffset + font.lineHeight - 1, shape.backgroundColor);
             }
             if (shape.outline) {
                 drawOutlined(font, text, x, yOffset, color.getRGB(), multiplyRGB(color.getRGB(), 0.8f));
+                if (again) {
+                    GlStateManager.enableDepthTest();
+                    drawOutlined(font, text, x, yOffset, color.getRGB(), multiplyRGB(color.getRGB(), 0.8f));
+                    GlStateManager.disableDepthTest();
+                }
             } else {
                 GlStateManager.translatef(0, 0, -0.001F);
                 if (shape.shadow) {
                     font.drawShadow(text, x, yOffset, color.getRGB());
                 } else {
                     font.draw(text, x, yOffset, color.getRGB());
+                }
+                if (again) {
+                    GlStateManager.enableDepthTest();
+                    font.draw(text, x, yOffset, color.getRGB());
+                    GlStateManager.disableDepthTest();
                 }
                 GlStateManager.translatef(0, 0, 0.001F);
             }
