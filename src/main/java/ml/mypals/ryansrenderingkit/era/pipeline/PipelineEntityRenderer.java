@@ -64,6 +64,7 @@ public final class PipelineEntityRenderer implements EntityShapeRenderer {
                 poseStack, multiBufferSource, shape.light);
         *///?} else {
         EntityRenderState entityRenderState = dispatcher.extractEntity(shape.entity, shape.getTransformer().getTickDelta());
+        entityRenderState.lightCoords = shape.light;
         //? if <26.2 {
         /*SubmitNodeCollector submitNodeCollector = mc.gameRenderer.getSubmitNodeStorage();
         *///?} else {
