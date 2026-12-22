@@ -35,6 +35,7 @@ public final class SubmitEntityRenderer implements EntityShapeRenderer {
             poseStack.last().mulPose(builder.getPositionMatrix());
 
         EntityRenderState entityRenderState = dispatcher.extractEntity(shape.entity, shape.getTransformer().getTickDelta());
+        entityRenderState.lightCoords = shape.light;
         //? if <26.2 {
         /*SubmitNodeCollector submitNodeCollector = mc.gameRenderer.getSubmitNodeStorage();
         *///?} else {
