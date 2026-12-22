@@ -1,6 +1,7 @@
 package ml.mypals.ryansrenderingkit.era.meshdata;
 
 import ml.mypals.ryansrenderingkit.utils.Compat;
+import ml.mypals.ryansrenderingkit.era.meshdata.mixin.FontInvoker;
 import com.mojang.blaze3d.systems.RenderSystem;
 //? if >1.20.6 {
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -64,7 +65,18 @@ public final class MeshDataTextRenderer implements TextShapeRenderer {
         /*try {
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
         *///?}
-            drawLines(shape, builder, mc.font, bufferSource, true, shape.shadow, shape.backgroundColor.getRGB());
+            boolean shadow = shape.shadow;
+            int background = shape.backgroundColor.getRGB();
+            //? if >1.18.2 && <=1.21.1 {
+            /*// These versions sort see-through glyphs by distance, which can put a shadow over its text.
+            if (shadow) {
+                drawShadows(shape, builder, mc.font, bufferSource, background);
+                bufferSource.endBatch();
+                shadow = false;
+                background = 0;
+            }
+            *///?}
+            drawLines(shape, builder, mc.font, bufferSource, true, shadow, background);
             bufferSource.endBatch();
             // Again with depth, like name tags, so water and clouds drawn later stay behind it.
             drawLines(shape, builder, mc.font, bufferSource, false, false, 0);
@@ -78,27 +90,13 @@ public final class MeshDataTextRenderer implements TextShapeRenderer {
 
     private static void drawLines(TextShape shape, VertexBuilder builder, Font font, MultiBufferSource.BufferSource bufferSource,
                                   boolean seeThrough, boolean shadow, int background) {
-        float totalHeight = 0f;
-        float[] lineHeights = new float[shape.contents.size()];
-
-        for (int i = 0; i < shape.contents.size(); i++) {
-            String line = shape.contents.get(i);
-            int wrappedHeight = font.wordWrapHeight(
-                    line
-                    , Integer.MAX_VALUE);
-            lineHeights[i] = wrappedHeight * 1.25f;
-            totalHeight += lineHeights[i];
-        }
-
-        float yOffset = -totalHeight / 2f;
-
+        float[] lineTops = lineTops(shape, font);
         FormattedCharSequence[] renderMessages = shape.getRenderMessages();
         for (int i = 0; i < shape.contents.size(); i++) {
             Color color = i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor();
 
             float x = -font.width(renderMessages[i]) / 2f;
-            float y = yOffset;
-            yOffset += lineHeights[i];
+            float y = lineTops[i];
             boolean secondPass = shape.isSeeThrough() && !shape.outline && !seeThrough;
             if (secondPass && color.getAlpha() < 255) {
                 continue;
@@ -123,6 +121,33 @@ public final class MeshDataTextRenderer implements TextShapeRenderer {
                 );
             }
         }
+    }
+
+    //? if >1.18.2 && <=1.21.1 {
+    /*private static void drawShadows(TextShape shape, VertexBuilder builder, Font font, MultiBufferSource.BufferSource bufferSource, int background) {
+        float[] lineTops = lineTops(shape, font);
+        FormattedCharSequence[] renderMessages = shape.getRenderMessages();
+        for (int i = 0; i < shape.contents.size(); i++) {
+            int rgb = (i < shape.colors.size() ? shape.colors.get(i) : shape.getBaseColor()).getRGB();
+            // as Font does: an alpha this low counts as opaque
+            ((FontInvoker) font).ryansrenderingkit$renderText(renderMessages[i], -font.width(renderMessages[i]) / 2f, lineTops[i],
+                    (rgb & 0xFC000000) == 0 ? rgb | 0xFF000000 : rgb, true, convertToMojangIfNeeded(builder.getPositionMatrix()),
+                    bufferSource, Font.DisplayMode.SEE_THROUGH, background, LightCoordsUtil.FULL_BRIGHT);
+        }
+    }
+    *///?}
+
+    private static float[] lineTops(TextShape shape, Font font) {
+        float[] tops = new float[shape.contents.size()];
+        float height = 0f;
+        for (int i = 0; i < tops.length; i++) {
+            tops[i] = height;
+            height += font.wordWrapHeight(shape.contents.get(i), Integer.MAX_VALUE) * 1.25f;
+        }
+        for (int i = 0; i < tops.length; i++) {
+            tops[i] -= height / 2f;
+        }
+        return tops;
     }
 
     @Override
