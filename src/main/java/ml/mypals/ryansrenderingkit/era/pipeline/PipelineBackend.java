@@ -28,6 +28,7 @@ import net.minecraft.world.phys.Vec3;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 
 import net.minecraft.util.profiling.Profiler;
@@ -89,9 +90,28 @@ public final class PipelineBackend implements Backend {
     //? if <1.21.11 {
     /*private float lineWidth = 1.0f;
     *///?}
+    //? if <1.21.6 {
+    /*private float[] shaderColor = {1, 1, 1, 1};
+    *///?}
+    private boolean depthTest;
+    private boolean cull;
+    private boolean polygonOffset;
+    private float polygonOffsetFactor;
+    private float polygonOffsetUnits;
+    private boolean blend;
+    private int blendSrcRgb;
+    private int blendDstRgb;
+    private int blendSrcAlpha;
+    private int blendDstAlpha;
 
     @Override
     public void setUpRenderSystem(boolean seeThrough) {
+        depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        polygonOffset = GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
+        polygonOffsetFactor = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_FACTOR);
+        polygonOffsetUnits = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
+
         if (seeThrough) {
             GlStateManager._disableDepthTest();
         } else {
@@ -112,13 +132,18 @@ public final class PipelineBackend implements Backend {
         /*RenderSystem.lineWidth(lineWidth);
         *///?}
 
-        GlStateManager._enableDepthTest();
-        GlStateManager._disablePolygonOffset();
-        GlStateManager._enableCull();
+        set(depthTest, GlStateManager::_enableDepthTest, GlStateManager::_disableDepthTest);
+        GlStateManager._polygonOffset(polygonOffsetFactor, polygonOffsetUnits);
+        set(polygonOffset, GlStateManager::_enablePolygonOffset, GlStateManager::_disablePolygonOffset);
+        set(cull, GlStateManager::_enableCull, GlStateManager::_disableCull);
 
         //?if < 1.21.6 {
         /*RenderSystem.setShaderColor(1,1,1,1);
         *///?}
+    }
+
+    private static void set(boolean on, Runnable enable, Runnable disable) {
+        (on ? enable : disable).run();
     }
 
     @Override
@@ -224,6 +249,14 @@ public final class PipelineBackend implements Backend {
             //? if <1.21.11 {
             /*lineWidth = RenderSystem.getShaderLineWidth();
             *///?}
+            //? if <1.21.6 {
+            /*shaderColor = RenderSystem.getShaderColor().clone();
+            *///?}
+            blend = GL11.glIsEnabled(GL11.GL_BLEND);
+            blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+            blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+            blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+            blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
             GlStateManager._enableBlend();
             GlStateManager._blendFuncSeparate(
                     GL11.GL_SRC_ALPHA,
@@ -235,7 +268,14 @@ public final class PipelineBackend implements Backend {
 
     @Override
     public void endShapeRendering() {
-            GlStateManager._disableBlend();
+            //? if <1.21.11 {
+            /*RenderSystem.lineWidth(lineWidth);
+            *///?}
+            //? if <1.21.6 {
+            /*RenderSystem.setShaderColor(shaderColor[0], shaderColor[1], shaderColor[2], shaderColor[3]);
+            *///?}
+            GlStateManager._blendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
+            set(blend, GlStateManager::_enableBlend, GlStateManager::_disableBlend);
     }
 
     @Override

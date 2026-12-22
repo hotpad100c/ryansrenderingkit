@@ -90,10 +90,28 @@ public final class SubmitBackend implements Backend {
         return new SubmitBufferSlot();
     }
 
+    //? if <26.2 {
+    /*private boolean depthTest;
+    private boolean cull;
+    private boolean polygonOffset;
+    private float polygonOffsetFactor;
+    private float polygonOffsetUnits;
+
+    private static void set(boolean on, Runnable enable, Runnable disable) {
+        (on ? enable : disable).run();
+    }
+    *///?}
+
     @Override
     public void setUpRenderSystem(boolean seeThrough) {
         //?if<26.2{
-        /*if (seeThrough) {
+        /*depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        polygonOffset = GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
+        polygonOffsetFactor = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_FACTOR);
+        polygonOffsetUnits = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
+
+        if (seeThrough) {
             //?if >=1.21.5{
             GlStateManager._disableDepthTest();
             //?} else {
@@ -130,9 +148,10 @@ public final class SubmitBackend implements Backend {
         ^///?}
 
         //?if >=1.21.5{
-        GlStateManager._enableDepthTest();
-        GlStateManager._disablePolygonOffset();
-        GlStateManager._enableCull();
+        set(depthTest, GlStateManager::_enableDepthTest, GlStateManager::_disableDepthTest);
+        GlStateManager._polygonOffset(polygonOffsetFactor, polygonOffsetUnits);
+        set(polygonOffset, GlStateManager::_enablePolygonOffset, GlStateManager::_disablePolygonOffset);
+        set(cull, GlStateManager::_enableCull, GlStateManager::_disableCull);
         //?} else {
         /^RenderSystem.enableDepthTest();
         RenderSystem.disablePolygonOffset();

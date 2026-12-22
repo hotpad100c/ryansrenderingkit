@@ -27,6 +27,8 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.awt.Color;
 
+import org.lwjgl.opengl.GL11;
+
 import static ml.mypals.ryansrenderingkit.utils.Helpers.convertToMojangIfNeeded;
 import static ml.mypals.ryansrenderingkit.utils.Helpers.multiplyRGB;
 
@@ -41,6 +43,19 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
 
     @Override
     public void draw(TextShape shape, VertexBuilder builder) {
+        boolean depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        try {
+            drawLines(shape, builder);
+        } finally {
+            if (depthTest) {
+                RenderSystem.enableDepthTest();
+            } else {
+                RenderSystem.disableDepthTest();
+            }
+        }
+    }
+
+    private void drawLines(TextShape shape, VertexBuilder builder) {
         Minecraft mc = Minecraft.getInstance();
         boolean seeThrough = shape.isSeeThrough();
         // Vanilla's see-through text type keeps whatever depth test is on and writes no depth: flush it here with
@@ -74,12 +89,15 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
             }
             int background = shape.backgroundColor.getRGB();
             if (seeThrough) {
+                // Off before drawing too: a change of glyph page flushes the earlier glyphs.
+                RenderSystem.disableDepthTest();
                 if (shape.shadow) {
                     drawShadow(font, renderMessages[i], x, y, rgb, matrix, bufferSource, true);
-                    flushSeeThrough(bufferSource);
+                    bufferSource.endBatch();
                 }
                 font.drawInBatch(renderMessages[i], x, y, rgb, false, front, bufferSource, true, background, Compat.FULL_BRIGHT);
-                flushSeeThrough(bufferSource);
+                bufferSource.endBatch();
+                RenderSystem.enableDepthTest();
                 background = 0;
             }
             if (shape.shadow) {
@@ -106,12 +124,6 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
                                    Matrix4f matrix, MultiBufferSource bufferSource, boolean seeThrough) {
         ((FontInvoker) font).ryansrenderingkit$renderText(text, x, y, (rgb & 0xFC000000) == 0 ? rgb | 0xFF000000 : rgb,
                 true, matrix, bufferSource, seeThrough, 0, Compat.FULL_BRIGHT);
-    }
-
-    private static void flushSeeThrough(MultiBufferSource.BufferSource bufferSource) {
-        RenderSystem.disableDepthTest();
-        bufferSource.endBatch();
-        RenderSystem.enableDepthTest();
     }
 
     // Font.drawInBatch8xOutline arrived in 1.17; this draws the same eight offset copies under the text.
