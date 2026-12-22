@@ -102,7 +102,6 @@ public final class GlBackend implements Backend {
         polygonOffset = GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
         polygonOffsetFactor = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_FACTOR);
         polygonOffsetUnits = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
-        shaderColor = RenderSystem.getShaderColor().clone();
 
         if (seeThrough) {
             RenderSystem.disableDepthTest();
@@ -134,7 +133,7 @@ public final class GlBackend implements Backend {
             RenderSystem.enableCull();
         }
 
-        RenderSystem.setShaderColor(shaderColor[0], shaderColor[1], shaderColor[2], shaderColor[3]);
+        RenderSystem.setShaderColor(1,1,1,1);
     }
 
     @Override
@@ -247,6 +246,7 @@ public final class GlBackend implements Backend {
     @Override
     public void beginShapeRendering() {
             lineWidth = RenderSystem.getShaderLineWidth();
+            shaderColor = RenderSystem.getShaderColor().clone();
             blend = GL11.glIsEnabled(GL11.GL_BLEND);
             blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
             blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
@@ -259,6 +259,7 @@ public final class GlBackend implements Backend {
     @Override
     public void endShapeRendering() {
             RenderSystem.lineWidth(lineWidth);
+            RenderSystem.setShaderColor(shaderColor[0], shaderColor[1], shaderColor[2], shaderColor[3]);
             RenderSystem.blendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
             if (blend) {
                 RenderSystem.enableBlend();
