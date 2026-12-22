@@ -43,10 +43,15 @@ public final class GlStateShapeDebugDrawer implements ShapeDebugDrawer {
             if (distanceTo < 30)
                 renderBillboardFrame(matrixStack, vertexConsumer, v.subtract(cameraPos), (float) (distanceTo * 0.03), 1, 0, 1, 1);
         }
+        boolean texture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+        float lineWidth = GL11.glGetFloat(GL11.GL_LINE_WIDTH);
         GlStateManager.disableTexture();
         GlStateManager.lineWidth(1.0F);
         builder.end();
         uploader.end(builder);
-        GlStateManager.enableTexture();
+        GlStateManager.lineWidth(lineWidth);
+        if (texture) {
+            GlStateManager.enableTexture();
+        }
     }
 }

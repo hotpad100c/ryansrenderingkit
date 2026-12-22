@@ -27,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -78,8 +79,36 @@ public final class GlStateBackend implements Backend {
         return new GlStateBufferSlot();
     }
 
+    private boolean depthTest;
+    private boolean cull;
+    private boolean polygonOffset;
+    private float polygonOffsetFactor;
+    private float polygonOffsetUnits;
+    private boolean texture;
+    private boolean lighting;
+    private boolean alphaTest;
+    private int shadeModel;
+
+    private final float[] color = new float[4];
+    private float lineWidth;
+    private boolean blend;
+    private int blendSrcRgb;
+    private int blendDstRgb;
+    private int blendSrcAlpha;
+    private int blendDstAlpha;
+
     @Override
     public void setUpRenderSystem(boolean seeThrough) {
+        depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        polygonOffset = GL11.glIsEnabled(GL11.GL_POLYGON_OFFSET_FILL);
+        polygonOffsetFactor = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_FACTOR);
+        polygonOffsetUnits = GL11.glGetFloat(GL11.GL_POLYGON_OFFSET_UNITS);
+        texture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
+        lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
+        alphaTest = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
+        shadeModel = GL11.glGetInteger(GL11.GL_SHADE_MODEL);
+
         if (seeThrough) {
             GlStateManager.disableDepthTest();
         } else {
@@ -98,13 +127,19 @@ public final class GlStateBackend implements Backend {
     @Override
     public void restoreRenderSystem() {
         GlStateManager.lineWidth(1.0f);
-        GlStateManager.enableDepthTest();
-        GlStateManager.disablePolygonOffset();
-        GlStateManager.enableCull();
-        GlStateManager.enableTexture();
-        GlStateManager.enableAlphaTest();
-        GlStateManager.shadeModel(GL11.GL_FLAT);
+        set(depthTest, GlStateManager::enableDepthTest, GlStateManager::disableDepthTest);
+        GlStateManager.polygonOffset(polygonOffsetFactor, polygonOffsetUnits);
+        set(polygonOffset, GlStateManager::enablePolygonOffset, GlStateManager::disablePolygonOffset);
+        set(cull, GlStateManager::enableCull, GlStateManager::disableCull);
+        set(texture, GlStateManager::enableTexture, GlStateManager::disableTexture);
+        set(lighting, GlStateManager::enableLighting, GlStateManager::disableLighting);
+        set(alphaTest, GlStateManager::enableAlphaTest, GlStateManager::disableAlphaTest);
+        GlStateManager.shadeModel(shadeModel);
         GlStateManager.color4f(1, 1, 1, 1);
+    }
+
+    private static void set(boolean on, Runnable enable, Runnable disable) {
+        (on ? enable : disable).run();
     }
 
     @Override
@@ -176,13 +211,27 @@ public final class GlStateBackend implements Backend {
 
     @Override
     public void beginShapeRendering() {
+        lineWidth = GL11.glGetFloat(GL11.GL_LINE_WIDTH);
+        GL11.glGetFloatv(GL11.GL_CURRENT_COLOR, color);
+        blend = GL11.glIsEnabled(GL11.GL_BLEND);
+        blendSrcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+        blendDstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+        blendSrcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+        blendDstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
+
+        // Shapes start from these; what was there before comes back in endShapeRendering.
+        GlStateManager.lineWidth(1.0f);
+        GlStateManager.color4f(1, 1, 1, 1);
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
     }
 
     @Override
     public void endShapeRendering() {
-        GlStateManager.disableBlend();
+        GlStateManager.lineWidth(lineWidth);
+        GlStateManager.color4f(color[0], color[1], color[2], color[3]);
+        GlStateManager.blendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
+        set(blend, GlStateManager::enableBlend, GlStateManager::disableBlend);
     }
 
     @Override
