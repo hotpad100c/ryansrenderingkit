@@ -65,7 +65,7 @@ public final class SubmitBlockRenderer implements BlockShapeRenderer {
 
         CameraRenderState cameraRenderState = mc.gameRenderer./*? if <26.2 {*//*getGameRenderState()*//*?} else {*/gameRenderState()/*?}*/.levelRenderState.cameraRenderState;
 
-        submitNodeCollector.submitBlockModel(poseStack, RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS), parts, new int[0], shape.light, OverlayTexture.NO_OVERLAY, 33);
+        submitNodeCollector.submitBlockModel(poseStack, RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS), parts, new int[0], shape.light, OverlayTexture.NO_OVERLAY, 0);
         if (shape.blockState.getBlock() instanceof EntityBlock) {
             BlockEntityRenderDispatcher blockEntityRenderDispatcher = mc.getBlockEntityRenderDispatcher();
             BlockEntity blockEntity = blockEntityFor(shape);
