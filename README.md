@@ -35,6 +35,29 @@ The first request for a tag makes JitPack build it, which can take several minut
 To release: set `mod.version`, commit, then run `scripts/jitpack_tags.sh` (every version) or
 `scripts/jitpack_tags.sh 1.21.11 26.3` (only these), and push the tags it prints.
 
+## Draw a shape on its own
+Text, item, block and entity shapes are normally drawn together with vanilla's objects. Give one a `DrawScope` to have
+it drawn and flushed on its own, with your code around the draw:
+```java
+text.setDrawScope((shape, draw) -> {
+    pushMyState();
+    try {
+        draw.run();
+    } finally {
+        popMyState();
+    }
+});
+item.setDrawScope(DrawScope.DIRECT); // on its own, no extra state
+item.setDrawScope(null);             // back to the default
+```
+- It runs on the render thread. Not calling `draw` skips the shape. If it throws, the shape is skipped and the first error is logged.
+- Works for every shape in `RenderLayer.OBJECTS`, custom ones included; line and triangle shapes throw `IllegalArgumentException`.
+- The shape is not sorted with vanilla's translucent objects.
+- When exactly it is drawn differs between Minecraft versions; only "after opaque terrain" is certain.
+- Each shape is flushed separately, so using it on many shapes is slow.
+- Since 1.21.5 the render pipeline decides blending, depth and so on, so changing GL state in it mostly does nothing, and on 26.2 and newer GL must not be called. Use it to switch passes or output targets.
+- On 26.2 and newer it runs at the end of the main pass, where `SubmitFrame.collector()` is `null`: a custom shape has to draw into its own `SubmitNodeStorage` and render that itself, as the built-in ones do.
+
 ## Useful links
 - [Stonecutter beginner's guide](https://stonecutter.kikugie.dev/wiki/start/): *spoiler: you* ***need*** *to understand how it works!*
 - [Fabric Discord server](https://discord.gg/v6v4pMv): for mod development help.

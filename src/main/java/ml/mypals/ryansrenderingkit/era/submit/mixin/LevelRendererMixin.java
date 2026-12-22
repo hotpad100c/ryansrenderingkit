@@ -48,7 +48,7 @@ public class LevelRendererMixin {
     @Inject(method = "lambda$addMainPass$0", at = @At("RETURN"))
     private void ryansrenderingkit$endMainPass(CallbackInfo ci) {
         //? if >=26.2 {
-        SubmitFrame.drawPendingBuffered();
+        SubmitFrame.drawPending();
         //?} else
         //ryansrenderingkit$renderShapes();
     }

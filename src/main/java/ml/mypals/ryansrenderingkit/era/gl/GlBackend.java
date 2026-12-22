@@ -273,6 +273,11 @@ public final class GlBackend implements Backend {
     }
 
     @Override
+    public void flushObjects() {
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+    }
+
+    @Override
     public void applyLineWidth(float width) {
         RenderSystem.lineWidth(width);
     }

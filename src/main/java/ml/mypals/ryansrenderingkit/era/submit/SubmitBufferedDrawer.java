@@ -151,7 +151,7 @@ public final class SubmitBufferedDrawer implements BufferedDrawer {
     @Override
     public void draw(Vec3 cameraPos) {
         //? if >=26.2 {
-        if (SubmitFrame.deferBuffered(() -> drawNow(cameraPos))) {
+        if (SubmitFrame.defer(() -> drawNow(cameraPos))) {
             return;
         }
         //?}

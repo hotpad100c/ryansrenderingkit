@@ -378,14 +378,34 @@ public final class SubmitBackend implements Backend {
     public void endFrame() {
         //? >= 26.2 {
         BuilderManagers.flushEndFrame();
-        //? if >= 26.3 {
         ml.mypals.ryansrenderingkit.utils.Helpers.endFrame();
-        //?}
         //?} else {
         /*// Shapes are drawn after the last time vanilla flushes this buffer with the world's view matrix.
         Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
         *///?}
     }
+
+    @Override
+    public void flushObjects() {
+        //? if <26.2 {
+        /*Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+        *///?}
+    }
+
+    //? if >=26.2 {
+    @Override
+    public void drawAlone(VertexBuilder builder, Runnable draw, Consumer<Runnable> scope) {
+        org.joml.Matrix4f matrix = new org.joml.Matrix4f(builder.getPositionMatrix());
+        Runnable scoped = () -> {
+            builder.setPositionMatrix(matrix);
+            scope.accept(draw);
+        };
+        // Without a frame collector the shape renderers draw into their own storage and flush it.
+        if (!SubmitFrame.defer(scoped)) {
+            scoped.run();
+        }
+    }
+    //?}
 
     @Override
     public void applyLineWidth(float width) {

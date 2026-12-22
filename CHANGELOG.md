@@ -1,3 +1,13 @@
+# Unreleased
+
+New API.
+
+- `Shape.setDrawScope(DrawScope)` draws a text, item, block or entity shape (or a custom shape in the `OBJECTS` layer) on its own, flushes it right away and runs your code around that draw. Shapes without one are drawn as before. Limits:
+  - It is not sorted with vanilla's translucent objects.
+  - When exactly it is drawn differs between Minecraft versions; only "after opaque terrain" is certain.
+  - Each shape is flushed separately, so using it on many shapes is slow.
+  - Since 1.21.5 the render pipeline decides blending, depth and so on, so changing GL state in it mostly does nothing, and on 26.2 and newer GL must not be called. Use it to switch passes or output targets.
+
 # 2.1.2
 
 Rendering fixes, no API changes since 2.1.1.

@@ -283,6 +283,11 @@ public final class PipelineBackend implements Backend {
     }
 
     @Override
+    public void flushObjects() {
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+    }
+
+    @Override
     public void applyLineWidth(float width) {
         //? if <1.21.11 {
         /*RenderSystem.lineWidth(width);
