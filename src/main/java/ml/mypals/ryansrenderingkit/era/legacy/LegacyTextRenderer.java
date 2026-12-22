@@ -66,7 +66,7 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
         MultiBufferSource.BufferSource bufferSource = seeThrough ? seeThroughBuffer : mc.renderBuffers().bufferSource();
         Font font = mc.font;
         Matrix4f matrix = convertToMojangIfNeeded(builder.getPositionMatrix());
-        Matrix4f front = towardCamera(matrix);
+        Matrix4f front = towardCamera(matrix, 1);
         float totalHeight = 0f;
         float[] lineHeights = new float[shape.contents.size()];
 
@@ -100,10 +100,15 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
                 RenderSystem.enableDepthTest();
                 background = 0;
             }
-            if (shape.shadow) {
-                drawShadow(font, renderMessages[i], x, y, rgb, matrix, bufferSource, false);
+            boolean layered = background >>> 24 != 0;
+            if (layered) {
+                // only the background: glyphs this transparent are discarded, and Font would make alpha 0 opaque
+                font.drawInBatch(renderMessages[i], x, y, 0x04000000, false, matrix, bufferSource, false, background, Compat.FULL_BRIGHT);
             }
-            font.drawInBatch(renderMessages[i], x, y, rgb, false, front, bufferSource, false, background, Compat.FULL_BRIGHT);
+            if (shape.shadow) {
+                drawShadow(font, renderMessages[i], x, y, rgb, layered ? front : matrix, bufferSource, false);
+            }
+            font.drawInBatch(renderMessages[i], x, y, rgb, false, layered ? towardCamera(matrix, 2) : front, bufferSource, false, 0, Compat.FULL_BRIGHT);
             if (seeThrough) {
                 bufferSource.endBatch();
             }
@@ -112,11 +117,11 @@ public final class LegacyTextRenderer implements TextShapeRenderer {
 
     // Font's own shadow offset assumes GUI depth and ends up in front of world text: draw the shadow ourselves
     // and move the text toward the camera, which is +z here since Matrix4f.translate works in camera space.
-    private static Matrix4f towardCamera(Matrix4f matrix) {
+    private static Matrix4f towardCamera(Matrix4f matrix, int layers) {
         Vector4f origin = new Vector4f(0.0F, 0.0F, 0.0F, 1.0F);
         origin.transform(matrix);
         Matrix4f front = matrix.copy();
-        front.translate(new Vector3f(0.0F, 0.0F, Math.max(0.01F, Math.abs(origin.z())) * TEXT_OVER_SHADOW));
+        front.translate(new Vector3f(0.0F, 0.0F, Math.max(0.01F, Math.abs(origin.z())) * TEXT_OVER_SHADOW * layers));
         return front;
     }
 

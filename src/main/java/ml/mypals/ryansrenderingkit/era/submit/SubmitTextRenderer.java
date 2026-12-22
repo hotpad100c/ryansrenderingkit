@@ -111,7 +111,13 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
                 }
                 *///?}
                 //?} else if >1.18.2 {
-                /*font.drawInBatch(
+                /*if (!shape.isSeeThrough() && (shape.shadow || shape.backgroundColor.getAlpha() > 0)) {
+                    drawLayers(font, renderMessages[i], x, y, color.getRGB(), shape.shadow, shape.backgroundColor.getRGB(),
+                            convertToMojangIfNeeded(builder.getPositionMatrix()), bufferSource);
+                    yOffset += lineHeights[i];
+                    continue;
+                }
+                font.drawInBatch(
                         renderMessages[i],
                         x, y,
                         color.getRGB(),
@@ -139,6 +145,32 @@ public final class SubmitTextRenderer implements TextShapeRenderer {
         }
         //?}
     }
+
+    //? if <26.2 {
+    /*// Font's own depth gaps are too small for world text far away: layer the text here.
+    private static void drawLayers(Font font, FormattedCharSequence text, float x, float y, int rgb, boolean shadow, int background,
+                                   Matrix4f matrix, MultiBufferSource bufferSource) {
+        if (background >>> 24 != 0) {
+            // only the background: the text shader discards glyphs this transparent, and Font would make alpha 0 opaque
+            font.drawInBatch(text, x, y, 0x04000000, false, matrix, bufferSource,
+                    Font.DisplayMode.POLYGON_OFFSET, background, LightCoordsUtil.FULL_BRIGHT);
+        }
+        if (shadow) {
+            font.drawInBatch(text, x, y, rgb, true, towardCamera(matrix, 1), bufferSource,
+                    Font.DisplayMode.POLYGON_OFFSET, 0, LightCoordsUtil.FULL_BRIGHT);
+            if (rgb >>> 24 != 255) {
+                return;
+            }
+        }
+        font.drawInBatch(text, x, y, rgb, false, towardCamera(matrix, 2), bufferSource,
+                Font.DisplayMode.POLYGON_OFFSET, 0, LightCoordsUtil.FULL_BRIGHT);
+    }
+
+    // The camera is the origin, so scaling moves text closer without changing where it is on screen.
+    private static Matrix4f towardCamera(Matrix4f matrix, int layers) {
+        return new Matrix4f().scaling(1 - 0.002f * layers).mul(matrix);
+    }
+    *///?}
 
     @Override
     public void orient(TextShape shape, PoseStack poseStack) {
