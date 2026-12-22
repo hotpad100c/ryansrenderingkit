@@ -234,6 +234,14 @@ public class Helpers {
     }
     //?}
 
+    //? if >=1.21.9 && <26.2 {
+    /*// Only while the world's view matrix, projection and depth are still set.
+    public static void flushFeatures(Minecraft mc) {
+        mc.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+        mc.renderBuffers().bufferSource().endBatch();
+    }
+    *///?}
+
     //? if >=26.2 {
     public static void renderFeatures(Minecraft mc, SubmitNodeStorage submitNodeStorage) {
         //? if >=26.3 {
