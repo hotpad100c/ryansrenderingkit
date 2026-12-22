@@ -1,6 +1,11 @@
 package ml.mypals.ryansrenderingkit.era.meshdata;
 
 import ml.mypals.ryansrenderingkit.utils.Compat;
+import com.mojang.blaze3d.systems.RenderSystem;
+//? if >1.20.6 {
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+//?} else
+//import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -22,6 +27,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Math;
+import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -44,8 +50,30 @@ public final class MeshDataTextRenderer implements TextShapeRenderer {
     public void draw(TextShape shape, VertexBuilder builder) {
 
         Minecraft mc = Minecraft.getInstance();
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        Font font = mc.font;
+        if (!shape.isSeeThrough() || shape.outline) {
+            drawLines(shape, builder, mc.font, mc.renderBuffers().bufferSource());
+            return;
+        }
+        // Vanilla's see-through text type keeps whatever depth test is on, so it is drawn here with the test off.
+        boolean depthTest = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        RenderSystem.disableDepthTest();
+        //? if >1.20.6 {
+        try (ByteBufferBuilder bytes = new ByteBufferBuilder(1536)) {
+            MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(bytes);
+        //?} else {
+        /*try {
+            MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+        *///?}
+            drawLines(shape, builder, mc.font, bufferSource);
+            bufferSource.endBatch();
+        } finally {
+            if (depthTest) {
+                RenderSystem.enableDepthTest();
+            }
+        }
+    }
+
+    private static void drawLines(TextShape shape, VertexBuilder builder, Font font, MultiBufferSource.BufferSource bufferSource) {
         float totalHeight = 0f;
         float[] lineHeights = new float[shape.contents.size()];
 
