@@ -209,7 +209,8 @@ public class Helpers {
     }
     *///?}
 
-    //? if >=26.3 {
+    //? if >=26.2 {
+    // Vanilla's dispatcher is still busy with its own frame while shapes are drawn on their own.
     private static FeatureRenderDispatcher kitFeatureRenderDispatcher;
     private static net.minecraft.client.renderer.RenderBuffers kitRenderBuffers;
 
@@ -244,8 +245,8 @@ public class Helpers {
 
     //? if >=26.2 {
     public static void renderFeatures(Minecraft mc, SubmitNodeStorage submitNodeStorage) {
-        //? if >=26.3 {
         FeatureRenderDispatcher featureRenderDispatcher = getFeatureRenderDispatcher(mc);
+        //? if >=26.3 {
         try (FeatureRenderDispatcher.PreparedFrame preparedFrame = featureRenderDispatcher.prepareFrame(submitNodeStorage)) {
             if (!preparedFrame.isEmpty()) {
                 com.mojang.blaze3d.pipeline.RenderTarget renderTarget = mc.gameRenderer.mainRenderTarget();
@@ -264,7 +265,7 @@ public class Helpers {
             }
         }
         //?} else {
-        /*mc.gameRenderer.featureRenderDispatcher().renderAllFeatures(submitNodeStorage);
+        /*featureRenderDispatcher.renderAllFeatures(submitNodeStorage);
         *///?}
     }
     //?}

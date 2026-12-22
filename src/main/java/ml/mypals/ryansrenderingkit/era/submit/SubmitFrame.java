@@ -7,10 +7,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The engine's submit collector for the frame being collected, and BUFFERED draws held until the main pass ends. */
+/** The engine's submit collector for the frame being collected, and draws held until the main pass ends. */
 public final class SubmitFrame {
     private static SubmitNodeCollector collector;
-    private static final List<Runnable> pendingBuffered = new ArrayList<>();
+    private static final List<Runnable> pending = new ArrayList<>();
 
     private SubmitFrame() {
     }
@@ -29,17 +29,17 @@ public final class SubmitFrame {
         }
     }
 
-    static boolean deferBuffered(Runnable draw) {
+    static boolean defer(Runnable draw) {
         if (collector == null) {
             return false;
         }
-        pendingBuffered.add(draw);
+        pending.add(draw);
         return true;
     }
 
-    public static void drawPendingBuffered() {
-        List<Runnable> draws = new ArrayList<>(pendingBuffered);
-        pendingBuffered.clear();
+    public static void drawPending() {
+        List<Runnable> draws = new ArrayList<>(pending);
+        pending.clear();
         for (Runnable draw : draws) {
             draw.run();
         }

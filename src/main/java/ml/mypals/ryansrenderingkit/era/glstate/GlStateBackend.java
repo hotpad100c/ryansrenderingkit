@@ -239,6 +239,10 @@ public final class GlStateBackend implements Backend {
     }
 
     @Override
+    public void flushObjects() {
+    }
+
+    @Override
     public void applyLineWidth(float width) {
         GlStateManager.lineWidth(width);
     }

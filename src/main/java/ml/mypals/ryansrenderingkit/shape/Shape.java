@@ -105,6 +105,8 @@ public abstract class Shape {
     public Map<String, Object> customData = new HashMap<>();
 
     private Consumer<Shape> ticker;
+    private DrawScope drawScope;
+    private boolean drawScopeFailed;
 
     public boolean isTransient() {
         return isTemp;
@@ -146,6 +148,36 @@ public abstract class Shape {
     public void setTicker(Consumer<Shape> ticker) {
         this.ticker = ticker;
         ShapeRegistry.tickerChanged(this);
+    }
+
+    /** {@code null}, the default, when this shape is drawn together with vanilla's own objects. */
+    public DrawScope getDrawScope() {
+        return drawScope;
+    }
+
+    /**
+     * Draws this shape on its own inside {@code scope}; {@code null} goes back to drawing it with vanilla's objects.
+     *
+     * @throws IllegalArgumentException for a shape made of lines or triangles, which {@link DrawScope} does not support
+     */
+    public void setDrawScope(DrawScope scope) {
+        if (scope != null && !renderLayer().drawsOwnGeometry()) {
+            throw new IllegalArgumentException(getClass().getName() + " is drawn in the " + renderLayer()
+                    + " layer; only shapes in the " + RenderLayer.OBJECTS + " layer can have a DrawScope");
+        }
+        this.drawScope = scope;
+        this.drawScopeFailed = false;
+    }
+
+    private void runDrawScope(DrawScope scope, Runnable draw) {
+        try {
+            scope.around(this, draw);
+        } catch (RuntimeException e) {
+            if (!drawScopeFailed) {
+                drawScopeFailed = true;
+                LOGGER.error("DrawScope of shape {} failed, skipping the shape; further failures are not logged", id, e);
+            }
+        }
     }
 
     public Shape getParent() {
@@ -386,7 +418,12 @@ public abstract class Shape {
 
         if (shouldDraw) {
             RENDER_PROFILER.push("drawShape");
-            drawInternal(builder);
+            DrawScope scope = drawScope;
+            if (scope == null) {
+                drawInternal(builder);
+            } else {
+                Era.BACKEND.drawAlone(builder, () -> drawInternal(builder), draw -> runDrawScope(scope, draw));
+            }
             RENDER_PROFILER.pop();
         }
 

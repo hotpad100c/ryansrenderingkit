@@ -58,6 +58,21 @@ public interface Backend {
 
     void endFrame();
 
+    /** Draws now whatever vanilla and text, block, item and entity shapes have queued in shared buffers. */
+    void flushObjects();
+
+    /** Hands {@code scope} a runnable that draws one such shape and flushes it, with nothing older left in the buffers. */
+    default void drawAlone(VertexBuilder builder, Runnable draw, Consumer<Runnable> scope) {
+        flushObjects();
+        scope.accept(() -> {
+            try {
+                draw.run();
+            } finally {
+                flushObjects();
+            }
+        });
+    }
+
     /** Transforms a position by a matrix in place, as Vector3f.mulPosition does. */
     org.joml.Vector3f transformPosition(org.joml.Vector3f vec, org.joml.Matrix4f matrix);
 

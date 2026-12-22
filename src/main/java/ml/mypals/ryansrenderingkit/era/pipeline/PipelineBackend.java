@@ -283,6 +283,14 @@ public final class PipelineBackend implements Backend {
     }
 
     @Override
+    public void flushObjects() {
+        //? if >=1.21.9 {
+        ml.mypals.ryansrenderingkit.utils.Helpers.flushFeatures(Minecraft.getInstance());
+        //?} else
+        //Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+    }
+
+    @Override
     public void applyLineWidth(float width) {
         //? if <1.21.11 {
         /*RenderSystem.lineWidth(width);

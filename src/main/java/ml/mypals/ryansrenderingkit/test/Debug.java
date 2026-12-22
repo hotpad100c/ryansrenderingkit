@@ -548,6 +548,7 @@ public class Debug {
                 entityShape
         );
         addTickerDemos();
+        addDrawScopeDemos();
 
         added = true;
     }
@@ -625,6 +626,37 @@ public class Debug {
             }
         });
         ShapeRegistry.add(Compat.id(MOD_ID, "test/ticker_stopping_label"), stopLabel);
+    }
+
+    // Checks for A07-bed034: four shapes drawn on their own, and how often each one's DrawScope ran.
+    private static void addDrawScopeDemos() {
+        double row = 32;
+        String[] names = {"text", "item", "block", "entity"};
+        Shape[] shapes = {
+                ShapeGenerator.generateText().pos(at(0, 0.5, row)).billBoardMode(TextShape.BillBoardMode.ALL)
+                        .texts("own draw").textColors(Color.CYAN).build(),
+                ShapeGenerator.generateItem().pos(at(3, 0.5, row)).itemStack(Items.DIAMOND_SWORD.getDefaultInstance()).light(240).build(),
+                ShapeGenerator.generateBlock().pos(at(6, 0, row)).block(Blocks.CHEST.defaultBlockState()).light(240).build(),
+                ShapeGenerator.generateEntity().pos(at(9, 0, row)).entity(Minecraft.getInstance().player).light(240).build()
+        };
+        int[] calls = new int[shapes.length];
+        for (int i = 0; i < shapes.length; i++) {
+            int n = i;
+            shapes[i].setDrawScope((shape, draw) -> {
+                calls[n]++;
+                draw.run();
+            });
+            ShapeRegistry.add(Compat.id(MOD_ID, "test/draw_scope_" + names[i]), shapes[i]);
+        }
+        TextShape label = tickerLabel(row, "§bDrawScope: each shape is drawn on its own", "");
+        label.setTicker(s -> {
+            StringBuilder text = new StringBuilder("scope calls:");
+            for (int i = 0; i < names.length; i++) {
+                text.append(' ').append(names[i]).append(' ').append(calls[i]);
+            }
+            ((TextShape) s).setText(1, text.toString());
+        });
+        ShapeRegistry.add(Compat.id(MOD_ID, "test/draw_scope_label"), label);
     }
 
     private static ArrayList<Vec3> generateSpiral(float centerX, int segments, float radius, float height, float offset) {
