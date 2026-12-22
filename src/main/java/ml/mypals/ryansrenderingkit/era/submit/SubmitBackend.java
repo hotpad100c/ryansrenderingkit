@@ -380,8 +380,8 @@ public final class SubmitBackend implements Backend {
         BuilderManagers.flushEndFrame();
         ml.mypals.ryansrenderingkit.utils.Helpers.endFrame();
         //?} else {
-        /*// Shapes are drawn after the last time vanilla flushes this buffer with the world's view matrix.
-        Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+        /*// Shapes are drawn after the last time vanilla flushes these with the world's view matrix.
+        ml.mypals.ryansrenderingkit.utils.Helpers.flushFeatures(Minecraft.getInstance());
         *///?}
     }
 

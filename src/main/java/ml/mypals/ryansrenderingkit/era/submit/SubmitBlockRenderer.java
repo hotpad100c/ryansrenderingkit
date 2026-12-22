@@ -18,9 +18,11 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -70,9 +72,10 @@ public final class SubmitBlockRenderer implements BlockShapeRenderer {
             BlockEntityRenderDispatcher blockEntityRenderDispatcher = mc.getBlockEntityRenderDispatcher();
             BlockEntity blockEntity = blockEntityFor(shape);
 
-            BlockEntityRenderState blockEntityRenderState = blockEntityRenderDispatcher.tryExtractRenderState(blockEntity, shape.getTransformer().getTickDelta(),null/*? if >=26.2 {*/, true/*?}*/);
-
+            BlockEntityRenderState blockEntityRenderState = blockEntity == null ? null : extractState(blockEntityRenderDispatcher, blockEntity, shape);
+            if (blockEntityRenderState != null) {
                 blockEntityRenderDispatcher.submit(blockEntityRenderState,poseStack,submitNodeCollector,cameraRenderState);
+            }
         }
 
         //? if >=26.2 {
@@ -85,10 +88,22 @@ public final class SubmitBlockRenderer implements BlockShapeRenderer {
 
     }
 
+    private static <E extends BlockEntity, S extends BlockEntityRenderState> S extractState(BlockEntityRenderDispatcher dispatcher, E blockEntity, BlockShape shape) {
+        BlockEntityRenderer<E, S> renderer = dispatcher.getRenderer(blockEntity);
+        if (renderer == null) return null;
+        // not tryExtractRenderState: it culls by the block entity's own position, which is not where the shape is
+        S state = renderer.createRenderState();
+        renderer.extractRenderState(blockEntity, state, shape.getTransformer().getTickDelta(), Vec3.ZERO, null);
+        state.lightCoords = shape.light;
+        return state;
+    }
+
     private BlockEntity blockEntityFor(BlockShape shape) {
+        Level level = Minecraft.getInstance().level;
         BlockEntity cached = blockEntities.get(shape);
-        if (cached == null || cached.getBlockState() != shape.blockState) {
+        if (cached == null || cached.getBlockState() != shape.blockState || cached.getLevel() != level) {
             cached = ((EntityBlock) shape.blockState.getBlock()).newBlockEntity(BlockPos.ZERO, shape.blockState);
+            if (cached != null) cached.setLevel(level);
             blockEntities.put(shape, cached);
         }
         return cached;

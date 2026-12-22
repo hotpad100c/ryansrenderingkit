@@ -36,6 +36,7 @@ import java.util.function.Consumer;
 
 //? if >=1.21.9 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 //?if < 26.1{
 /*import net.minecraft.client.renderer.state.CameraRenderState;
@@ -79,10 +80,11 @@ public final class PipelineBlockRenderer implements BlockShapeRenderer {
             //? if <1.21.9 {
             /*blockEntityRenderDispatcher.render(blockEntity, shape.getTransformer().getTickDelta(), poseStack, multiBufferSource);
             *///?} else {
-            BlockEntityRenderState blockEntityRenderState = blockEntityRenderDispatcher.tryExtractRenderState(blockEntity, shape.getTransformer().getTickDelta(),null/*? if >=26.2 {*/, true/*?}*/);
-
+            BlockEntityRenderState blockEntityRenderState = blockEntity == null ? null : extractState(blockEntityRenderDispatcher, blockEntity, shape);
+            if (blockEntityRenderState != null) {
                 blockEntityRenderDispatcher.submit(blockEntityRenderState,poseStack,submitNodeCollector,cameraRenderState);
-                //?}
+            }
+            //?}
         }
 
         poseStack.popPose();
@@ -92,10 +94,25 @@ public final class PipelineBlockRenderer implements BlockShapeRenderer {
         *///?}
     }
 
+    //? if >=1.21.9 {
+    private static <E extends BlockEntity, S extends BlockEntityRenderState> S extractState(BlockEntityRenderDispatcher dispatcher, E blockEntity, BlockShape shape) {
+        BlockEntityRenderer<E, S> renderer = dispatcher.getRenderer(blockEntity);
+        if (renderer == null) return null;
+        // not tryExtractRenderState: it culls by the block entity's own position, which is not where the shape is
+        S state = renderer.createRenderState();
+        renderer.extractRenderState(blockEntity, state, shape.getTransformer().getTickDelta(), Vec3.ZERO, null);
+        state.lightCoords = shape.light;
+        return state;
+    }
+    //?}
+
     private BlockEntity blockEntityFor(BlockShape shape) {
         BlockEntity cached = blockEntities.get(shape);
-        if (cached == null || cached.getBlockState() != shape.blockState) {
+        if (cached == null || cached.getBlockState() != shape.blockState/*? if >=1.21.9 {*/ || cached.getLevel() != Minecraft.getInstance().level/*?}*/) {
             cached = ((EntityBlock) shape.blockState.getBlock()).newBlockEntity(BlockPos.ZERO, shape.blockState);
+            //? if >=1.21.9 {
+            if (cached != null) cached.setLevel(Minecraft.getInstance().level);
+            //?}
             blockEntities.put(shape, cached);
         }
         return cached;
